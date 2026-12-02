@@ -1,14 +1,33 @@
 <article class="recipe-card">
-  <img class="recipe-card__image" [src]="recipe.imageUrl" [alt]="recipe.name">
+
+  @if (recipe.imageUrl) {
+    <img
+      class="recipe-card__image"
+      [src]="recipe.imageUrl"
+      [alt]="recipe.name"
+    >
+  } @else {
+    <div class="recipe-card__image recipe-card__placeholder">
+      No image yet
+    </div>
+  }
 
   <div class="recipe-card__content">
     <h3>{{ recipe.name }}</h3>
 
     <div class="recipe-card__details">
-      <span class="recipe-card__time">{{ recipe.preparationTime }} min</span>
-      <span class="recipe-card__rating" [attr.aria-label]="'Rating: ' + recipe.rating + ' out of 5'">
-        <span aria-hidden="true">★</span> {{ recipe.rating }}
+      <span class="recipe-card__time">
+        {{ recipe.preparationTime }} min
+      </span>
+
+      <span class="recipe-card__rating">
+        @if (recipe.rating > 0) {
+          ★ {{ recipe.rating }}
+        } @else {
+          Not rated
+        }
       </span>
     </div>
   </div>
+
 </article>

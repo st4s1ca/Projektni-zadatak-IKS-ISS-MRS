@@ -47,11 +47,18 @@
     <span class="decor berry berry--two" aria-hidden="true"></span>
 
     <div class="recipe-grid">
-  @for (recipe of filteredRecipes; track recipe.id) {
-    <app-recipe-card [recipe]="recipe"></app-recipe-card>
-  } @empty {
-    <p>No recipes found.</p>
+      @if (isLoading) {
+       <p>Loading recipes...</p>
+      } @else if (errorMessage) {
+        <p>{{ errorMessage }}</p>
+      } @else {
+      @for (recipe of filteredRecipes; track recipe.id) {
+        <app-recipe-card [recipe]="recipe"></app-recipe-card>
+      } @empty {
+      <p>No recipes found.</p>
+    }
   }
+
 </div>
 
   </section>

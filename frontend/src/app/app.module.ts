@@ -6,6 +6,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { CoreModule } from './core/core.module';
 import { App } from './app.component';
 import { Profile } from './profile/profile.component';
+import { provideHttpClient } from '@angular/common/http';
 
 @NgModule({
   declarations: [App, Profile],
@@ -16,7 +17,8 @@ import { Profile } from './profile/profile.component';
     CoreModule
   ],
   providers: [
-    provideBrowserGlobalErrorListeners()
+    provideBrowserGlobalErrorListeners(),
+    provideHttpClient()
   ],
   bootstrap: [App]
 })

@@ -6,7 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 @Entity
-public class Recept implements java.io.Serializable  {
+public class Recept {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -16,6 +16,7 @@ public class Recept implements java.io.Serializable  {
 	private Integer trajanjePripremeMinuti;
 	private String regionAutora;
 	private String autorId;
+	private String imageUrl;
 	
 	public Recept() {
 		
@@ -66,6 +67,10 @@ public class Recept implements java.io.Serializable  {
 	public void setAutorId(String autorId) {
 		this.autorId = autorId;
 	}
-	
-	
+	public String getImageUrl() {
+		return imageUrl;
+	}
+	public void setImageUrl(String imageUrl) {
+		this.imageUrl = imageUrl;
+	}
 }
