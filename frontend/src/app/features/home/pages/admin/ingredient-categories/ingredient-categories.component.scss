@@ -220,6 +220,64 @@
   margin-top: 12px;
 }
 
+.category-edit-dialog {
+  width: min(420px, calc(100% - 32px));
+  color: var(--admin-text);
+}
+
+.category-edit-dialog::backdrop {
+  background: rgba(32, 26, 20, .45);
+}
+
+.category-edit-form {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  margin-top: 16px;
+}
+
+.category-edit-form label {
+  font-weight: 700;
+}
+
+.category-edit-form input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: #fffaf0;
+  color: var(--admin-text);
+  font: inherit;
+}
+
+.category-edit-error {
+  margin: 0;
+  color: #9b3525;
+}
+
+.category-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-edit-button {
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--admin-green);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.category-edit-button--secondary {
+  background: var(--admin-green-light);
+  color: var(--admin-green);
+}
+
 @keyframes modal-appear {
   from {
     opacity: 0;

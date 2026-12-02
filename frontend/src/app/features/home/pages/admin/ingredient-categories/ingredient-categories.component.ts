@@ -1,7 +1,6 @@
 
 import { Component } from '@angular/core';
 import { Observable, take } from 'rxjs';
-
 import { IngredientCategoryService } from '../../../../../core/services/ingredient-category.service';
 import { IngredientCategory } from '../../../../../shared/models/ingredient-category.model';
 
@@ -14,13 +13,9 @@ import { IngredientCategory } from '../../../../../shared/models/ingredient-cate
 export class IngredientCategories {
 
   categories$: Observable<IngredientCategory[]>;
-
   categoryName = '';
-
   editingId: number | null = null;
   editingCategoryName = '';
-  isEditModalOpen = false;
-
   errorMessage = '';
   editErrorMessage = '';
 
@@ -52,14 +47,17 @@ export class IngredientCategories {
     });
   }
 
-  editCategory(category: IngredientCategory): void {
-    this.editingId = category.id;
-    this.editingCategoryName = category.name;
-    this.editErrorMessage = '';
-    this.isEditModalOpen = true;
-  }
+ editCategory(
+  category: IngredientCategory,
+  dialog: HTMLDialogElement
+): void {
+  this.editingId = category.id;
+  this.editingCategoryName = category.name;
+  this.editErrorMessage = '';
+  dialog.showModal();
+}
 
-  saveEdit(): void {
+  saveEdit(dialog: HTMLDialogElement): void {
     const name = this.editingCategoryName.trim();
 
     if (!name) {
@@ -82,7 +80,7 @@ export class IngredientCategories {
         this.categoryService.update(this.editingId, name);
       }
 
-      this.cancelEdit();
+      dialog.close();
     });
   }
 
@@ -101,9 +99,8 @@ export class IngredientCategories {
   }
 
   cancelEdit(): void {
-    this.editingId = null;
-    this.editingCategoryName = '';
-    this.editErrorMessage = '';
-    this.isEditModalOpen = false;
-  }
+  this.editingId = null;
+  this.editingCategoryName = '';
+  this.editErrorMessage = '';
+}
 }

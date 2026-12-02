@@ -71,7 +71,7 @@
             <button
               type="button"
               class="admin-button admin-button--edit"
-              (click)="editCategory(category)"
+              (click)="editCategory(category, editCategoryDialog)"
             >
               Izmeni
             </button>
@@ -88,76 +88,44 @@
         </div>
       </div>
     </section>
-
-  </div>
-</main>
-
-<!-- Modal za izmenu kategorije -->
-<div
-  class="category-modal-overlay"
-  *ngIf="isEditModalOpen"
-  (click)="cancelEdit()"
+    <dialog
+  #editCategoryDialog
+  class="admin-panel category-edit-dialog"
+  aria-labelledby="editCategoryTitle"
+  (close)="cancelEdit()"
 >
-  <section
-    class="category-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="editCategoryTitle"
-    (click)="$event.stopPropagation()"
-  >
+  <h2 id="editCategoryTitle">Izmena kategorije</h2>
 
-    <div class="category-modal__header">
-      <h2 id="editCategoryTitle">Izmena kategorije</h2>
+  <form class="category-edit-form" (ngSubmit)="saveEdit(editCategoryDialog)">
+    <label for="editingCategoryName">Naziv kategorije</label>
+    <input
+      id="editingCategoryName"
+      name="editingCategoryName"
+      type="text"
+      [(ngModel)]="editingCategoryName"
+      maxlength="100"
+      required
+      autofocus
+    />
 
-      <button
-        type="button"
-        class="category-modal__close"
-        aria-label="Zatvori"
-        (click)="cancelEdit()"
-      >
-        &times;
-      </button>
-    </div>
-
-    <p class="admin-panel__description">
-      Izmenite naziv odabrane kategorije namirnica.
+    <p *ngIf="editErrorMessage" class="category-edit-error" role="alert">
+      {{ editErrorMessage }}
     </p>
 
-    <form class="category-form" (ngSubmit)="saveEdit()">
+    <div class="category-edit-actions">
+      <button
+        type="button"
+        class="category-edit-button category-edit-button--secondary"
+        (click)="editCategoryDialog.close()"
+      >
+        Otkaži
+      </button>
 
-      <div class="category-form__field">
-        <label for="editingCategoryName">Naziv kategorije</label>
-
-        <input
-          id="editingCategoryName"
-          type="text"
-          name="editingCategoryName"
-          [(ngModel)]="editingCategoryName"
-          maxlength="100"
-          required
-          autofocus
-        />
-      </div>
-
-      <p class="category-form__error" *ngIf="editErrorMessage">
-        {{ editErrorMessage }}
-      </p>
-
-      <div class="category-modal__actions">
-        <button
-          type="button"
-          class="admin-button admin-button--secondary"
-          (click)="cancelEdit()"
-        >
-          Otkaži
-        </button>
-
-        <button type="submit" class="admin-button">
-          Sačuvaj izmene
-        </button>
-      </div>
-
-    </form>
-
-  </section>
-</div>
+      <button type="submit" class="category-edit-button">
+        Sačuvaj izmene
+      </button>
+    </div>
+  </form>
+</dialog>
+  </div>
+</main>
