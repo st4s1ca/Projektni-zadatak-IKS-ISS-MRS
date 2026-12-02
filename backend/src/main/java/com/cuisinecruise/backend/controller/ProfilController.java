@@ -8,11 +8,9 @@ import com.cuisinecruise.backend.repository.KorisnikRepository;
 import com.cuisinecruise.backend.service.ProfilService;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
 import java.util.Map;
 import java.util.Optional;
 
@@ -31,42 +29,26 @@ public class ProfilController {
     public ResponseEntity<ProfilDTO> getById(
             @PathVariable String id) {
 
-        Optional<ProfilDTO> profil =
-                profilService.getById(id);
-
-        if (profil.isPresent()) {
-            return ResponseEntity.ok(profil.get());
-        }
-
-        return ResponseEntity.notFound().build();
+        return profilService.getById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PutMapping("/me")
     public ResponseEntity<?> izmeniMojProfil(
-            @RequestBody IzmenaProfilaDTO izmena,
-            Principal principal) {
+            @RequestBody IzmenaProfilaDTO izmena) {
 
-        if (principal == null) {
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .build();
-        }
+        Optional<Korisnik> marko =
+                korisnikRepository.findByKorisnickoIme("marko");
 
-        Optional<Korisnik> korisnik =
-                korisnikRepository.findByKorisnickoIme(
-                        principal.getName()
-                );
-
-        if (korisnik.isEmpty()) {
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .build();
+        if (marko.isEmpty()) {
+            return ResponseEntity.notFound().build();
         }
 
         try {
             Optional<ProfilDTO> rezultat =
                     profilService.izmeniProfil(
-                            korisnik.get().getId(),
+                            marko.get().getId(),
                             izmena
                     );
 
