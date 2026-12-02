@@ -1,6 +1,5 @@
 <main class="admin-page">
   <div class="admin-container">
-
     <section class="admin-intro">
       <p class="admin-eyebrow">Administration · Food safety</p>
       <h1>Alergeni</h1>
@@ -10,33 +9,105 @@
     </section>
 
     <section class="admin-panel">
+      <h2>Dodavanje alergena</h2>
+
+      <form class="allergen-form" (ngSubmit)="addAllergen()">
+        <label for="allergenName">Naziv alergena</label>
+        <input
+          id="allergenName"
+          name="allergenName"
+          type="text"
+          [(ngModel)]="allergenName"
+          maxlength="100"
+          required
+        />
+
+        <p class="allergen-error" *ngIf="errorMessage" role="alert">
+          {{ errorMessage }}
+        </p>
+
+        <div class="allergen-actions">
+          <button type="submit" class="allergen-button">
+            Dodaj alergen
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="admin-panel allergen-list-panel">
       <h2>Registrovani alergeni</h2>
 
-      <ul class="admin-list">
-        <li>
-          <span class="admin-list__name">Gluten</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Orašasti plodovi</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Soja</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Mleko</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Kikiriki</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Shellfish</span>
-        </li>
-      </ul>
+      <ng-container *ngIf="allergens$ | async as allergens">
+        <p class="admin-panel__description" *ngIf="allergens.length === 0">
+          Trenutno nema registrovanih alergena.
+        </p>
+
+        <ul class="admin-list" *ngIf="allergens.length > 0">
+          <li *ngFor="let allergen of allergens">
+            <span class="admin-list__name">{{ allergen.name }}</span>
+
+            <div class="allergen-actions">
+              <button
+                type="button"
+                class="allergen-button allergen-button--secondary"
+                [attr.aria-label]="'Izmeni alergen ' + allergen.name"
+                (click)="editAllergen(allergen, editDialog)"
+              >
+                Izmeni
+              </button>
+
+              <button
+                type="button"
+                class="allergen-button allergen-button--delete"
+                [attr.aria-label]="'Obriši alergen ' + allergen.name"
+                (click)="deleteAllergen(allergen)"
+              >
+                Obriši
+              </button>
+            </div>
+          </li>
+        </ul>
+      </ng-container>
     </section>
 
-    <section class="admin-placeholder" style="margin-top: 22px;">
-        placeholder za buduce CRUD operacije
-    </section>
+    <dialog
+      #editDialog
+      class="admin-panel allergen-dialog"
+      aria-labelledby="editAllergenTitle"
+      (close)="resetEdit()"
+    >
+      <h2 id="editAllergenTitle">Izmena alergena</h2>
 
+      <form class="allergen-form" (ngSubmit)="saveEdit(editDialog)">
+        <label for="editingAllergenName">Naziv alergena</label>
+        <input
+          id="editingAllergenName"
+          name="editingAllergenName"
+          type="text"
+          [(ngModel)]="editingAllergenName"
+          maxlength="100"
+          required
+          autofocus
+        />
+
+        <p class="allergen-error" *ngIf="editErrorMessage" role="alert">
+          {{ editErrorMessage }}
+        </p>
+
+        <div class="allergen-actions">
+          <button
+            type="button"
+            class="allergen-button allergen-button--secondary"
+            (click)="editDialog.close()"
+          >
+            Otkaži
+          </button>
+
+          <button type="submit" class="allergen-button">
+            Sačuvaj izmene
+          </button>
+        </div>
+      </form>
+    </dialog>
   </div>
 </main>

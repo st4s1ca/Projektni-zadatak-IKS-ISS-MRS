@@ -11,16 +11,15 @@
       </p>
     </section>
 
+    <!-- Dodavanje kategorije -->
     <section class="admin-panel">
-      <h2>{{ editingId !== null ? 'Izmena kategorije' : 'Dodavanje kategorije' }}</h2>
+      <h2>Dodavanje kategorije</h2>
 
       <p class="admin-panel__description">
-        {{ editingId !== null
-          ? 'Izmenite naziv odabrane kategorije.'
-          : 'Unesite naziv nove kategorije namirnica.' }}
+        Unesite naziv nove kategorije namirnica.
       </p>
 
-      <form class="category-form" (ngSubmit)="saveCategory()">
+      <form class="category-form" (ngSubmit)="addCategory()">
         <div class="category-form__field">
           <label for="categoryName">Naziv kategorije</label>
 
@@ -29,7 +28,7 @@
             type="text"
             name="categoryName"
             [(ngModel)]="categoryName"
-            placeholder="Npr. Riba i morski plodovi"
+            placeholder="Naziv nove kategorije"
             maxlength="100"
             required
           />
@@ -41,21 +40,13 @@
 
         <div class="category-form__actions">
           <button type="submit" class="admin-button">
-            {{ editingId !== null ? 'Sačuvaj izmene' : 'Dodaj kategoriju' }}
-          </button>
-
-          <button
-            *ngIf="editingId !== null"
-            type="button"
-            class="admin-button admin-button--secondary"
-            (click)="cancelEdit()"
-          >
-            Otkaži
+            Dodaj kategoriju
           </button>
         </div>
       </form>
     </section>
 
+    <!-- Postojeće kategorije -->
     <section class="admin-panel category-list-panel">
       <h2>Postojeće kategorije</h2>
 
@@ -70,6 +61,7 @@
         </div>
 
         <div class="category-item" *ngFor="let category of categories">
+
           <div class="category-item__info">
             <span class="admin-list__name">{{ category.name }}</span>
             <span class="admin-tag">Aktivno</span>
@@ -92,10 +84,80 @@
               Obriši
             </button>
           </div>
-        </div>
 
+        </div>
       </div>
     </section>
 
   </div>
 </main>
+
+<!-- Modal za izmenu kategorije -->
+<div
+  class="category-modal-overlay"
+  *ngIf="isEditModalOpen"
+  (click)="cancelEdit()"
+>
+  <section
+    class="category-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="editCategoryTitle"
+    (click)="$event.stopPropagation()"
+  >
+
+    <div class="category-modal__header">
+      <h2 id="editCategoryTitle">Izmena kategorije</h2>
+
+      <button
+        type="button"
+        class="category-modal__close"
+        aria-label="Zatvori"
+        (click)="cancelEdit()"
+      >
+        &times;
+      </button>
+    </div>
+
+    <p class="admin-panel__description">
+      Izmenite naziv odabrane kategorije namirnica.
+    </p>
+
+    <form class="category-form" (ngSubmit)="saveEdit()">
+
+      <div class="category-form__field">
+        <label for="editingCategoryName">Naziv kategorije</label>
+
+        <input
+          id="editingCategoryName"
+          type="text"
+          name="editingCategoryName"
+          [(ngModel)]="editingCategoryName"
+          maxlength="100"
+          required
+          autofocus
+        />
+      </div>
+
+      <p class="category-form__error" *ngIf="editErrorMessage">
+        {{ editErrorMessage }}
+      </p>
+
+      <div class="category-modal__actions">
+        <button
+          type="button"
+          class="admin-button admin-button--secondary"
+          (click)="cancelEdit()"
+        >
+          Otkaži
+        </button>
+
+        <button type="submit" class="admin-button">
+          Sačuvaj izmene
+        </button>
+      </div>
+
+    </form>
+
+  </section>
+</div>

@@ -1,1 +1,74 @@
 @use '../admin-pages';
+
+.allergen-list-panel {
+  margin-top: 22px;
+}
+
+.allergen-form {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  margin-top: 16px;
+}
+
+.allergen-form label {
+  font-weight: 700;
+}
+
+.allergen-form input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: #fffaf0;
+  color: var(--admin-text);
+  font: inherit;
+}
+
+.allergen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.allergen-button {
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--admin-green);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.allergen-button--secondary {
+  background: var(--admin-green-light);
+  color: var(--admin-green);
+}
+
+.allergen-button--delete {
+  background: #f1dfd5;
+  color: var(--admin-brown);
+}
+
+.allergen-error {
+  margin: 0;
+  color: #9b3525;
+}
+
+.allergen-dialog {
+  width: min(420px, calc(100% - 32px));
+  color: var(--admin-text);
+}
+
+.allergen-dialog::backdrop {
+  background: rgba(32, 26, 20, .45);
+}
+
+@media (max-width: 480px) {
+  .admin-list li {
+    flex-wrap: wrap;
+  }
+}
