@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Recipe } from '../../../../shared/models/recipe.model';
+import { RecipeService } from '../../../../core/services/recipe.service';
 
 @Component({
   selector: 'app-home',
@@ -7,42 +8,47 @@ import { Recipe } from '../../../../shared/models/recipe.model';
   styleUrl: './home.component.scss',
   templateUrl: './home.component.html',
 })
+export class Home implements OnInit {
+  popularRecipes: Recipe[] = [];
+  searchQuery = '';
+  isLoading = true;
+  errorMessage = '';
 
-export class Home {
-  popularRecipes: Recipe[] = [
-    {
-      id: 1,
-      name: 'Pancakes',
-      imageUrl: '/images/pancakes.jfif',
-      preparationTime: 25,
-      rating: 4.8
-    },
-    {
-      id: 2,
-      name: 'Carbonara',
-      imageUrl: '/images/carbonara.jfif',
-      preparationTime: 30,
-      rating: 4.9
-    },
-    {
-      id: 3,
-      name: 'Tiramisu',
-      imageUrl: '/images/tiramisu.jfif',
-      preparationTime: 45,
-      rating: 4.7
-    }
-  ];
+  constructor(
+    private readonly recipeService: RecipeService,
+    private readonly cdr: ChangeDetectorRef
+  ) {}
 
-  searchQuery: string = '';
+  ngOnInit(): void {
+    this.recipeService.getAll().subscribe({
+      next: (recipes) => {
+        this.popularRecipes = recipes.map(recipe => ({
+          id: recipe.id,
+          name: recipe.naziv,
+          imageUrl: recipe.imageUrl ?? '',
+          preparationTime: recipe.trajanjePripremeMinuti,
+          rating: 0
+        }));
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Error loading recipes:', err);
+        this.errorMessage = 'Failed to load recipes.';
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
-onSearch(event: Event, value: string): void {
-  event.preventDefault();
-  this.searchQuery = value.trim().toLowerCase();
-}
+  onSearch(event: Event, value: string): void {
+    event.preventDefault();
+    this.searchQuery = value.trim().toLowerCase();
+  }
 
-get filteredRecipes(): Recipe[] {
-  return this.popularRecipes.filter(recipe =>
-    recipe.name.toLowerCase().includes(this.searchQuery)
-  );
-}
+  get filteredRecipes(): Recipe[] {
+    return this.popularRecipes.filter(recipe =>
+      recipe.name.toLowerCase().includes(this.searchQuery)
+    );
+  }
 }

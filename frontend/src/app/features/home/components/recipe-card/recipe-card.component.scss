@@ -81,6 +81,14 @@
   color: #345c49;
 }
 
+.recipe-card__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #79503a;
+  font-weight: 600;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .recipe-card { transition: none; }
   .recipe-card:hover { transform: none; }

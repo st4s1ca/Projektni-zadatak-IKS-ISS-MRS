@@ -319,7 +319,7 @@
 .recipe-grid {
   // Bez velikog obojenog pravougaonika. Boja i transparentnost su na karticama.
   width: min(100%, 1200px);
-  margin: -34px auto 0;
+  margin: -72px auto 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -384,6 +384,6 @@
   .recipe-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
-    margin-top: -25px;
+    margin-top: -63px;
   }
 }
