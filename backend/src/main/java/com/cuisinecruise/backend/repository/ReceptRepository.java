@@ -1,8 +1,11 @@
+
 package com.cuisinecruise.backend.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
 import com.cuisinecruise.backend.model.Recept;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ReceptRepository extends JpaRepository<Recept, Long> {
+
+    long countByAutorId(String autorId);
 
 }
