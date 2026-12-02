@@ -2,7 +2,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ProfileResponse } from '../../shared/models/profile.model';
+
+import {
+  ProfileResponse,
+  ProfileUpdateRequest
+} from '../../shared/models/profile.model';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +18,31 @@ export class ProfileService {
   constructor(private http: HttpClient) {}
 
   getById(id: string): Observable<ProfileResponse> {
-    return this.http.get<ProfileResponse>(`${this.apiUrl}/${id}`);
+    return this.http.get<ProfileResponse>(
+      `${this.apiUrl}/${id}`
+    );
+  }
+
+  updateMyProfile(
+    data: ProfileUpdateRequest
+  ): Observable<ProfileResponse> {
+
+    return this.http.put<ProfileResponse>(
+      `${this.apiUrl}/me`,
+      data
+    );
+  }
+
+  uploadProfilePhoto(
+    file: File
+  ): Observable<ProfileResponse> {
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<ProfileResponse>(
+      `${this.apiUrl}/me/photo`,
+      formData
+    );
   }
 }

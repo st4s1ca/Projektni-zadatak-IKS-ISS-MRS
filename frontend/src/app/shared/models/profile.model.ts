@@ -7,3 +7,9 @@ export interface ProfileResponse {
   biografija: string | null;
   brojObjavljenihRecepata: number;
 }
+
+export interface ProfileUpdateRequest {
+  region: string;
+  biografija: string | null;
+}
+

@@ -1,8 +1,14 @@
 
-import { Component ,signal} from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { of, switchMap, tap } from 'rxjs';
+
 import { ProfileService } from '../core/services/profile.service';
+import {
+  ProfileResponse,
+  ProfileUpdateRequest
+} from '../shared/models/profile.model';
 
 export interface UserProfile {
   username: string;
@@ -15,176 +21,311 @@ export interface UserProfile {
 @Component({
   selector: 'app-profile',
   standalone: false,
-  styleUrl: './profile.component.scss',
   templateUrl: './profile.component.html',
+  styleUrl: './profile.component.scss'
 })
 export class Profile {
 
-  // Testni sopstveni profil - dok ne implementiramo prijavu
+  // Testni korisnik za lokalnu demonstraciju
+  private readonly markoId =
+    '10000000-0000-4000-8000-000000000002';
+
   ownProfile: UserProfile = {
-    username: 'marko123',
-    profileImage: '/images/marko_avatar.png',
-    region: 'Vojvodina',
-    biography: 'Volim da kuvam i isprobavam nove recepte.',
-    recipeCount: 5,
+    username: '',
+    profileImage: '',
+    region: '',
+    recipeCount: 0
   };
 
   profile: UserProfile = this.ownProfile;
 
-  // Stanje ucitavanja profila sa servera
+  // Signali
   isLoading = signal(false);
-  profileError = '';
+  isSaving = signal(false);
+  isReadingImage = signal(false);
 
-  // Lokalna forma za izmenu profila (T7a)
+  // Poruke
+  profileError = '';
+  saveError = '';
+  saveMessage = '';
+
+  // Modal i forma
   isEditing = false;
   draftRegion = '';
   draftBiography = '';
+
+  // Fotografija
   imagePreview = '';
   imageError = '';
-  saveMessage = '';
+  selectedImageFile: File | null = null;
 
+  private loadVersion = 0;
+
+  // /profile - sopstveni profil (Marko)
+  // /profile/:id - pregled drugog profila
   get isOwnProfile(): boolean {
-  return !this.route.snapshot.paramMap.has('id');
-}
+    return !this.route.snapshot.paramMap.has('id');
+  }
 
   constructor(
     private route: ActivatedRoute,
     private profileService: ProfileService
   ) {
     this.route.paramMap.subscribe(params => {
-      const routeId = params.get('id');
-      const id = routeId ?? '10000000-0000-4000-8000-000000000002';
-
-      this.isEditing = false;
-      this.imageError = '';
-      this.saveMessage = '';
-      this.profileError = '';
-
-      
-
-      // /profile/:id - ucitavanje profila sa backenda
-      this.isLoading.set(true);
-
-      this.profileService.getById(id).subscribe({
-        next: (data) => {
-          this.profile = {
-            username: data.korisnickoIme,
-            profileImage: data.fotografija ?? '',
-            region: data.region,
-            biography: data.biografija ?? undefined,
-            recipeCount: data.brojObjavljenihRecepata
-          };
-
-          this.isLoading.set(false);
-        },
-
-        error: (error) => {
-          this.isLoading.set(false);
-
-          this.profileError = error.status === 404
-            ? 'Korisnicki profil nije pronadjen.'
-            : 'Greska prilikom ucitavanja profila.';
-        }
-      });
+      const id = params.get('id') ?? this.markoId;
+      this.loadProfile(id);
     });
   }
 
-  // Otvaranje forme za izmenu profila
-  startEditing(): void {
-    if (!this.isOwnProfile) return;
+  // Ucitavanje profila sa servera
+  private loadProfile(id: string): void {
+    const version = ++this.loadVersion;
 
-    this.draftRegion = this.ownProfile.region;
-    this.draftBiography = this.ownProfile.biography ?? '';
-    this.imagePreview = this.ownProfile.profileImage;
+    this.isLoading.set(true);
+
+    this.profileError = '';
+    this.saveError = '';
+    this.saveMessage = '';
+
+    this.isEditing = false;
+    this.selectedImageFile = null;
+    this.imageError = '';
+    this.isReadingImage.set(false);
+
+    this.profileService.getById(id).subscribe({
+      next: (data) => {
+        if (version !== this.loadVersion) {
+          return;
+        }
+
+        this.applyProfileResponse(data);
+        this.isLoading.set(false);
+      },
+
+      error: (error) => {
+        if (version !== this.loadVersion) {
+          return;
+        }
+
+        this.profileError = error.status === 404
+          ? 'Korisnicki profil nije pronadjen.'
+          : 'Greska prilikom ucitavanja profila.';
+
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  // Pretvaranje backend odgovora u frontend model
+  private applyProfileResponse(data: ProfileResponse): void {
+    const loadedProfile: UserProfile = {
+      username: data.korisnickoIme,
+      profileImage: data.fotografija ?? '',
+      region: data.region,
+      biography: data.biografija ?? undefined,
+      recipeCount: data.brojObjavljenihRecepata
+    };
+
+    this.profile = loadedProfile;
+
+    if (this.isOwnProfile) {
+      this.ownProfile = loadedProfile;
+    }
+  }
+
+  // Otvaranje modala
+  startEditing(): void {
+    if (
+      !this.isOwnProfile ||
+      this.isLoading() ||
+      this.isSaving()
+    ) {
+      return;
+    }
+
+    this.draftRegion = this.profile.region;
+    this.draftBiography = this.profile.biography ?? '';
+
+    this.imagePreview = this.profile.profileImage;
+    this.selectedImageFile = null;
 
     this.imageError = '';
+    this.saveError = '';
     this.saveMessage = '';
+
     this.isEditing = true;
   }
 
-  // Otkazivanje izmena
+  // Zatvaranje modala bez cuvanja
   cancelEditing(): void {
+    if (this.isSaving()) {
+      return;
+    }
+
     this.isEditing = false;
+
+    this.selectedImageFile = null;
+    this.imagePreview = '';
     this.imageError = '';
+    this.saveError = '';
+
+    this.isReadingImage.set(false);
   }
 
-  // Izbor i lokalni pregled profilne slike
+  // Izbor i pregled profilne fotografije
   onImageSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
 
-    if (!file || !this.isEditing || !this.isOwnProfile) {
+    if (
+      !file ||
+      !this.isOwnProfile ||
+      !this.isEditing ||
+      this.isSaving()
+    ) {
       return;
     }
 
     const allowedTypes = [
-      'image/png',
       'image/jpeg',
-      'image/webp'
+      'image/png'
     ];
 
     if (!allowedTypes.includes(file.type)) {
-      this.imageError = 'Choose a PNG, JPG or WEBP image.';
+      this.imageError = 'Only JPG and PNG images are allowed.';
+      this.selectedImageFile = null;
+      this.imagePreview = this.profile.profileImage;
       input.value = '';
       return;
     }
 
-    if (file.size > 3 * 1024 * 1024) {
-      this.imageError = 'The image must be smaller than 3 MB.';
+    if (file.size > 2 * 1024 * 1024) {
+      this.imageError = 'Image must not exceed 2 MB.';
+      this.selectedImageFile = null;
+      this.imagePreview = this.profile.profileImage;
       input.value = '';
       return;
     }
+
+    this.selectedImageFile = file;
+    this.imageError = '';
+
+    this.isReadingImage.set(true);
 
     const reader = new FileReader();
 
     reader.onload = () => {
       if (
         this.isEditing &&
-        this.isOwnProfile &&
+        this.selectedImageFile === file &&
         typeof reader.result === 'string'
       ) {
         this.imagePreview = reader.result;
-        this.imageError = '';
       }
+
+      this.isReadingImage.set(false);
     };
 
     reader.onerror = () => {
-      this.imageError =
-        'Could not read the selected image. Please try another.';
+      if (this.selectedImageFile === file) {
+        this.imageError = 'Could not read the image.';
+        this.selectedImageFile = null;
+        this.imagePreview = this.profile.profileImage;
+      }
+
+      this.isReadingImage.set(false);
     };
 
     reader.readAsDataURL(file);
     input.value = '';
   }
 
-  // Lokalno cuvanje izmena bez API-ja
+  // Cuvanje izmena na backendu
   saveEditing(form: NgForm): void {
     if (
       !this.isOwnProfile ||
       !this.isEditing ||
+      this.isSaving() ||
+      this.isReadingImage() ||
       form.invalid ||
-      this.imageError
+      !!this.imageError
     ) {
       return;
     }
 
     const region = this.draftRegion.trim();
+    const biography = this.draftBiography.trim();
 
-    if (region.length < 2) {
+    if (
+      region.length < 2 ||
+      region.length > 60 ||
+      biography.length > 300
+    ) {
+      this.saveError = 'Please check the entered information.';
       return;
     }
 
-    this.ownProfile = {
-      ...this.ownProfile,
+    const update: ProfileUpdateRequest = {
       region,
-      biography: this.draftBiography.trim() || undefined,
-      profileImage: this.imagePreview,
+      biografija: biography || null
     };
 
-    this.profile = this.ownProfile;
-    this.isEditing = false;
+    const file = this.selectedImageFile;
+    let profileUpdated = false;
 
-    this.saveMessage =
-      'Changes saved locally. They will reset when the page is refreshed.';
+    this.saveError = '';
+    this.saveMessage = '';
+
+    this.isSaving.set(true);
+
+    // Prvo PUT za region i biografiju
+    this.profileService.updateMyProfile(update)
+      .pipe(
+        tap(updatedProfile => {
+          profileUpdated = true;
+          this.applyProfileResponse(updatedProfile);
+        }),
+
+        // Zatim POST ako je izabrana fotografija
+        switchMap(updatedProfile => {
+          if (file) {
+            return this.profileService.uploadProfilePhoto(file);
+          }
+
+          return of(updatedProfile);
+        })
+      )
+      .subscribe({
+        next: (savedProfile) => {
+          this.applyProfileResponse(savedProfile);
+
+          this.isEditing = false;
+          this.selectedImageFile = null;
+          this.imagePreview = '';
+
+          this.saveMessage =
+            'Profile successfully saved on the server.';
+
+          this.isSaving.set(false);
+        },
+
+        error: (error) => {
+          const message = error.status === 401
+            ? 'Authentication is required.'
+            : error.status === 403
+              ? 'Access denied.'
+              : error.status === 0
+                ? 'Cannot connect to the server.'
+                : typeof error.error?.error === 'string'
+                  ? error.error.error
+                  : 'Could not save profile changes.';
+
+          this.saveError = profileUpdated
+            ? `Profile details were saved, but photo upload failed. ${message}`
+            : message;
+
+          this.isSaving.set(false);
+        }
+      });
   }
 }
