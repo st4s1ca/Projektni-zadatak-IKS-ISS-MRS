@@ -1,3 +1,4 @@
+
 <main class="admin-page">
   <div class="admin-container">
 
@@ -11,41 +12,89 @@
     </section>
 
     <section class="admin-panel">
+      <h2>{{ editingId !== null ? 'Izmena kategorije' : 'Dodavanje kategorije' }}</h2>
+
+      <p class="admin-panel__description">
+        {{ editingId !== null
+          ? 'Izmenite naziv odabrane kategorije.'
+          : 'Unesite naziv nove kategorije namirnica.' }}
+      </p>
+
+      <form class="category-form" (ngSubmit)="saveCategory()">
+        <div class="category-form__field">
+          <label for="categoryName">Naziv kategorije</label>
+
+          <input
+            id="categoryName"
+            type="text"
+            name="categoryName"
+            [(ngModel)]="categoryName"
+            placeholder="Npr. Riba i morski plodovi"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <p class="category-form__error" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </p>
+
+        <div class="category-form__actions">
+          <button type="submit" class="admin-button">
+            {{ editingId !== null ? 'Sačuvaj izmene' : 'Dodaj kategoriju' }}
+          </button>
+
+          <button
+            *ngIf="editingId !== null"
+            type="button"
+            class="admin-button admin-button--secondary"
+            (click)="cancelEdit()"
+          >
+            Otkaži
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="admin-panel category-list-panel">
       <h2>Postojeće kategorije</h2>
+
       <p class="admin-panel__description">
         Pregled kategorija koje su trenutno dostupne na platformi.
       </p>
 
-      <ul class="admin-list">
-        <li>
-          <span class="admin-list__name">Voće</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Povrće</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Meso i mesne prerađevine</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Mlečni proizvodi</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Žitarice i proizvodi od žitarica</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Začini i dodaci</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-      </ul>
-    </section>
+      <div class="category-list" *ngIf="categories$ | async as categories">
 
-    <section class="admin-placeholder" style="margin-top: 22px;">
-      placeholdeer za buduce CRUD operacije
+        <div class="category-list__empty" *ngIf="categories.length === 0">
+          Trenutno nema definisanih kategorija.
+        </div>
+
+        <div class="category-item" *ngFor="let category of categories">
+          <div class="category-item__info">
+            <span class="admin-list__name">{{ category.name }}</span>
+            <span class="admin-tag">Aktivno</span>
+          </div>
+
+          <div class="category-item__actions">
+            <button
+              type="button"
+              class="admin-button admin-button--edit"
+              (click)="editCategory(category)"
+            >
+              Izmeni
+            </button>
+
+            <button
+              type="button"
+              class="admin-button admin-button--delete"
+              (click)="deleteCategory(category)"
+            >
+              Obriši
+            </button>
+          </div>
+        </div>
+
+      </div>
     </section>
 
   </div>
