@@ -35,6 +35,19 @@
       </p>
     </div>
 
+@if (isLoading()) {
+  <div class="profile-card">
+    <div class="profile-card__content">
+      <p role="status">Loading profile...</p>
+    </div>
+  </div>
+} @else if (profileError) {
+  <div class="profile-card">
+    <div class="profile-card__content">
+      <p role="alert">{{ profileError }}</p>
+    </div>
+  </div>
+} @else {
     <article class="profile-card" aria-label="Korisnički profil">
 
       <div class="profile-card__accent" aria-hidden="true"></div>
@@ -272,6 +285,6 @@
 
       </div>
     </article>
-
+  }
   </div>
 </section>
