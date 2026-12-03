@@ -1,4 +1,4 @@
-<article class="recipe-card">
+<a class="recipe-card" [routerLink]="['/recipes', recipe.id]">
 
   @if (recipe.imageUrl) {
     <img
@@ -30,4 +30,4 @@
     </div>
   </div>
 
-</article>
+</a>

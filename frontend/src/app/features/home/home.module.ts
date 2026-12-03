@@ -10,6 +10,7 @@ import { IngredientCategories } from './pages/admin/ingredient-categories/ingred
 import { Allergens } from './pages/admin/allergens/allergens.component';
 import { CategorySuggestions } from './pages/admin/category-suggestions/category-suggestions.component';
 import { ContentReports } from './pages/admin/content-reports/content-reports.component';
+import { RecipeDetails } from './pages/recipe-details/recipe-details.component';
 
 @NgModule({
   declarations: [
@@ -21,6 +22,7 @@ import { ContentReports } from './pages/admin/content-reports/content-reports.co
     Allergens,
     CategorySuggestions,
     ContentReports,
+    RecipeDetails,
   ],
   imports: [CommonModule, HomeRoutingModule],
 })

@@ -7,6 +7,8 @@ export interface ReceptResponse {
   naziv: string;
   trajanjePripremeMinuti: number;
   imageUrl: string | null;
+  brojPorcija: number | null;
+  regionAutora: string | null;
 }
 
 @Injectable({

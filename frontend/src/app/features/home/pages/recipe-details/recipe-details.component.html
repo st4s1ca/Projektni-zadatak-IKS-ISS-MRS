@@ -1,0 +1,59 @@
+<main class="recipe-details-page">
+  <div class="recipe-details-container">
+
+    <a routerLink="/" class="back-link">
+      ← Back to recipes
+    </a>
+
+    @if (isLoading) {
+      <p>Loading recipe...</p>
+    } @else if (errorMessage) {
+      <p class="error-message">{{ errorMessage }}</p>
+    } @else if (recipe; as currentRecipe) {
+
+      <article class="recipe-details-card">
+
+        <div class="recipe-image">
+          @if (currentRecipe.imageUrl) {
+            <img
+              [src]="currentRecipe.imageUrl"
+              [alt]="currentRecipe.naziv"
+            >
+          } @else {
+            <div class="image-placeholder">
+              No image yet
+            </div>
+          }
+        </div>
+
+        <div class="recipe-info">
+          <h1>{{ currentRecipe.naziv }}</h1>
+
+          <div class="recipe-meta">
+            <div class="meta-item">
+              <span class="meta-label">Preparation time</span>
+              <strong>
+                {{ currentRecipe.trajanjePripremeMinuti }} min
+              </strong>
+            </div>
+
+            @if (currentRecipe.brojPorcija != null) {
+              <div class="meta-item">
+                <span class="meta-label">Servings</span>
+                <strong>{{ currentRecipe.brojPorcija }}</strong>
+              </div>
+            }
+
+            @if (currentRecipe.regionAutora) {
+              <div class="meta-item">
+                <span class="meta-label">Region</span>
+                <strong>{{ currentRecipe.regionAutora }}</strong>
+              </div>
+            }
+          </div>
+        </div>
+
+      </article>
+    }
+  </div>
+</main>

@@ -28,7 +28,7 @@ export class Home implements OnInit {
           imageUrl: recipe.imageUrl ?? '',
           preparationTime: recipe.trajanjePripremeMinuti,
           rating: 0
-        }));
+        })).sort((a,b)=> b.rating - a.rating);
         this.isLoading = false;
         this.cdr.markForCheck();
       },
@@ -45,7 +45,7 @@ export class Home implements OnInit {
     event.preventDefault();
     this.searchQuery = value.trim().toLowerCase();
   }
-
+  
   get filteredRecipes(): Recipe[] {
     return this.popularRecipes.filter(recipe =>
       recipe.name.toLowerCase().includes(this.searchQuery)
