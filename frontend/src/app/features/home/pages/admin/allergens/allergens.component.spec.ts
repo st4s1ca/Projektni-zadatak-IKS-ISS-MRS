@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Allergens } from './allergens.component';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 describe('Allergens', () => {
   let component: Allergens;
@@ -19,3 +21,8 @@ describe('Allergens', () => {
     expect(component).toBeTruthy();
   });
 });
+
+await TestBed.configureTestingModule({
+  declarations: [Allergens],
+  imports: [CommonModule, FormsModule],
+}).compileComponents();

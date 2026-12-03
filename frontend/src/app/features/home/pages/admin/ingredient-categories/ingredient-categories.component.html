@@ -1,3 +1,4 @@
+
 <main class="admin-page">
   <div class="admin-container">
 
@@ -10,43 +11,121 @@
       </p>
     </section>
 
+    <!-- Dodavanje kategorije -->
     <section class="admin-panel">
+      <h2>Dodavanje kategorije</h2>
+
+      <p class="admin-panel__description">
+        Unesite naziv nove kategorije namirnica.
+      </p>
+
+      <form class="category-form" (ngSubmit)="addCategory()">
+        <div class="category-form__field">
+          <label for="categoryName">Naziv kategorije</label>
+
+          <input
+            id="categoryName"
+            type="text"
+            name="categoryName"
+            [(ngModel)]="categoryName"
+            placeholder="Naziv nove kategorije"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <p class="category-form__error" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </p>
+
+        <div class="category-form__actions">
+          <button type="submit" class="admin-button">
+            Dodaj kategoriju
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Postojeće kategorije -->
+    <section class="admin-panel category-list-panel">
       <h2>Postojeće kategorije</h2>
+
       <p class="admin-panel__description">
         Pregled kategorija koje su trenutno dostupne na platformi.
       </p>
 
-      <ul class="admin-list">
-        <li>
-          <span class="admin-list__name">Voće</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Povrće</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Meso i mesne prerađevine</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Mlečni proizvodi</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Žitarice i proizvodi od žitarica</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-        <li>
-          <span class="admin-list__name">Začini i dodaci</span>
-          <span class="admin-tag">Aktivno</span>
-        </li>
-      </ul>
-    </section>
+      <div class="category-list" *ngIf="categories$ | async as categories">
 
-    <section class="admin-placeholder" style="margin-top: 22px;">
-      placeholdeer za buduce CRUD operacije
-    </section>
+        <div class="category-list__empty" *ngIf="categories.length === 0">
+          Trenutno nema definisanih kategorija.
+        </div>
 
+        <div class="category-item" *ngFor="let category of categories">
+
+          <div class="category-item__info">
+            <span class="admin-list__name">{{ category.name }}</span>
+            <span class="admin-tag">Aktivno</span>
+          </div>
+
+          <div class="category-item__actions">
+            <button
+              type="button"
+              class="admin-button admin-button--edit"
+              (click)="editCategory(category, editCategoryDialog)"
+            >
+              Izmeni
+            </button>
+
+            <button
+              type="button"
+              class="admin-button admin-button--delete"
+              (click)="deleteCategory(category)"
+            >
+              Obriši
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+    <dialog
+  #editCategoryDialog
+  class="admin-panel category-edit-dialog"
+  aria-labelledby="editCategoryTitle"
+  (close)="cancelEdit()"
+>
+  <h2 id="editCategoryTitle">Izmena kategorije</h2>
+
+  <form class="category-edit-form" (ngSubmit)="saveEdit(editCategoryDialog)">
+    <label for="editingCategoryName">Naziv kategorije</label>
+    <input
+      id="editingCategoryName"
+      name="editingCategoryName"
+      type="text"
+      [(ngModel)]="editingCategoryName"
+      maxlength="100"
+      required
+      autofocus
+    />
+
+    <p *ngIf="editErrorMessage" class="category-edit-error" role="alert">
+      {{ editErrorMessage }}
+    </p>
+
+    <div class="category-edit-actions">
+      <button
+        type="button"
+        class="category-edit-button category-edit-button--secondary"
+        (click)="editCategoryDialog.close()"
+      >
+        Otkaži
+      </button>
+
+      <button type="submit" class="category-edit-button">
+        Sačuvaj izmene
+      </button>
+    </div>
+  </form>
+</dialog>
   </div>
 </main>

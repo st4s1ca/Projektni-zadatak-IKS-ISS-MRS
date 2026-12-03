@@ -270,6 +270,74 @@
   color: var(--admin-green);
 }
 
+.admin-form {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.admin-form label {
+  font-weight: 700;
+}
+
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: #fffaf0;
+  color: var(--admin-text);
+  font: inherit;
+}
+
+.admin-form .admin-form-error {
+  margin: 0;
+  color: #9b3525;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-actions--record {
+  margin-top: 14px;
+}
+
+.admin-crud-button {
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--admin-green);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-crud-button--secondary {
+  background: var(--admin-green-light);
+  color: var(--admin-green);
+}
+
+.admin-crud-button--delete {
+  background: #f1dfd5;
+  color: var(--admin-brown);
+}
+
+.admin-crud-button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.recipe-type-card .admin-list li {
+  flex-wrap: wrap;
+}
+
 @media (max-width: 900px) {
   .admin-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

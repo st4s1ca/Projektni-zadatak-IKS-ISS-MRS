@@ -1,54 +1,105 @@
 <main class="admin-page">
   <div class="admin-container">
-
     <section class="admin-intro">
       <p class="admin-eyebrow">Administration · User suggestions</p>
       <h1>Predlozi kategorija</h1>
       <p class="admin-description">
-        Pregled predloga novih kategorija namirnica koje su poslali korisnici
+        Pregled predloga novih kategorija namirnica koje su poslali korisnici.
       </p>
     </section>
 
-    <section class="admin-records">
+    <section class="admin-records" *ngIf="suggestions$ | async as suggestions">
+      <p class="admin-panel__description" *ngIf="suggestions.length === 0">
+        Trenutno nema predloga kategorija.
+      </p>
 
-      <article class="admin-record">
+      <article class="admin-record" *ngFor="let suggestion of suggestions">
         <div class="admin-record__top">
-          <h2>Biljni napici</h2>
-          <span class="admin-tag admin-tag--pending">Na čekanju</span>
+          <h2>{{ suggestion.proposedName }}</h2>
+          <span
+            class="admin-tag"
+            [class.admin-tag--pending]="suggestion.status === newStatus"
+          >
+            {{ statusLabels[suggestion.status] }}
+          </span>
         </div>
 
-        <p>
-          Predlog nove kategorije za biljne alternative mleku,
-          kao što su ovseni, bademov i sojin napitak.
+        <p>Namirnica: {{ suggestion.element }}</p>
+        <p *ngIf="suggestion.explanation">{{ suggestion.explanation }}</p>
+        <p *ngIf="suggestion.resolvedCategoryName">
+          Kategorija: {{ suggestion.resolvedCategoryName }}
         </p>
 
         <div class="admin-record__meta">
-          <span>Predložio: Korisnik 1</span>
-          <span>Datum: 24.11.2026.</span>
+          <span>Predložio: {{ suggestion.submittedBy }}</span>
+          <span>Datum: {{ suggestion.submittedAt | date:'dd.MM.yyyy.' }}</span>
         </div>
+
+        <ng-container *ngIf="suggestion.status === newStatus">
+          <div class="admin-actions admin-actions--record">
+            <button
+              type="button"
+              class="admin-crud-button"
+              (click)="accept(suggestion.id)"
+            >
+              Prihvati
+            </button>
+            <button
+              type="button"
+              class="admin-crud-button admin-crud-button--delete"
+              (click)="reject(suggestion.id)"
+            >
+              Odbij
+            </button>
+            <button
+              type="button"
+              class="admin-crud-button admin-crud-button--secondary"
+              (click)="openAlternative(suggestion.id)"
+            >
+              Druga kategorizacija
+            </button>
+          </div>
+
+          <form
+            *ngIf="alternativeForId === suggestion.id"
+            class="admin-form"
+            (ngSubmit)="saveAlternative(suggestion.id)"
+          >
+            <label [for]="'alternative-' + suggestion.id">Postojeća kategorija</label>
+            <select
+              [id]="'alternative-' + suggestion.id"
+              name="alternativeCategoryId"
+              [(ngModel)]="alternativeCategoryId"
+              required
+            >
+              <option [ngValue]="null" disabled>Izaberi kategoriju</option>
+              <option
+                *ngFor="let category of categories$ | async"
+                [ngValue]="category.id"
+              >
+                {{ category.name }}
+              </option>
+            </select>
+
+            <div class="admin-actions">
+              <button
+                type="submit"
+                class="admin-crud-button"
+                [disabled]="alternativeCategoryId === null"
+              >
+                Sačuvaj izbor
+              </button>
+              <button
+                type="button"
+                class="admin-crud-button admin-crud-button--secondary"
+                (click)="cancelAlternative()"
+              >
+                Otkaži
+              </button>
+            </div>
+          </form>
+        </ng-container>
       </article>
-
-      <article class="admin-record">
-        <div class="admin-record__top">
-          <h2>Sušeno voće</h2>
-          <span class="admin-tag admin-tag--pending">Na čekanju</span>
-        </div>
-
-        <p>
-          Predlog izdvajanja sušenog voća u posebnu kategoriju.
-        </p>
-
-        <div class="admin-record__meta">
-          <span>Predložio: Korisnik 2</span>
-          <span>Datum: 22.11.2026.</span>
-        </div>
-      </article>
-
     </section>
-
-    <section class="admin-placeholder" style="margin-top: 22px;">
-      placeholder za CRUD operacije
-    </section>
-
   </div>
 </main>

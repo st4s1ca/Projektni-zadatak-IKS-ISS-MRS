@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 import { HomeRoutingModule } from './home-routing.module';
 import { Home } from './pages/home/home.component';
@@ -24,6 +25,6 @@ import { RecipeDetails } from './pages/recipe-details/recipe-details.component';
     ContentReports,
     RecipeDetails,
   ],
-  imports: [CommonModule, HomeRoutingModule],
+  imports: [CommonModule, FormsModule, HomeRoutingModule],
 })
 export class HomeModule {}

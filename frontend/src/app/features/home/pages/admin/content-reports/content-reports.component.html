@@ -1,70 +1,108 @@
 <main class="admin-page">
   <div class="admin-container">
-
     <section class="admin-intro">
       <p class="admin-eyebrow">Administration · Moderation</p>
       <h1>Prijave sadržaja</h1>
       <p class="admin-description">
-        Pregled prijava koje su korisnici podneli za recepte i ostali sadržaj
-        na platformi
+        Pregled prijava koje su korisnici podneli za sadržaj na platformi.
       </p>
     </section>
 
-    <section class="admin-records">
+    <section class="admin-records" *ngIf="reports$ | async as reports">
+      <p class="admin-panel__description" *ngIf="reports.length === 0">
+        Trenutno nema prijava sadržaja.
+      </p>
 
-      <article class="admin-record">
+      <article class="admin-record" *ngFor="let report of reports">
         <div class="admin-record__top">
-          <h2>Recept 1</h2>
-          <span class="admin-tag admin-tag--review">Na pregledu</span>
+          <h2>{{ report.content.title }}</h2>
+          <span
+            class="admin-tag"
+            [class.admin-tag--pending]="report.status === newStatus"
+          >
+            {{ statusLabels[report.status] }}
+          </span>
         </div>
 
-        <p>
-          Razlog prijave: Neprimeren sadržaj u opisu recepta.
+        <p>Razlog prijave: {{ report.reason }}</p>
+        <p *ngIf="report.rejectionReason">
+          Razlog odbijanja: {{ report.rejectionReason }}
         </p>
 
         <div class="admin-record__meta">
-          <span>Prijavio: Korisnik 1</span>
-          <span>Datum: 25.11.2026.</span>
-          <span>Tip sadržaja: Recept</span>
-        </div>
-      </article>
-
-      <article class="admin-record">
-        <div class="admin-record__top">
-          <h2>Komentar 1</h2>
-          <span class="admin-tag admin-tag--pending">Novo</span>
+          <span>Prijavio: {{ report.reportedBy }}</span>
+          <span>Datum: {{ report.reportedAt | date:'dd.MM.yyyy.' }}</span>
+          <span>Tip sadržaja: {{ report.content.type }}</span>
         </div>
 
-        <p>
-          Razlog prijave: Uvredljiv komentar.
+        <p *ngIf="report.content.removed; else availableContent">
+          Prijavljeni sadržaj je uklonjen.
         </p>
+        <ng-template #availableContent>
+          <details class="admin-actions--record">
+            <summary>Prikaži sadržaj</summary>
+            <p>{{ report.content.preview }}</p>
+          </details>
+        </ng-template>
 
-        <div class="admin-record__meta">
-          <span>Prijavio: Korisnik 2</span>
-          <span>Datum: 24.11.2026.</span>
-          <span>Tip sadržaja: Komentar</span>
+        <div *ngIf="report.status === newStatus" class="admin-actions admin-actions--record">
+          <button type="button" class="admin-crud-button" (click)="accept(report.id)">
+            Prihvati prijavu
+          </button>
+          <button
+            type="button"
+            class="admin-crud-button admin-crud-button--secondary"
+            (click)="openRejection(report.id)"
+          >
+            Odbij prijavu
+          </button>
+        </div>
+
+        <form
+          *ngIf="report.status === newStatus && rejectingId === report.id"
+          class="admin-form"
+          (ngSubmit)="reject(report.id)"
+        >
+          <label [for]="'rejection-' + report.id">Razlog odbijanja</label>
+          <textarea
+            [id]="'rejection-' + report.id"
+            name="rejectionReason"
+            [(ngModel)]="rejectionReason"
+            rows="3"
+            required
+          ></textarea>
+
+          <p *ngIf="errorMessage" class="admin-form-error" role="alert">
+            {{ errorMessage }}
+          </p>
+
+          <div class="admin-actions">
+            <button type="submit" class="admin-crud-button admin-crud-button--delete">
+              Potvrdi odbijanje
+            </button>
+            <button
+              type="button"
+              class="admin-crud-button admin-crud-button--secondary"
+              (click)="cancelRejection()"
+            >
+              Otkaži
+            </button>
+          </div>
+        </form>
+
+        <div
+          *ngIf="report.status === acceptedStatus && !report.content.removed"
+          class="admin-actions admin-actions--record"
+        >
+          <button
+            type="button"
+            class="admin-crud-button admin-crud-button--delete"
+            (click)="removeContent(report)"
+          >
+            Ukloni sadržaj
+          </button>
         </div>
       </article>
-
-      <article class="admin-record">
-        <div class="admin-record__top">
-          <h2>Recept 2</h2>
-          <span class="admin-tag admin-tag--review">Na pregledu</span>
-        </div>
-
-        <p>
-          Razlog prijave: Sumnja na netačne informacije o sastojcima.
-        </p>
-
-        <div class="admin-record__meta">
-          <span>Prijavio: Korisnik 3</span>
-          <span>Datum: 23.11.2026.</span>
-          <span>Tip sadržaja: Recept</span>
-        </div>
-      </article>
-
     </section>
-
-
   </div>
 </main>
