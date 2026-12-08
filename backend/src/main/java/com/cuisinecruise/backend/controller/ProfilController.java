@@ -8,9 +8,11 @@ import com.cuisinecruise.backend.repository.KorisnikRepository;
 import com.cuisinecruise.backend.service.ProfilService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.Map;
 import java.util.Optional;
 
@@ -36,19 +38,30 @@ public class ProfilController {
 
     @PutMapping("/me")
     public ResponseEntity<?> izmeniMojProfil(
-            @RequestBody IzmenaProfilaDTO izmena) {
+            @RequestBody IzmenaProfilaDTO izmena,
+            Principal principal) {
 
-        Optional<Korisnik> marko =
-                korisnikRepository.findByKorisnickoIme("marko");
+        if (principal == null) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
 
-        if (marko.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        Optional<Korisnik> korisnik =
+                korisnikRepository.findByKorisnickoIme(
+                        principal.getName()
+                );
+
+        if (korisnik.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .build();
         }
 
         try {
             Optional<ProfilDTO> rezultat =
                     profilService.izmeniProfil(
-                            marko.get().getId(),
+                            korisnik.get().getId(),
                             izmena
                     );
 

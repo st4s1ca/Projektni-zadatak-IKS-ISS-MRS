@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.security.Principal;
 import java.util.Map;
 import java.util.Optional;
 
@@ -28,25 +29,35 @@ public class ProfilPhotoController {
     @Autowired
     private KorisnikRepository korisnikRepository;
 
-    // T7b - Upload fotografije za lokalnu demonstraciju
     @PostMapping(
             value = "/me/photo",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     )
     public ResponseEntity<?> postaviFotografiju(
-            @RequestParam("file") MultipartFile file) {
+            @RequestParam("file") MultipartFile file,
+            Principal principal) {
 
-        Optional<Korisnik> marko =
-                korisnikRepository.findByKorisnickoIme("marko");
+        if (principal == null) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
 
-        if (marko.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        Optional<Korisnik> korisnik =
+                korisnikRepository.findByKorisnickoIme(
+                        principal.getName()
+                );
+
+        if (korisnik.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .build();
         }
 
         try {
             Optional<ProfilDTO> rezultat =
                     profilService.sacuvajFotografiju(
-                            marko.get().getId(),
+                            korisnik.get().getId(),
                             file
                     );
 
