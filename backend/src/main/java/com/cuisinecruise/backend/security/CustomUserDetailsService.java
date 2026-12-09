@@ -18,11 +18,20 @@ public class CustomUserDetailsService implements UserDetailsService {
     private KorisnikRepository korisnikRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String korisnickoIme)
+    public UserDetails loadUserByUsername(String identifikator)
             throws UsernameNotFoundException {
 
+        if (identifikator == null || identifikator.isBlank()) {
+            throw new UsernameNotFoundException(
+                    "Korisnik nije pronadjen."
+            );
+        }
+
+        String unos = identifikator.trim();
+
         Korisnik korisnik = korisnikRepository
-                .findByKorisnickoIme(korisnickoIme)
+                .findByKorisnickoIme(unos)
+                .or(() -> korisnikRepository.findByEmailIgnoreCase(unos))
                 .orElseThrow(() ->
                         new UsernameNotFoundException(
                                 "Korisnik nije pronadjen."

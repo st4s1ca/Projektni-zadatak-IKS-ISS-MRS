@@ -5,6 +5,8 @@ import { ActivatedRoute } from '@angular/router';
 import { of, switchMap, tap } from 'rxjs';
 
 import { ProfileService } from '../core/services/profile.service';
+import { AuthService } from '../core/services/auth.service';
+
 import {
   ProfileResponse,
   ProfileUpdateRequest
@@ -26,10 +28,6 @@ export interface UserProfile {
 })
 export class Profile {
 
-  // Testni korisnik za lokalnu demonstraciju
-  private readonly markoId =
-    '10000000-0000-4000-8000-000000000002';
-
   ownProfile: UserProfile = {
     username: '',
     profileImage: '',
@@ -39,45 +37,51 @@ export class Profile {
 
   profile: UserProfile = this.ownProfile;
 
-  // Signali
   isLoading = signal(false);
   isSaving = signal(false);
   isReadingImage = signal(false);
 
-  // Poruke
   profileError = '';
   saveError = '';
   saveMessage = '';
 
-  // Modal i forma
   isEditing = false;
   draftRegion = '';
   draftBiography = '';
 
-  // Fotografija
   imagePreview = '';
   imageError = '';
   selectedImageFile: File | null = null;
 
   private loadVersion = 0;
 
-  // /profile - sopstveni profil (Marko)
-  // /profile/:id - pregled drugog profila
   get isOwnProfile(): boolean {
-    return !this.route.snapshot.paramMap.has('id');
+    return !this.route.snapshot.paramMap.has('id')
+      && this.authService.currentUser() !== null;
   }
 
   constructor(
     private route: ActivatedRoute,
-    private profileService: ProfileService
+    private profileService: ProfileService,
+    private authService: AuthService
   ) {
     this.route.paramMap.subscribe(params => {
-      const id = params.get('id') ?? this.markoId;
+      const routeId = params.get('id');
+      const loggedUser = this.authService.currentUser();
+
+      const id = routeId ?? loggedUser?.korisnikId;
+
+      if (!id) {
+        this.loadVersion++;
+        this.isLoading.set(false);
+        this.profileError = 'Please sign in to view your profile.';
+        return;
+      }
+
       this.loadProfile(id);
     });
   }
 
-  // Ucitavanje profila sa servera
   private loadProfile(id: string): void {
     const version = ++this.loadVersion;
 
@@ -116,7 +120,6 @@ export class Profile {
     });
   }
 
-  // Pretvaranje backend odgovora u frontend model
   private applyProfileResponse(data: ProfileResponse): void {
     const loadedProfile: UserProfile = {
       username: data.korisnickoIme,
@@ -133,7 +136,6 @@ export class Profile {
     }
   }
 
-  // Otvaranje modala
   startEditing(): void {
     if (
       !this.isOwnProfile ||
@@ -156,7 +158,6 @@ export class Profile {
     this.isEditing = true;
   }
 
-  // Zatvaranje modala bez cuvanja
   cancelEditing(): void {
     if (this.isSaving()) {
       return;
@@ -172,7 +173,6 @@ export class Profile {
     this.isReadingImage.set(false);
   }
 
-  // Izbor i pregled profilne fotografije
   onImageSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -240,7 +240,6 @@ export class Profile {
     input.value = '';
   }
 
-  // Cuvanje izmena na backendu
   saveEditing(form: NgForm): void {
     if (
       !this.isOwnProfile ||
@@ -278,7 +277,6 @@ export class Profile {
 
     this.isSaving.set(true);
 
-    // Prvo PUT za region i biografiju
     this.profileService.updateMyProfile(update)
       .pipe(
         tap(updatedProfile => {
@@ -286,7 +284,6 @@ export class Profile {
           this.applyProfileResponse(updatedProfile);
         }),
 
-        // Zatim POST ako je izabrana fotografija
         switchMap(updatedProfile => {
           if (file) {
             return this.profileService.uploadProfilePhoto(file);

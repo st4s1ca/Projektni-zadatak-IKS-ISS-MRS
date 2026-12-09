@@ -1,15 +1,32 @@
 
-import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  NgModule,
+  provideBrowserGlobalErrorListeners
+} from '@angular/core';
+
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+
+import {
+  provideHttpClient,
+  withInterceptors
+} from '@angular/common/http';
+
 import { AppRoutingModule } from './app-routing.module';
 import { CoreModule } from './core/core.module';
+
 import { App } from './app.component';
 import { Profile } from './profile/profile.component';
-import { provideHttpClient } from '@angular/common/http';
+import { Login } from './auth/login/login.component';
+
+import { authInterceptor } from './core/interceptors/auth.interceptor';
 
 @NgModule({
-  declarations: [App, Profile],
+  declarations: [
+    App,
+    Profile,
+    Login
+  ],
   imports: [
     BrowserModule,
     FormsModule,
@@ -18,7 +35,9 @@ import { provideHttpClient } from '@angular/common/http';
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient()
+    provideHttpClient(
+      withInterceptors([authInterceptor])
+    )
   ],
   bootstrap: [App]
 })
