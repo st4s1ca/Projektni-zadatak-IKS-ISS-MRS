@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 
 import { Allergen } from '../../shared/models/allergen.model';
 
@@ -7,41 +8,23 @@ import { Allergen } from '../../shared/models/allergen.model';
   providedIn: 'root',
 })
 export class AllergenService {
-  private readonly allergens = new BehaviorSubject<Allergen[]>([
-    { id: 1, name: 'Kikiriki' },
-    { id: 2, name: 'Morski plodovi' },
-    { id: 3, name: 'Gluten' },
-    { id: 4, name: 'Soja' }
-  ]);
+  private readonly apiUrl = '/api/admin/allergens';
 
-  private nextId = 5;
+  constructor(private readonly http: HttpClient){}
 
   getAll(): Observable<Allergen[]> {
-    return this.allergens.asObservable();
+    return this.http.get<Allergen[]>(this.apiUrl);
   }
 
-  add(name: string): void {
-    const allergen: Allergen = {
-      id: this.nextId++,
-      name,
-    };
-
-    this.allergens.next([...this.allergens.value, allergen]);
+  add(name: string): Observable<Allergen> {
+    return this.http.post<Allergen>(this.apiUrl, { name });
   }
 
-  update(id: number, name: string): void {
-    const updatedAllergens = this.allergens.value.map(allergen =>
-      allergen.id === id ? { ...allergen, name } : allergen
-    );
-
-    this.allergens.next(updatedAllergens);
+  update(id: number, name: string): Observable<Allergen> {
+    return this.http.put<Allergen>(`${this.apiUrl}/${id}`, { name });
   }
 
-  delete(id: number): void {
-    const remainingAllergens = this.allergens.value.filter(
-      allergen => allergen.id !== id
-    );
-
-    this.allergens.next(remainingAllergens);
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

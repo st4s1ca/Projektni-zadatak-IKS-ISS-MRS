@@ -94,11 +94,16 @@ public class SecurityConfig {
                                 "/api/profiles/me"
                         ).authenticated()
 
-                        // Promena profilne fotografije
+                           // Promena profilne fotografije
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/profiles/me/photo"
                         ).authenticated()
+
+                        // Administratorski endpointi
+                        .requestMatchers(
+                                "/api/admin/**"
+                        ).hasRole("ADMIN")
 
                         // Ostali zahtevi
                         .anyRequest().authenticated()
