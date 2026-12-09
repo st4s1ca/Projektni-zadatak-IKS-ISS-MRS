@@ -11,4 +11,6 @@ public interface KorisnikRepository
 
     Optional<Korisnik> findByKorisnickoIme(String korisnickoIme);
 
+    Optional<Korisnik> findByEmailIgnoreCase(String email);
+
 }
