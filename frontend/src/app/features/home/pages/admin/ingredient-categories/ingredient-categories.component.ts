@@ -153,7 +153,7 @@ export class IngredientCategories {
   cancelEdit(): void {
     this.editingId = null;
     this.editingCategoryName = '';
-    this.editErrorMessage = '';
+    this.editErrorMessage = ''; 
   }
 
   private loadCategories(): Observable<IngredientCategory[]> {

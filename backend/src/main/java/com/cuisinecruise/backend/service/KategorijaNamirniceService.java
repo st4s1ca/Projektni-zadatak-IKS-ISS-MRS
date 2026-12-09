@@ -35,7 +35,7 @@ public class KategorijaNamirniceService {
     public KategorijaNamirniceDTO dodajKategoriju(
             IzmenaKategorijeNamirniceDTO zahtev) {
         String naziv = proveriNaziv(zahtev);
-        KategorijaNamirnice kategorija = new KategorijaNamirnice(0, naziv);
+        KategorijaNamirnice kategorija = new KategorijaNamirnice(naziv);
 
         return toDTO(kategorijaRepository.save(kategorija));
     }

@@ -37,6 +37,11 @@
     <section class="admin-panel allergen-list-panel">
       <h2>Registrovani alergeni</h2>
 
+      <p class="allergen-error" *ngIf="listErrorMessage" role="alert">
+        {{ listErrorMessage }}
+      </p>
+      
+      
       <ng-container *ngIf="allergens$ | async as allergens">
         <p class="admin-panel__description" *ngIf="allergens.length === 0">
           Trenutno nema registrovanih alergena.

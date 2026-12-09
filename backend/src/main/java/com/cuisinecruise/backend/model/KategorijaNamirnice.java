@@ -16,8 +16,7 @@ public class KategorijaNamirnice {
 
     public KategorijaNamirnice(){}
 
-    public KategorijaNamirnice(long id, String nazivKategorije){
-        this.kategorijaId = id;
+    public KategorijaNamirnice(String nazivKategorije){
         this.nazivKategorije = nazivKategorije;
     }
 

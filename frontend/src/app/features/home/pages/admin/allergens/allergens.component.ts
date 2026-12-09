@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { Observable, take } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectorRef, Component } from '@angular/core';
+import { Observable, shareReplay, take } from 'rxjs';
 
 import { AllergenService } from '../../../../../core/services/allergen.service';
 import { Allergen } from '../../../../../shared/models/allergen.model';
@@ -11,40 +12,61 @@ import { Allergen } from '../../../../../shared/models/allergen.model';
   templateUrl: './allergens.component.html',
 })
 export class Allergens {
-  readonly allergens$: Observable<Allergen[]>;
+  allergens$: Observable<Allergen[]>;
 
   allergenName = '';
   errorMessage = '';
+  listErrorMessage = '';
 
   editingId: number | null = null;
   editingAllergenName = '';
   editErrorMessage = '';
 
-  constructor(private readonly allergenService: AllergenService) {
-    this.allergens$ = this.allergenService.getAll();
+  constructor(
+    private readonly allergenService: AllergenService,
+    private readonly changeDetector: ChangeDetectorRef
+  ) {
+    this.allergens$ = this.loadAllergens();
   }
 
   addAllergen(): void {
     const name = this.allergenName.trim();
+    this.errorMessage = '';
 
     if (!name) {
       this.errorMessage = 'Naziv alergena je obavezan.';
       return;
     }
 
-    this.allergens$.pipe(take(1)).subscribe(allergens => {
-      const exists = allergens.some(
-        allergen => allergen.name.toLowerCase() === name.toLowerCase()
-      );
+    this.allergens$.pipe(take(1)).subscribe({
+      next: allergens => {
+        const exists = allergens.some(
+          allergen => allergen.name.toLowerCase() === name.toLowerCase()
+        );
 
-      if (exists) {
-        this.errorMessage = 'Alergen sa ovim nazivom već postoji.';
-        return;
+        if (exists) {
+          this.errorMessage = 'Alergen sa ovim nazivom već postoji.';
+          this.changeDetector.markForCheck();
+          return;
+        }
+
+        this.allergenService.add(name).subscribe({
+          next: () => {
+            this.allergenName = '';
+            this.refreshAllergens();
+          },
+          error: (error: HttpErrorResponse) => {
+            this.errorMessage = this.getErrorMessage(
+              error, 'Dodavanje alergena nije uspelo.'
+            );
+            this.changeDetector.markForCheck();
+          }
+        });
+      },
+      error: () => {
+        this.errorMessage = 'Učitavanje alergena nije uspelo.';
+        this.changeDetector.markForCheck();
       }
-
-      this.allergenService.add(name);
-      this.allergenName = '';
-      this.errorMessage = '';
     });
   }
 
@@ -57,32 +79,49 @@ export class Allergens {
 
   saveEdit(dialog: HTMLDialogElement): void {
     const id = this.editingId;
+    const name = this.editingAllergenName.trim();
+    this.editErrorMessage = '';
 
     if (id === null) {
       return;
     }
-
-    const name = this.editingAllergenName.trim();
 
     if (!name) {
       this.editErrorMessage = 'Naziv alergena je obavezan.';
       return;
     }
 
-    this.allergens$.pipe(take(1)).subscribe(allergens => {
-      const exists = allergens.some(
-        allergen =>
-          allergen.id !== id &&
-          allergen.name.toLowerCase() === name.toLowerCase()
-      );
+    this.allergens$.pipe(take(1)).subscribe({
+      next: allergens => {
+        const exists = allergens.some(
+          allergen =>
+            allergen.id !== id &&
+            allergen.name.toLowerCase() === name.toLowerCase()
+        );
 
-      if (exists) {
-        this.editErrorMessage = 'Alergen sa ovim nazivom već postoji.';
-        return;
+        if (exists) {
+          this.editErrorMessage = 'Alergen sa ovim nazivom već postoji.';
+          this.changeDetector.markForCheck();
+          return;
+        }
+
+        this.allergenService.update(id, name).subscribe({
+          next: () => {
+            dialog.close();
+            this.refreshAllergens();
+          },
+          error: (error: HttpErrorResponse) => {
+            this.editErrorMessage = this.getErrorMessage(
+              error, 'Izmena alergena nije uspela.'
+            );
+            this.changeDetector.markForCheck();
+          }
+        });
+      },
+      error: () => {
+        this.editErrorMessage = 'Učitavanje alergena nije uspelo.';
+        this.changeDetector.markForCheck();
       }
-
-      this.allergenService.update(id, name);
-      dialog.close();
     });
   }
 
@@ -91,14 +130,43 @@ export class Allergens {
       `Da li ste sigurni da želite da obrišete alergen "${allergen.name}"?`
     );
 
-    if (confirmed) {
-      this.allergenService.delete(allergen.id);
+    if (!confirmed) {
+      return;
     }
+
+    this.listErrorMessage = '';
+
+    this.allergenService.delete(allergen.id).subscribe({
+      next: () => this.refreshAllergens(),
+      error: (error: HttpErrorResponse) => {
+        this.listErrorMessage = this.getErrorMessage(
+          error, 'Brisanje alergena nije uspelo.'
+        );
+        this.changeDetector.markForCheck();
+      }
+    });
   }
 
   resetEdit(): void {
     this.editingId = null;
     this.editingAllergenName = '';
     this.editErrorMessage = '';
+  }
+
+  private loadAllergens(): Observable<Allergen[]> {
+    return this.allergenService.getAll().pipe(
+      shareReplay({ bufferSize: 1, refCount: true })
+    );
+  }
+
+  private refreshAllergens(): void {
+    this.listErrorMessage = '';
+    this.allergens$ = this.loadAllergens();
+    this.changeDetector.markForCheck();
+  }
+
+  private getErrorMessage(error: HttpErrorResponse, fallback: string): string {
+    const message = error.error?.error;
+    return typeof message === 'string' ? message : fallback;
   }
 }
