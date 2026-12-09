@@ -4,7 +4,10 @@ package com.cuisinecruise.backend.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -20,11 +23,18 @@ public class SecurityConfig {
             HttpSecurity http) throws Exception {
 
         http
-                .cors(cors -> {})
-                .csrf(csrf -> csrf.disable())
+                .cors(Customizer.withDefaults())
+                .csrf(AbstractHttpConfigurer::disable)
+
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
+                )
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // CORS zahtevi
                         .requestMatchers(
                                 HttpMethod.OPTIONS, "/**"
                         ).permitAll()
@@ -42,31 +52,39 @@ public class SecurityConfig {
                                 "/api/profiles/**"
                         ).permitAll()
 
-                        // Profilne fotografije
+                        // Javni pristup profilnim fotografijama
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/uploads/profiles/**"
                         ).permitAll()
 
+                        // Provera rada aplikacije
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/health"
                         ).permitAll()
 
-                        // Lokalna demonstracija izmene Markovog profila
+                        // Izmena sopstvenog profila
                         .requestMatchers(
                                 HttpMethod.PUT,
                                 "/api/profiles/me"
-                        ).permitAll()
+                        ).authenticated()
 
-                        // Lokalna demonstracija uploada fotografije
+                        // Otpremanje profilne fotografije
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/profiles/me/photo"
-                        ).permitAll()
+                        ).authenticated()
 
+                        // Ostali zahtevi zahtevaju autentifikaciju
                         .anyRequest().authenticated()
-                );
+                )
+
+                // Privremena autentifikacija za testiranje T1
+                .httpBasic(Customizer.withDefaults())
+
+                // Ne koristimo HTML login formu
+                .formLogin(AbstractHttpConfigurer::disable);
 
         return http.build();
     }
