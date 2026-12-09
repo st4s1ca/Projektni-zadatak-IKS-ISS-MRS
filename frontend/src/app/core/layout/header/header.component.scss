@@ -92,6 +92,38 @@
   }
 }
 
+.logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 10px 18px;
+  border: 1px solid #FFF5DF;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #FFF5DF;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  cursor: pointer;
+  transition: background-color 0.2s ease,
+              color 0.2s ease;
+
+  &:hover {
+    background: #FFF5DF;
+    color: #345C49;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #FFF5DF;
+    outline-offset: 3px;
+  }
+}
+
 .header-wave {
   position: absolute;
   top: calc(100% - 1px);
@@ -116,7 +148,7 @@
   }
 
   .header-nav {
-    gap: 15px;
+    gap: 12px;
   }
 
   .profile-username {
@@ -130,5 +162,10 @@
 
   .header-nav .login-link {
     padding: 8px 12px;
+  }
+
+  .logout-button {
+    padding: 8px 10px;
+    font-size: 13px;
   }
 }

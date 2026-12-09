@@ -43,6 +43,14 @@
         </span>
       </a>
 
+      <button
+        type="button"
+        class="logout-button"
+        (click)="onLogout()"
+      >
+        Log out
+      </button>
+
     } @else {
 
       <a routerLink="/login" class="login-link">
