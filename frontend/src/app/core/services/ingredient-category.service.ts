@@ -1,58 +1,30 @@
-
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
+
 import { IngredientCategory } from '../../shared/models/ingredient-category.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class IngredientCategoryService {
+  private readonly apiUrl = '/api/admin/ingredient-categories';
 
-  //privremeni mock objekti dok se backend ne poveze
-  private categories: IngredientCategory[] = [
-    { id: 1, name: 'voce' },
-    { id: 2, name: 'povrce' },
-    { id: 3, name: 'meso i mesne preradjevine' },
-    { id: 4, name: 'mlecni proizvodi' },
-    { id: 5, name: 'zitarice' },
-    { id: 6, name: 'zacini' }
-  ];
-
-  private categoriesSubject =
-    new BehaviorSubject<IngredientCategory[]>(this.categories);
-
-  categories$: Observable<IngredientCategory[]> =
-    this.categoriesSubject.asObservable();
+  constructor(private readonly http: HttpClient) {}
 
   getAll(): Observable<IngredientCategory[]> {
-    return this.categories$;
+    return this.http.get<IngredientCategory[]>(this.apiUrl);
   }
 
-  add(name: string): void {
-    const category: IngredientCategory = {
-      id: Math.max(0, ...this.categories.map(c => c.id)) + 1,
-      name: name.trim()
-    };
-
-    this.categories = [...this.categories, category];
-    this.categoriesSubject.next(this.categories);
+  add(name: string): Observable<IngredientCategory> {
+    return this.http.post<IngredientCategory>(this.apiUrl, { name });
   }
 
-  update(id: number, name: string): void {
-    this.categories = this.categories.map(category =>
-      category.id === id
-        ? { ...category, name: name.trim() }
-        : category
-    );
-
-    this.categoriesSubject.next(this.categories);
+  update(id: number, name: string): Observable<IngredientCategory> {
+    return this.http.put<IngredientCategory>(`${this.apiUrl}/${id}`, { name });
   }
 
-  delete(id: number): void {
-    this.categories = this.categories.filter(
-      category => category.id !== id
-    );
-
-    this.categoriesSubject.next(this.categories);
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

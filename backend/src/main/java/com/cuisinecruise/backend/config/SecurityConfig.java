@@ -64,7 +64,7 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/api/profiles/me/photo"
                         ).permitAll()
-
+                        .requestMatchers("/api/admin/**").permitAll()
                         .anyRequest().authenticated()
                 );
 
