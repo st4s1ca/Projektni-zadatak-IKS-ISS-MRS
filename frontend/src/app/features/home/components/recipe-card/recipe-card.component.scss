@@ -15,8 +15,7 @@
   text-decoration: none;
   cursor: pointer;
 
-  // Tamni losos (darksalmon) kao prethodni veliki div,
-  // ali poluprovidan samo u pozadini, ne i na slici/tekstu.
+
   background: linear-gradient(
     145deg,
     rgba(249, 192, 169, 0.90) 0%,
@@ -89,6 +88,13 @@
   justify-content: center;
   color: #79503a;
   font-weight: 600;
+}
+
+.recipe-card__author {
+  margin: -4px 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #553b30;
 }
 
 @media (prefers-reduced-motion: reduce) {
