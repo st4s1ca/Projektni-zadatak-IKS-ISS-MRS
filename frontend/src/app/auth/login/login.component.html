@@ -1,0 +1,158 @@
+
+<section class="login-page">
+
+  <div class="login-page__container">
+
+    <a routerLink="/" class="login-page__back">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true">
+        <path d="m14 6-6 6 6 6" />
+        <path d="M9 12h11" />
+      </svg>
+
+      Back to home
+    </a>
+
+    <div class="login-card">
+
+      <div class="login-card__header">
+
+        <span class="login-card__eyebrow">
+          CUISINE CRUISE
+        </span>
+
+        <h1>Welcome back!</h1>
+
+        <p>
+          Sign in to continue your culinary journey.
+        </p>
+
+      </div>
+
+      <form
+        class="login-form"
+        #loginForm="ngForm"
+        (ngSubmit)="onSubmit(loginForm)"
+        novalidate>
+
+        <!-- Korisnicko ime ili email -->
+        <div class="login-form__field">
+
+          <label for="login-username">
+            Username or email
+          </label>
+
+          <input
+            id="login-username"
+            name="korisnickoIme"
+            type="text"
+            [(ngModel)]="korisnickoIme"
+            #usernameControl="ngModel"
+            placeholder="Enter your username or email"
+            autocomplete="username"
+            required
+            [disabled]="isSubmitting()"
+            [attr.aria-invalid]="
+              usernameControl.touched &&
+              (usernameControl.invalid ||
+               !korisnickoIme.trim())
+            " />
+
+          @if (
+            usernameControl.touched &&
+            (usernameControl.invalid ||
+             !korisnickoIme.trim())
+          ) {
+            <small class="login-form__error">
+              Username or email is required.
+            </small>
+          }
+
+        </div>
+
+        <!-- Lozinka -->
+        <div class="login-form__field">
+
+          <label for="login-password">
+            Password
+          </label>
+
+          <input
+            id="login-password"
+            name="lozinka"
+            type="password"
+            [(ngModel)]="lozinka"
+            #passwordControl="ngModel"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+            [disabled]="isSubmitting()"
+            [attr.aria-invalid]="
+              passwordControl.touched &&
+              passwordControl.invalid
+            " />
+
+          @if (
+            passwordControl.touched &&
+            passwordControl.invalid
+          ) {
+            <small class="login-form__error">
+              Password is required.
+            </small>
+          }
+
+        </div>
+
+        <!-- Greska sa servera -->
+        @if (errorMessage()) {
+
+          <div
+            class="login-form__alert"
+            role="alert">
+
+            {{ errorMessage() }}
+
+          </div>
+
+        }
+
+        <!-- Dugme za prijavu -->
+        <button
+          type="submit"
+          class="login-form__submit"
+          [disabled]="
+            loginForm.invalid ||
+            !korisnickoIme.trim() ||
+            isSubmitting()
+          ">
+
+          @if (isSubmitting()) {
+            Signing in...
+          } @else {
+            Sign in
+          }
+
+        </button>
+
+      </form>
+
+      <div class="login-card__footer">
+
+        <p>
+          Discover recipes, share your ideas and
+          connect with food lovers.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

@@ -9,8 +9,13 @@ import { RecipeService } from '../../../../core/services/recipe.service';
   templateUrl: './home.component.html',
 })
 export class Home implements OnInit {
+
   popularRecipes: Recipe[] = [];
+
   searchQuery = '';
+  currentPage = 0;
+  totalPages = 0;
+
   isLoading = true;
   errorMessage = '';
 
@@ -20,22 +25,45 @@ export class Home implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.recipeService.getAll().subscribe({
-      next: (recipes) => {
-        this.popularRecipes = recipes.map(recipe => ({
+    this.loadRecipes();
+  }
+
+  loadRecipes(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+
+    this.recipeService.searchRecipes(
+      this.searchQuery,
+      this.currentPage
+    ).subscribe({
+      next: (response) => {
+
+        this.popularRecipes = response.content
+        .map(recipe => ({
           id: recipe.id,
           name: recipe.naziv,
           imageUrl: recipe.imageUrl ?? '',
           preparationTime: recipe.trajanjePripremeMinuti,
-          rating: 0
-        })).sort((a,b)=> b.rating - a.rating);
+          rating: 0,
+          author: recipe.korisnickoImeAutora ?? 'Unknown author'
+        }))
+        .sort((a, b) => b.rating - a.rating);
+
+        this.currentPage = response.number;
+        this.totalPages = response.totalPages;
+
         this.isLoading = false;
         this.cdr.markForCheck();
       },
+
       error: (err) => {
         console.error('Error loading recipes:', err);
+
         this.errorMessage = 'Failed to load recipes.';
+        this.popularRecipes = [];
         this.isLoading = false;
+
         this.cdr.markForCheck();
       }
     });
@@ -43,12 +71,28 @@ export class Home implements OnInit {
 
   onSearch(event: Event, value: string): void {
     event.preventDefault();
-    this.searchQuery = value.trim().toLowerCase();
+
+    this.searchQuery = value.trim();
+    this.currentPage = 0;
+
+    this.loadRecipes();
   }
-  
-  get filteredRecipes(): Recipe[] {
-    return this.popularRecipes.filter(recipe =>
-      recipe.name.toLowerCase().includes(this.searchQuery)
-    );
+
+  onSearchInput(value: string): void {
+    if (value === '' && this.searchQuery !== '') {
+      this.searchQuery = '';
+      this.currentPage = 0;
+      this.loadRecipes();
+    }
+  }
+
+  goToPage(page: number): void {
+
+    if (page < 0 || page >= this.totalPages) {
+      return;
+    }
+
+    this.currentPage = page;
+    this.loadRecipes();
   }
 }

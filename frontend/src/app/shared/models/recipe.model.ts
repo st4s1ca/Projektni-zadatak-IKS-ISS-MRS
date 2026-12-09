@@ -4,4 +4,5 @@ export interface Recipe {
   imageUrl: string;
   preparationTime: number;
   rating: number;
+  author: string;
 }

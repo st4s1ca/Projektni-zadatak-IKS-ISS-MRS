@@ -2,11 +2,15 @@ package com.cuisinecruise.backend.controller;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.cuisinecruise.backend.model.Recept;
 import com.cuisinecruise.backend.service.ReceptService;
+import com.cuisinecruise.backend.dto.ReceptPretragaDTO;
 
 @RestController
 @RequestMapping("/api/recipes")
@@ -29,5 +33,15 @@ public class ReceptController {
         return receptService.getById(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/search")
+    public Page<ReceptPretragaDTO> searchRecipes(
+            @RequestParam(defaultValue = "") String query,
+            @RequestParam(defaultValue = "0") int page) {
+
+        Pageable pageable = PageRequest.of(page, 12);
+
+        return receptService.searchRecipes(query, pageable);
     }
 }
