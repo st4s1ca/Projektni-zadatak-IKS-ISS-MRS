@@ -25,6 +25,7 @@
         type="search"
         placeholder="Search for recipes..."
         aria-label="Search for recipes"
+        (input)="onSearchInput(searchInput.value)"
         />
 
         <button type="submit">Search</button>
@@ -52,11 +53,33 @@
       } @else if (errorMessage) {
         <p>{{ errorMessage }}</p>
       } @else {
-      @for (recipe of filteredRecipes; track recipe.id) {
+      @for (recipe of popularRecipes; track recipe.id) {
         <app-recipe-card [recipe]="recipe"></app-recipe-card>
       } @empty {
       <p>No recipes found.</p>
     }
+
+    @if (!isLoading && !errorMessage && totalPages > 1) {
+    <nav class="pagination" aria-label="Recipe pages">
+      <button
+        type="button"
+        (click)="goToPage(currentPage - 1)"
+        [disabled]="currentPage === 0">
+        Previous
+      </button>
+
+      <span>
+        Page {{ currentPage + 1 }} of {{ totalPages }}
+      </span>
+
+      <button
+        type="button"
+        (click)="goToPage(currentPage + 1)"
+        [disabled]="currentPage === totalPages - 1">
+        Next
+      </button>
+    </nav>
+  }
   }
 
 </div>

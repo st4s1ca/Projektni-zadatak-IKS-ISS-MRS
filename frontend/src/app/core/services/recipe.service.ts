@@ -8,7 +8,15 @@ export interface ReceptResponse {
   trajanjePripremeMinuti: number;
   imageUrl: string | null;
   brojPorcija: number | null;
+  korisnickoImeAutora?: string | null;
   regionAutora: string | null;
+}
+
+export interface PageResponse<T> {
+  content: T[];
+  totalPages: number;
+  totalElements: number;
+  number: number;
 }
 
 @Injectable({
@@ -26,5 +34,17 @@ export class RecipeService {
 
   getById(id: number): Observable<ReceptResponse> {
     return this.http.get<ReceptResponse>(`${this.apiUrl}/${id}`);
+  }
+
+  searchRecipes(query: string, page: number = 0): Observable<PageResponse<ReceptResponse>> {
+    return this.http.get<PageResponse<ReceptResponse>>(
+      `${this.apiUrl}/search`,
+      {
+        params: {
+          query: query,
+          page: page.toString()
+        }
+      }
+    );
   }
 }

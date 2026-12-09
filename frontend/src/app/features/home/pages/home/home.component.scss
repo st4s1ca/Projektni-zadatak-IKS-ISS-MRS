@@ -22,8 +22,6 @@
 }
 
 .layer-vanilla {
-  // Search je pomeren navise bez povecavanja ukupne visine vanila sloja.
-  // Manji gornji + veci donji padding: talas ostaje na istom mestu.
   min-height: 0;
   padding: clamp(32px, 3.5vw, 60px) clamp(24px, 7vw, 110px) 104px;
   background:
@@ -33,7 +31,7 @@
     linear-gradient(110deg, #fff8e9, #fff0d4 54%, #f7e4c4);
 }
 
-// Mikrotekstura 'rupica' u biskvitu kreirana CSS radial-gradient-ima.
+
 .layer-sponge {
   background-color: var(--sponge);
   background-image:
@@ -78,7 +76,7 @@
   box-shadow: inset 0 14px 23px rgba(63, 80, 48, .08);
 }
 
-// Dekoracije su samo CSS elementi, bez slika. Sve su neinteraktivne.
+
 .decor { position: absolute; pointer-events: none; z-index: 5; }
 
 .crumb {
@@ -180,8 +178,7 @@
   }
 }
 
-// Talas sada pripada materijalu narednog sloja.
-// SVG se koristi samo kao maska oblika, ne kao jednobojna traka.
+
 .cake-layer { --wave-height: clamp(74px, 9.5vw, 125px); }
 .layer-vanilla { z-index: 1; }
 .layer-sponge--first { z-index: 2; }
@@ -196,7 +193,7 @@
   right: 0;
   top: calc(-1 * var(--wave-height) + 1px);
   height: calc(var(--wave-height) + 26px);
-  background: inherit; // Ukljucuje teksturu (gradient-e), ne samo boju.
+  background: inherit; 
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-size: 100% 100%;
@@ -317,7 +314,6 @@
 }
 
 .recipe-grid {
-  // Bez velikog obojenog pravougaonika. Boja i transparentnost su na karticama.
   width: min(100%, 1200px);
   margin: -72px auto 0;
   padding: 0;
@@ -335,6 +331,38 @@
   border-radius: 16px;
   background: rgba(255, 249, 238, 0.85);
   color: #345C49;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+
+  button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 12px;
+    background: #fff3df;
+    color: #744834;
+    cursor: pointer;
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+      background: #f5d5b8;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  span {
+    font-weight: 600;
+    color: #744834;
+  }
 }
 
 @media (max-width: 980px) {
