@@ -11,16 +11,42 @@ import { CategorySuggestions } from './pages/admin/category-suggestions/category
 import { ContentReports } from './pages/admin/content-reports/content-reports.component';
 import { RecipeDetails } from './pages/recipe-details/recipe-details.component';
 
+import { adminGuard } from '../../core/guards/admin.guard';
+
 const routes: Routes = [
   { path: '', component: Home },
   { path: 'recipes/:id', component: RecipeDetails },
 
-  { path: 'admin', component: AdminHome },
-  { path: 'admin/recipe-management', component: RecipeManagement },
-  { path: 'admin/ingredient-categories', component: IngredientCategories },
-  { path: 'admin/allergens', component: Allergens },
-  { path: 'admin/category-suggestions', component: CategorySuggestions },
-  { path: 'admin/content-reports', component: ContentReports }
+  {
+    path: 'admin',
+    component: AdminHome,
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'admin/recipe-management',
+    component: RecipeManagement,
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'admin/ingredient-categories',
+    component: IngredientCategories,
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'admin/allergens',
+    component: Allergens,
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'admin/category-suggestions',
+    component: CategorySuggestions,
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'admin/content-reports',
+    component: ContentReports,
+    canActivate: [adminGuard]
+  }
 ];
 
 @NgModule({
