@@ -7,5 +7,7 @@ public record ReceptPretragaDTO(
         Integer trajanjePripremeMinuti,
         String regionAutora,
         String imageUrl,
-        String korisnickoImeAutora
+        String korisnickoImeAutora,
+        double prosecnaOcena,
+        long brojOcena
 ) {}

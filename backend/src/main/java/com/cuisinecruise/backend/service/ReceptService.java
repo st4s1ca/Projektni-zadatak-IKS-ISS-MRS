@@ -12,6 +12,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.cuisinecruise.backend.dto.ReceptPretragaDTO;
+import com.cuisinecruise.backend.dto.OcenaStatistikaDTO;
+import com.cuisinecruise.backend.repository.OcenaReceptaRepository;
 import com.cuisinecruise.backend.model.Korisnik;
 import com.cuisinecruise.backend.model.Recept;
 import com.cuisinecruise.backend.repository.KorisnikRepository;
@@ -22,13 +24,16 @@ public class ReceptService {
 
     private final ReceptRepository receptRepository;
     private final KorisnikRepository korisnikRepository;
+    private final OcenaReceptaRepository ocenaRepository;
 
     public ReceptService(
             ReceptRepository receptRepository,
-            KorisnikRepository korisnikRepository) {
+            KorisnikRepository korisnikRepository,
+            OcenaReceptaRepository ocenaRepository) {
 
         this.receptRepository = receptRepository;
         this.korisnikRepository = korisnikRepository;
+        this.ocenaRepository = ocenaRepository;
     }
 
     public List<Recept> getAll() {
@@ -69,6 +74,15 @@ public class ReceptService {
                         Korisnik::getKorisnickoIme
                 ));
 
+        // Jedan grupni upit za ocene svih recepata na ovoj stranici.
+        Set<Long> receptIds = recepti.getContent().stream()
+                .map(Recept::getId)
+                .collect(Collectors.toSet());
+        Map<Long, OcenaStatistikaDTO> statistike = receptIds.isEmpty()
+                ? Map.of()
+                : ocenaRepository.findStatistike(receptIds).stream()
+                    .collect(Collectors.toMap(OcenaStatistikaDTO::receptId, s -> s));
+
         return recepti.map(recept -> new ReceptPretragaDTO(
                 recept.getId(),
                 recept.getNaziv(),
@@ -79,7 +93,13 @@ public class ReceptService {
                 autori.getOrDefault(
                         recept.getAutorId(),
                         "Unknown author"
-                )
+                ),
+                statistike.containsKey(recept.getId())
+                        ? Math.round(statistike.get(recept.getId()).prosecnaOcena() * 100.0) / 100.0
+                        : 0,
+                statistike.containsKey(recept.getId())
+                        ? statistike.get(recept.getId()).brojOcena()
+                        : 0
         ));
     }
 }
