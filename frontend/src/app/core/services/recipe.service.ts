@@ -10,6 +10,14 @@ export interface ReceptResponse {
   brojPorcija: number | null;
   korisnickoImeAutora?: string | null;
   regionAutora: string | null;
+  prosecnaOcena?: number;
+  brojOcena?: number;
+}
+
+export interface OcenaRezimeResponse {
+  prosecnaOcena: number;
+  brojOcena: number;
+  mojaOcena: number | null;
 }
 
 export interface PageResponse<T> {
@@ -45,6 +53,17 @@ export class RecipeService {
           page: page.toString()
         }
       }
+    );
+  }
+
+  getRatingSummary(recipeId: number): Observable<OcenaRezimeResponse> {
+    return this.http.get<OcenaRezimeResponse>(`${this.apiUrl}/${recipeId}/ratings`);
+  }
+
+  rateRecipe(recipeId: number, rating: number): Observable<OcenaRezimeResponse> {
+    return this.http.put<OcenaRezimeResponse>(
+      `${this.apiUrl}/${recipeId}/ratings/me`,
+      { ocena: rating }
     );
   }
 }

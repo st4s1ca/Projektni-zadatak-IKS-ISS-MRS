@@ -25,7 +25,7 @@
 
       <span class="recipe-card__rating">
         @if (recipe.rating > 0) {
-          ★ {{ recipe.rating }}
+          ★ {{ recipe.rating | number:'1.1-2' }} ({{ recipe.ratingCount }})
         } @else {
           Not rated
         }

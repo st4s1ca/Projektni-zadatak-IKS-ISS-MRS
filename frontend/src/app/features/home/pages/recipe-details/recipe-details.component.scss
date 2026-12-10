@@ -91,3 +91,55 @@
     padding: 18px;
   }
 }
+
+// S2-8: ocenjivanje, uklopljeno u postojece boje stranice.
+.recipe-ratings {
+  margin-top: 24px;
+  padding: 28px 30px;
+  border-radius: 24px;
+  background: rgba(255, 249, 238, 0.85);
+  box-shadow: 0 8px 20px rgba(83, 48, 30, 0.1);
+}
+
+.recipe-ratings h2 {
+  margin: 0 0 14px;
+}
+
+.rating-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rating-stars {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rating-star {
+  background: #fff3df;
+  border: 1px solid #bd9b80;
+  border-radius: 12px;
+  color: #947968;
+  padding: 7px 12px;
+  font-size: 28px;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible,
+  &.is-active {
+    color: #b16e27;
+    background: #ffe3b6;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+
+.rating-error {
+  color: #a02e2e;
+}

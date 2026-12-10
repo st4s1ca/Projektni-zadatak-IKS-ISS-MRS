@@ -54,6 +54,60 @@
         </div>
 
       </article>
+
+      <section class="recipe-ratings" aria-label="Recipe ratings">
+        <h2>Recipe ratings</h2>
+
+        @if (ratingLoading) {
+          <p>Loading ratings...</p>
+        } @else if (ratingError && !ratingSummary) {
+          <p class="rating-error" role="alert">{{ ratingError }}</p>
+        } @else if (ratingSummary; as rating) {
+          <p class="rating-summary">
+            @if (rating.brojOcena > 0) {
+              <strong>★ {{ rating.prosecnaOcena | number:'1.1-2' }} / 5</strong>
+              <span>({{ rating.brojOcena }} ratings)</span>
+            } @else {
+              <span>Not rated yet — be the first!</span>
+            }
+          </p>
+
+          @if (authService.isAuthenticated()) {
+            <p>
+              @if (rating.mojaOcena != null) {
+                Your rating: {{ rating.mojaOcena }} / 5. Click a star to change it.
+              } @else {
+                Choose a rating from 1 to 5 stars:
+              }
+            </p>
+            <div class="rating-stars" role="group" aria-label="Choose your rating">
+              @for (star of stars; track star) {
+                <button
+                  type="button"
+                  class="rating-star"
+                  [class.is-active]="star <= (rating.mojaOcena ?? 0)"
+                  [attr.aria-label]="'Rate ' + star + ' out of 5'"
+                  [attr.aria-pressed]="rating.mojaOcena === star"
+                  [disabled]="ratingSaving"
+                  (click)="rate(star)">★</button>
+              }
+            </div>
+          } @else {
+            <p>
+              <a routerLink="/login" [queryParams]="{ returnUrl: '/recipes/' + currentRecipe.id }">
+                Log in
+              </a>
+              to rate this recipe.
+            </p>
+          }
+          @if (ratingError) {
+            <p class="rating-error" role="alert">{{ ratingError }}</p>
+          }
+          @if (ratingSaving) {
+            <p aria-live="polite">Saving your rating...</p>
+          }
+        }
+      </section>
     }
   </div>
 </main>

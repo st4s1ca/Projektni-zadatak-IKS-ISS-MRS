@@ -45,7 +45,8 @@ export class Home implements OnInit {
           name: recipe.naziv,
           imageUrl: recipe.imageUrl ?? '',
           preparationTime: recipe.trajanjePripremeMinuti,
-          rating: 0,
+          rating: recipe.prosecnaOcena ?? 0,
+          ratingCount: recipe.brojOcena ?? 0,
           author: recipe.korisnickoImeAutora ?? 'Unknown author'
         }))
         .sort((a, b) => b.rating - a.rating);
