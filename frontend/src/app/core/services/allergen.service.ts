@@ -8,7 +8,7 @@ import { Allergen } from '../../shared/models/allergen.model';
   providedIn: 'root',
 })
 export class AllergenService {
-  private readonly apiUrl = '/api/admin/allergens';
+  private readonly apiUrl = 'http://localhost:8080/api/admin/allergens';
 
   constructor(private readonly http: HttpClient){}
 
