@@ -9,6 +9,10 @@
       </p>
     </section>
 
+    <p class="admin-form-error" role="alert" *ngIf="loadError">
+      {{ loadError }}
+    </p>
+
     <section class="recipe-types-grid" *ngIf="groups$ | async as groups">
       <article class="recipe-type-card" *ngFor="let group of groups">
         <h2>{{ group.title }}</h2>

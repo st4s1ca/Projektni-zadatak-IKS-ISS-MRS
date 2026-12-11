@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { map } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectorRef, Component } from '@angular/core';
+import { catchError, EMPTY, map, startWith, Subject, switchMap } from 'rxjs';
 
 import { RecipeTypeService } from '../../../../../core/services/recipe-type.service';
 import {
@@ -48,27 +49,48 @@ export class RecipeManagement {
     diet: { name: '', editingId: null, error: '' },
   };
 
-  readonly groups$;
+  private readonly reloadTypes = new Subject<void>();
 
-  constructor(private readonly recipeTypeService: RecipeTypeService) {
-    this.groups$ = recipeTypeService.getAll().pipe(
+  readonly groups$;
+  loadError = '';
+
+  constructor(
+    private readonly recipeTypeService: RecipeTypeService,
+    private readonly changeDetector: ChangeDetectorRef,
+  ) {
+    this.groups$ = this.reloadTypes.pipe(
+      startWith(undefined),
+      switchMap(() => {
+        this.loadError = '';
+
+        return recipeTypeService.getAll().pipe(
+          catchError(() => {
+            this.loadError = 'Učitavanje tipova recepata nije uspelo.';
+            this.changeDetector.markForCheck();
+            return EMPTY;
+          }),
+        );
+      }),
       map(types => this.groups.map(group => ({
         ...group,
         types: types.filter(type => type.group === group.key),
-      })))
+      }))),
     );
   }
 
   save(group: RecipeTypeGroup): void {
     const form = this.forms[group];
-    const error = this.recipeTypeService.save(group, form.name, form.editingId);
+    form.error = '';
 
-    if (error) {
-      form.error = error;
-      return;
-    }
-
-    this.cancelEdit(group);
+    this.recipeTypeService.save(group, form.name, form.editingId).subscribe({
+      next: () => {
+        this.cancelEdit(group);
+        this.reloadTypes.next();
+      },
+      error: (error: unknown) => {
+        this.showError(group, error, 'Čuvanje tipa nije uspelo.');
+      },
+    });
   }
 
   edit(type: RecipeType): void {
@@ -80,16 +102,41 @@ export class RecipeManagement {
   }
 
   delete(type: RecipeType): void {
-    if (window.confirm(`Da li želite da obrišete tip „${type.name}“?`)) {
-      this.recipeTypeService.delete(type);
-
-      if (this.forms[type.group].editingId === type.id) {
-        this.cancelEdit(type.group);
-      }
+    if (!window.confirm(`Da li želite da obrišete tip „${type.name}“?`)) {
+      return;
     }
+
+    const { group, id } = type;
+    this.forms[group].error = '';
+
+    this.recipeTypeService.delete(type).subscribe({
+      next: () => {
+        if (this.forms[group].editingId === id) {
+          this.cancelEdit(group);
+        }
+
+        this.reloadTypes.next();
+      },
+      error: (error: unknown) => {
+        this.showError(group, error, 'Brisanje tipa nije uspelo.');
+      },
+    });
   }
 
   cancelEdit(group: RecipeTypeGroup): void {
     this.forms[group] = { name: '', editingId: null, error: '' };
+  }
+
+  private showError(group: RecipeTypeGroup, error: unknown, fallback: string): void {
+    let message = fallback;
+
+    if (error instanceof HttpErrorResponse && typeof error.error?.error === 'string') {
+      message = error.error.error;
+    } else if (error instanceof Error && !(error instanceof HttpErrorResponse)) {
+      message = error.message;
+    }
+
+    this.forms[group].error = message;
+    this.changeDetector.markForCheck();
   }
 }

@@ -1,0 +1,34 @@
+package com.cuisinecruise.backend.model;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "tip_jela")
+public class TipJela {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 100)
+    private String naziv;
+
+    public TipJela() {
+    }
+
+    public TipJela(String naziv) {
+        this.naziv = naziv;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getNaziv() {
+        return naziv;
+    }
+
+    public void setNaziv(String naziv) {
+        this.naziv = naziv;
+    }
+}

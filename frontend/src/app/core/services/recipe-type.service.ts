@@ -1,103 +1,67 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { forkJoin, map, Observable, throwError } from 'rxjs';
 
 import {
   RecipeType,
   RecipeTypeGroup,
 } from '../../shared/models/recipe-type.model';
 
-const mealNames = [
-  'Predjelo', 'Doručak', 'Ručak', 'Večera',
-  'Glavno jelo', 'Salata', 'Dezert', 'Piće',
-];
-
-const dishNames = [
-  'Supa', 'Burger', 'Rižoto', 'Testenina',
-  'Pica', 'Sendvič', 'Torta', 'Čorba', 'Salata',
-  'Jelo od mesa', 'Jelo od ribe', 'Jelo od povrća',
-  'Pekarski proizvod', 'Kolač', 'Palačinke',
-];
-
-const dietNames = [
-  'Vegetarijanska', 'Veganska', 'Pesketarijanska',
-  'Posna', 'Mrsna', 'Hrono',
-];
+type RecipeTypeDto = Pick<RecipeType, 'id' | 'name'>;
 
 @Injectable({
   providedIn: 'root',
 })
 export class RecipeTypeService {
-  private readonly types = new BehaviorSubject<RecipeType[]>([
-    ...mealNames.map((name, index): RecipeType => ({
-      group: 'meal', id: `meal-${index + 1}`, name,
-    })),
-    ...dishNames.map((name, index): RecipeType => ({
-      group: 'dish', id: `dish-${index + 1}`, name,
-    })),
-    ...dietNames.map((name, index): RecipeType => ({
-      group: 'diet', id: index + 1, name,
-    })),
-  ]);
+  private readonly apiUrl = 'http://localhost:8080/api/admin';
 
-  private nextId = Math.max(
-    mealNames.length,
-    dishNames.length,
-    dietNames.length
-  ) + 1;
+  private readonly paths: Record<RecipeTypeGroup, string> = {
+    meal: 'meal-types',
+    dish: 'dish-types',
+    diet: 'diet-types',
+  };
+
+  constructor(private readonly http: HttpClient) {}
 
   getAll(): Observable<RecipeType[]> {
-    return this.types.asObservable();
+    return forkJoin({
+      meals: this.http.get<RecipeTypeDto[]>(this.urlFor('meal')),
+      dishes: this.http.get<RecipeTypeDto[]>(this.urlFor('dish')),
+      diets: this.http.get<RecipeTypeDto[]>(this.urlFor('diet')),
+    }).pipe(
+      map(({ meals, dishes, diets }): RecipeType[] => [
+        ...meals.map((item): RecipeType => ({ ...item, group: 'meal' })),
+        ...dishes.map((item): RecipeType => ({ ...item, group: 'dish' })),
+        ...diets.map((item): RecipeType => ({ ...item, group: 'diet' })),
+      ]),
+    );
   }
 
   save(
     group: RecipeTypeGroup,
     rawName: string,
-    editingId: RecipeType['id'] | null
-  ): string | null {
+    editingId: RecipeType['id'] | null,
+  ): Observable<RecipeTypeDto> {
     const name = rawName.trim();
-    const types = this.types.value;
 
     if (!name) {
-      return 'Naziv tipa je obavezan.';
+      return throwError(() => new Error('Naziv tipa je obavezan.'));
     }
 
-    const duplicate = types.some(type =>
-      type.group === group &&
-      type.id !== editingId &&
-      type.name.toLowerCase() === name.toLowerCase()
-    );
+    const url = this.urlFor(group);
 
-    if (duplicate) {
-      return 'Tip sa ovim nazivom već postoji u ovoj grupi.';
+    if (editingId === null) {
+      return this.http.post<RecipeTypeDto>(url, { name });
     }
 
-    if (editingId !== null) {
-      const current = types.find(type =>
-        type.group === group && type.id === editingId
-      );
-
-      if (!current) {
-        return 'Izabrani tip više nije dostupan.';
-      }
-
-      this.types.next(types.map(type =>
-        type === current ? { ...type, name } : type
-      ));
-      return null;
-    }
-
-    const id = this.nextId++;
-    const newType: RecipeType = group === 'diet'
-      ? { group, id, name }
-      : { group, id: `${group}-${id}`, name };
-
-    this.types.next([...types, newType]);
-    return null;
+    return this.http.put<RecipeTypeDto>(`${url}/${editingId}`, { name });
   }
 
-  delete(typeToDelete: RecipeType): void {
-    this.types.next(this.types.value.filter(type =>
-      type.group !== typeToDelete.group || type.id !== typeToDelete.id
-    ));
+  delete(type: RecipeType): Observable<void> {
+    return this.http.delete<void>(`${this.urlFor(type.group)}/${type.id}`);
+  }
+
+  private urlFor(group: RecipeTypeGroup): string {
+    return `${this.apiUrl}/${this.paths[group]}`;
   }
 }
