@@ -8,7 +8,7 @@ import { IngredientCategory } from '../../shared/models/ingredient-category.mode
   providedIn: 'root'
 })
 export class IngredientCategoryService {
-  private readonly apiUrl = '/api/admin/ingredient-categories';
+  private readonly apiUrl = 'http://localhost:8080/api/admin/ingredient-categories';
 
   constructor(private readonly http: HttpClient) {}
 
