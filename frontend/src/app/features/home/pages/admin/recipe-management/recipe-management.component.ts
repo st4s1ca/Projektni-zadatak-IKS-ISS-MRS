@@ -78,20 +78,31 @@ export class RecipeManagement {
     );
   }
 
-  save(group: RecipeTypeGroup): void {
-    const form = this.forms[group];
-    form.error = '';
+  save(group: RecipeTypeGroup, types: RecipeType[]): void {
+  const form = this.forms[group];
+  const name = form.name.trim();
+  form.error = '';
 
-    this.recipeTypeService.save(group, form.name, form.editingId).subscribe({
-      next: () => {
-        this.cancelEdit(group);
-        this.reloadTypes.next();
-      },
-      error: (error: unknown) => {
-        this.showError(group, error, 'Čuvanje tipa nije uspelo.');
-      },
-    });
+  const duplicate = types.some(type =>
+    type.id !== form.editingId &&
+    type.name.toLowerCase() === name.toLowerCase()
+  );
+
+  if (duplicate) {
+    form.error = 'Tip sa ovim nazivom vec postoji.';
+    return;
   }
+
+  this.recipeTypeService.save(group, name, form.editingId).subscribe({
+    next: () => {
+      this.cancelEdit(group);
+      this.reloadTypes.next();
+    },
+    error: (error: unknown) => {
+      this.showError(group, error, 'Čuvanje tipa nije uspelo.');
+    },
+  });
+}
 
   edit(type: RecipeType): void {
     this.forms[type.group] = {
