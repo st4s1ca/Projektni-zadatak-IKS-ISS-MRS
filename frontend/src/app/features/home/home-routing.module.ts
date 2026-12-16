@@ -10,13 +10,25 @@ import { Allergens } from './pages/admin/allergens/allergens.component';
 import { CategorySuggestions } from './pages/admin/category-suggestions/category-suggestions.component';
 import { ContentReports } from './pages/admin/content-reports/content-reports.component';
 import { RecipeDetails } from './pages/recipe-details/recipe-details.component';
+import { RecipeCreate } from './pages/recipe-create/recipe-create.component';
 
 import { adminGuard } from '../../core/guards/admin.guard';
+import { authGuard } from '../../core/guards/auth.guard';
 
 const routes: Routes = [
-  { path: '', component: Home },
-  { path: 'recipes/:id', component: RecipeDetails },
-
+  {
+    path: '',
+    component: Home
+  },
+  {
+    path: 'recipes/new',
+    component: RecipeCreate,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'recipes/:id',
+    component: RecipeDetails
+  },
   {
     path: 'admin',
     component: AdminHome,

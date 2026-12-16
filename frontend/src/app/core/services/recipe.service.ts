@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -12,6 +13,16 @@ export interface ReceptResponse {
   regionAutora: string | null;
   prosecnaOcena?: number;
   brojOcena?: number;
+  opis?: string | null;
+  autorId?: string | null;
+}
+
+export interface KreiranjeReceptaRequest {
+  naziv: string;
+  opis: string | null;
+  brojPorcija: number;
+  trajanjePripremeMinuti: number;
+  regionAutora: string | null;
 }
 
 export interface OcenaRezimeResponse {
@@ -54,6 +65,10 @@ export class RecipeService {
         }
       }
     );
+  }
+
+  createRecipe(data: KreiranjeReceptaRequest): Observable<ReceptResponse> {
+    return this.http.post<ReceptResponse>(this.apiUrl, data);
   }
 
   getRatingSummary(recipeId: number): Observable<OcenaRezimeResponse> {

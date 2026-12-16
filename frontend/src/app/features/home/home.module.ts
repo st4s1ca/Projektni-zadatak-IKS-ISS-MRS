@@ -12,6 +12,7 @@ import { Allergens } from './pages/admin/allergens/allergens.component';
 import { CategorySuggestions } from './pages/admin/category-suggestions/category-suggestions.component';
 import { ContentReports } from './pages/admin/content-reports/content-reports.component';
 import { RecipeDetails } from './pages/recipe-details/recipe-details.component';
+import { RecipeCreate } from './pages/recipe-create/recipe-create.component';
 
 @NgModule({
   declarations: [
@@ -24,6 +25,7 @@ import { RecipeDetails } from './pages/recipe-details/recipe-details.component';
     CategorySuggestions,
     ContentReports,
     RecipeDetails,
+    RecipeCreate,
   ],
   imports: [CommonModule, FormsModule, HomeRoutingModule],
 })

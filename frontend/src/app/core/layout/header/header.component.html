@@ -6,9 +6,20 @@
 
   <nav class="header-nav" aria-label="Main navigation">
 
-    <a routerLink="/">Recipes</a>
+    <a routerLink="/" class="recipes-link">
+      Recipes
+    </a>
 
     @if (auth.isAuthenticated()) {
+
+      <a
+        routerLink="/recipes/new"
+        class="create-recipe-link"
+        aria-label="Create recipe"
+      >
+        <span class="create-recipe-icon" aria-hidden="true">+</span>
+        <span class="create-recipe-text">Create recipe</span>
+      </a>
 
       @if (auth.currentUser()?.uloga === 'ADMIN') {
         <a routerLink="/admin">Admin</a>
