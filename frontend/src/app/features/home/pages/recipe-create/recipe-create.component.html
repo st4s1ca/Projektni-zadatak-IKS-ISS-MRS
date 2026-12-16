@@ -1,0 +1,318 @@
+
+<main class="recipe-create-page">
+
+  <div class="recipe-create-container">
+
+    <a routerLink="/" class="back-link">
+      ← Back to home
+    </a>
+
+    <section class="recipe-create-card">
+
+      <div class="recipe-create-header">
+        <span class="eyebrow">CUISINE CRUISE</span>
+
+        <h1>Create a recipe</h1>
+
+        <p>
+          Share your favorite recipe with our community.
+        </p>
+      </div>
+
+      <form
+        #recipeForm="ngForm"
+        (ngSubmit)="onSubmit(recipeForm)"
+        class="recipe-create-form"
+        novalidate
+      >
+
+        <div class="form-field">
+
+          <label for="naziv">
+            Recipe name <span>*</span>
+          </label>
+
+          <input
+            id="naziv"
+            name="naziv"
+            type="text"
+            [(ngModel)]="naziv"
+            #nazivControl="ngModel"
+            placeholder="e.g. Homemade pizza"
+            maxlength="255"
+            required
+            [disabled]="isSaving()"
+          />
+
+          @if (nazivControl.touched && nazivControl.invalid) {
+            <small class="field-error">
+              Recipe name is required.
+            </small>
+          }
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="opis">
+            Description
+          </label>
+
+          <textarea
+            id="opis"
+            name="opis"
+            [(ngModel)]="opis"
+            placeholder="Tell us something about your recipe..."
+            rows="5"
+            [disabled]="isSaving()"
+          ></textarea>
+
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-field">
+
+            <label for="tipJelaId">
+              Dish type <span>*</span>
+            </label>
+
+            <select
+              id="tipJelaId"
+              name="tipJelaId"
+              [(ngModel)]="tipJelaId"
+              #dishControl="ngModel"
+              required
+              [disabled]="isSaving() || isLoadingTypes()"
+            >
+              <option [ngValue]="null">
+                Select a dish type
+              </option>
+
+              @for (type of tipoviJela; track type.id) {
+                <option [ngValue]="type.id">
+                  {{ type.name }}
+                </option>
+              }
+            </select>
+
+            @if (dishControl.touched && dishControl.invalid) {
+              <small class="field-error">
+                Dish type is required.
+              </small>
+            }
+
+          </div>
+
+          <div class="form-field">
+
+            <label for="tipObrokaId">
+              Meal type <span>*</span>
+            </label>
+
+            <select
+              id="tipObrokaId"
+              name="tipObrokaId"
+              [(ngModel)]="tipObrokaId"
+              #mealControl="ngModel"
+              required
+              [disabled]="isSaving() || isLoadingTypes()"
+            >
+              <option [ngValue]="null">
+                Select a meal type
+              </option>
+
+              @for (type of tipoviObroka; track type.id) {
+                <option [ngValue]="type.id">
+                  {{ type.name }}
+                </option>
+              }
+            </select>
+
+            @if (mealControl.touched && mealControl.invalid) {
+              <small class="field-error">
+                Meal type is required.
+              </small>
+            }
+
+          </div>
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="tipIshraneId">
+            Diet type <span>*</span>
+          </label>
+
+          <select
+            id="tipIshraneId"
+            name="tipIshraneId"
+            [(ngModel)]="tipIshraneId"
+            #dietControl="ngModel"
+            required
+            [disabled]="isSaving() || isLoadingTypes()"
+          >
+            <option [ngValue]="null">
+              Select a diet type
+            </option>
+
+            @for (type of tipoviIshrane; track type.id) {
+              <option [ngValue]="type.id">
+                {{ type.name }}
+              </option>
+            }
+          </select>
+
+          @if (dietControl.touched && dietControl.invalid) {
+            <small class="field-error">
+              Diet type is required.
+            </small>
+          }
+
+        </div>
+
+        @if (isLoadingTypes()) {
+          <p class="required-note">
+            Loading recipe types...
+          </p>
+        }
+
+        @if (typesError()) {
+          <div class="form-alert form-alert--error" role="alert">
+            {{ typesError() }}
+
+            <button
+              type="button"
+              (click)="loadRecipeTypes()"
+            >
+              Try again
+            </button>
+          </div>
+        }
+
+        <div class="form-row">
+
+          <div class="form-field">
+
+            <label for="brojPorcija">
+              Number of servings <span>*</span>
+            </label>
+
+            <input
+              id="brojPorcija"
+              name="brojPorcija"
+              type="number"
+              [(ngModel)]="brojPorcija"
+              #porcijeControl="ngModel"
+              min="1"
+              step="1"
+              required
+              [disabled]="isSaving()"
+            />
+
+            @if (porcijeControl.touched && porcijeControl.invalid) {
+              <small class="field-error">
+                Enter at least one serving.
+              </small>
+            }
+
+          </div>
+
+          <div class="form-field">
+
+            <label for="trajanjePripremeMinuti">
+              Preparation time (minutes) <span>*</span>
+            </label>
+
+            <input
+              id="trajanjePripremeMinuti"
+              name="trajanjePripremeMinuti"
+              type="number"
+              [(ngModel)]="trajanjePripremeMinuti"
+              #trajanjeControl="ngModel"
+              min="0"
+              step="1"
+              required
+              [disabled]="isSaving()"
+            />
+
+            @if (trajanjeControl.touched && trajanjeControl.invalid) {
+              <small class="field-error">
+                Preparation time cannot be negative.
+              </small>
+            }
+
+          </div>
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="regionAutora">
+            Region
+          </label>
+
+          <input
+            id="regionAutora"
+            name="regionAutora"
+            type="text"
+            [(ngModel)]="regionAutora"
+            placeholder="e.g. Vojvodina"
+            maxlength="255"
+            [disabled]="isSaving()"
+          />
+
+        </div>
+
+        <p class="required-note">
+          * Required fields
+        </p>
+
+        @if (errorMessage()) {
+          <div class="form-alert form-alert--error" role="alert">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="recipeForm.invalid ||
+                      isSaving() ||
+                      isLoadingTypes() ||
+                      !!typesError()"
+        >
+          @if (isSaving()) {
+            Saving recipe...
+          } @else {
+            Create recipe
+          }
+        </button>
+
+      </form>
+
+      @if (successMessage() && savedRecipe(); as recipe) {
+
+        <div class="form-alert form-alert--success" role="status">
+
+          <h2>{{ successMessage() }}</h2>
+
+          <p>
+            <strong>{{ recipe.naziv }}</strong>
+            has been created successfully.
+          </p>
+
+          <a [routerLink]="['/recipes', recipe.id]">
+            View saved recipe
+          </a>
+
+        </div>
+
+      }
+
+    </section>
+
+  </div>
+
+</main>

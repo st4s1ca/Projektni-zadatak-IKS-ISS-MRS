@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -12,6 +13,22 @@ export interface ReceptResponse {
   regionAutora: string | null;
   prosecnaOcena?: number;
   brojOcena?: number;
+  opis?: string | null;
+  autorId?: string | null;
+  tipJelaId?: number | null;
+  tipObrokaId?: number | null;
+  tipIshraneId?: number | null;
+}
+
+export interface KreiranjeReceptaRequest {
+  naziv: string;
+  opis: string | null;
+  brojPorcija: number;
+  trajanjePripremeMinuti: number;
+  regionAutora: string | null;
+  tipJelaId: number;
+  tipObrokaId: number;
+  tipIshraneId: number;
 }
 
 export interface OcenaRezimeResponse {
@@ -44,7 +61,10 @@ export class RecipeService {
     return this.http.get<ReceptResponse>(`${this.apiUrl}/${id}`);
   }
 
-  searchRecipes(query: string, page: number = 0): Observable<PageResponse<ReceptResponse>> {
+  searchRecipes(
+    query: string,
+    page: number = 0
+  ): Observable<PageResponse<ReceptResponse>> {
     return this.http.get<PageResponse<ReceptResponse>>(
       `${this.apiUrl}/search`,
       {
@@ -56,11 +76,27 @@ export class RecipeService {
     );
   }
 
-  getRatingSummary(recipeId: number): Observable<OcenaRezimeResponse> {
-    return this.http.get<OcenaRezimeResponse>(`${this.apiUrl}/${recipeId}/ratings`);
+  createRecipe(
+    data: KreiranjeReceptaRequest
+  ): Observable<ReceptResponse> {
+    return this.http.post<ReceptResponse>(
+      this.apiUrl,
+      data
+    );
   }
 
-  rateRecipe(recipeId: number, rating: number): Observable<OcenaRezimeResponse> {
+  getRatingSummary(
+    recipeId: number
+  ): Observable<OcenaRezimeResponse> {
+    return this.http.get<OcenaRezimeResponse>(
+      `${this.apiUrl}/${recipeId}/ratings`
+    );
+  }
+
+  rateRecipe(
+    recipeId: number,
+    rating: number
+  ): Observable<OcenaRezimeResponse> {
     return this.http.put<OcenaRezimeResponse>(
       `${this.apiUrl}/${recipeId}/ratings/me`,
       { ocena: rating }

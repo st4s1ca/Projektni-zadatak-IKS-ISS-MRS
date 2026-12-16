@@ -10,6 +10,9 @@ import com.cuisinecruise.backend.model.Recept;
 import com.cuisinecruise.backend.repository.KorisnikRepository;
 import com.cuisinecruise.backend.repository.OcenaReceptaRepository;
 import com.cuisinecruise.backend.repository.ReceptRepository;
+import com.cuisinecruise.backend.repository.TipJelaRepository;
+import com.cuisinecruise.backend.repository.TipObrokaRepository;
+import com.cuisinecruise.backend.repository.TipIshraneRepository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -32,15 +35,24 @@ public class ReceptService {
     private final ReceptRepository receptRepository;
     private final KorisnikRepository korisnikRepository;
     private final OcenaReceptaRepository ocenaRepository;
+    private final TipJelaRepository tipJelaRepository;
+    private final TipObrokaRepository tipObrokaRepository;
+    private final TipIshraneRepository tipIshraneRepository;
 
     public ReceptService(
             ReceptRepository receptRepository,
             KorisnikRepository korisnikRepository,
-            OcenaReceptaRepository ocenaRepository) {
+            OcenaReceptaRepository ocenaRepository,
+            TipJelaRepository tipJelaRepository,
+            TipObrokaRepository tipObrokaRepository,
+            TipIshraneRepository tipIshraneRepository) {
 
         this.receptRepository = receptRepository;
         this.korisnikRepository = korisnikRepository;
         this.ocenaRepository = ocenaRepository;
+        this.tipJelaRepository = tipJelaRepository;
+        this.tipObrokaRepository = tipObrokaRepository;
+        this.tipIshraneRepository = tipIshraneRepository;
     }
 
     public List<Recept> getAll() {
@@ -145,8 +157,12 @@ public class ReceptService {
                 zahtev.regionAutora()
         );
 
-        // Autor se uzima iz JWT identiteta,
-        // a ne iz podataka koje salje klijent.
+        proveriTipove(zahtev);
+
+        recept.setTipJelaId(zahtev.tipJelaId());
+        recept.setTipObrokaId(zahtev.tipObrokaId());
+        recept.setTipIshraneId(zahtev.tipIshraneId());
+
         recept.setAutorId(autor.getId());
 
         return receptRepository.save(recept);
@@ -183,7 +199,6 @@ public class ReceptService {
         return receptRepository.save(recept);
     }
 
-
     @Transactional
     public void obrisiRecept(
             Long id,
@@ -198,6 +213,35 @@ public class ReceptService {
         receptRepository.delete(recept);
     }
 
+    private void proveriTipove(KreiranjeReceptaDTO zahtev) {
+
+        if (zahtev.tipJelaId() == null ||
+                !tipJelaRepository.existsById(zahtev.tipJelaId())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Izaberite postojeci tip jela."
+            );
+        }
+
+        if (zahtev.tipObrokaId() == null ||
+                !tipObrokaRepository.existsById(zahtev.tipObrokaId())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Izaberite postojeci tip obroka."
+            );
+        }
+
+        if (zahtev.tipIshraneId() == null ||
+                !tipIshraneRepository.existsById(zahtev.tipIshraneId())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Izaberite postojeci tip ishrane."
+            );
+        }
+    }
 
     private Korisnik pronadjiPrijavljenogKorisnika(
             Principal principal) {
@@ -220,7 +264,6 @@ public class ReceptService {
                 ));
     }
 
-
     private Recept pronadjiRecept(Long id) {
 
         return receptRepository
@@ -230,7 +273,6 @@ public class ReceptService {
                         "Recept nije pronadjen."
                 ));
     }
-
 
     private void proveriAutora(
             Recept recept,
@@ -246,6 +288,7 @@ public class ReceptService {
             );
         }
     }
+
     private void popuniPodatke(
             Recept recept,
             String naziv,

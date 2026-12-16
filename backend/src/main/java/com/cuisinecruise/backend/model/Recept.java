@@ -25,6 +25,15 @@ public class Recept {
 	private String autorId;
 	private String imageUrl;
 
+	@Column(name = "tip_jela_id")
+	private Long tipJelaId;
+
+	@Column(name = "tip_obroka_id")
+	private Long tipObrokaId;
+
+	@Column(name = "tip_ishrane_id")
+	private Long tipIshraneId;
+
 	public Recept() {
 	}
 
@@ -107,5 +116,29 @@ public class Recept {
 
 	public void setImageUrl(String imageUrl) {
 		this.imageUrl = imageUrl;
+	}
+
+	public Long getTipJelaId() {
+		return tipJelaId;
+	}
+
+	public void setTipJelaId(Long tipJelaId) {
+		this.tipJelaId = tipJelaId;
+	}
+
+	public Long getTipObrokaId() {
+		return tipObrokaId;
+	}
+
+	public void setTipObrokaId(Long tipObrokaId) {
+		this.tipObrokaId = tipObrokaId;
+	}
+
+	public Long getTipIshraneId() {
+		return tipIshraneId;
+	}
+
+	public void setTipIshraneId(Long tipIshraneId) {
+		this.tipIshraneId = tipIshraneId;
 	}
 }
