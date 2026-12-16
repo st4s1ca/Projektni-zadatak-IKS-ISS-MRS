@@ -83,6 +83,14 @@ public class SecurityConfig {
                                 "/api/health"
                         ).permitAll()
 
+                        // Ucitavanje tipova recepata za prijavljene korisnike
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/admin/dish-types",
+                                "/api/admin/meal-types",
+                                "/api/admin/diet-types"
+                        ).authenticated()
+
                         // Administratorski endpointi
                         .requestMatchers(
                                 "/api/admin/**"
@@ -94,7 +102,7 @@ public class SecurityConfig {
                                 "/api/profiles/me"
                         ).authenticated()
 
-                           // Promena profilne fotografije
+                        // Promena profilne fotografije
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/profiles/me/photo"
@@ -106,7 +114,6 @@ public class SecurityConfig {
 
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
-
 
                 .exceptionHandling(exception -> exception
 
@@ -126,7 +133,6 @@ public class SecurityConfig {
                                         )
                         )
                 )
-
 
                 .addFilterBefore(
                         jwtRequestFilter,

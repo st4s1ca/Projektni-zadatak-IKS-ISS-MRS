@@ -6,6 +6,9 @@ public record KreiranjeReceptaDTO(
         String opis,
         Integer brojPorcija,
         Integer trajanjePripremeMinuti,
-        String regionAutora
+        String regionAutora,
+        Long tipJelaId,
+        Long tipObrokaId,
+        Long tipIshraneId
 ) {
 }
