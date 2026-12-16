@@ -1,8 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';import { HttpErrorResponse } from '@angular/common/http';
+import { catchError, finalize, Observable, of } from 'rxjs';
 
 import { CategorySuggestionService } from '../../../../../core/services/category-suggestion.service';
 import { IngredientCategoryService } from '../../../../../core/services/ingredient-category.service';
-import { SuggestionStatus } from '../../../../../shared/models/category-suggestion.model';
+
+import {
+  CategorySuggestion,
+  SuggestionStatus
+} from '../../../../../shared/models/category-suggestion.model';
+
+import {
+  IngredientCategory
+} from '../../../../../shared/models/ingredient-category.model';
 
 @Component({
   selector: 'app-category-suggestions',
@@ -11,8 +20,10 @@ import { SuggestionStatus } from '../../../../../shared/models/category-suggesti
   templateUrl: './category-suggestions.component.html',
 })
 export class CategorySuggestions {
-  readonly suggestions$;
-  readonly categories$;
+
+  suggestions$: Observable<CategorySuggestion[]>;
+  categories$: Observable<IngredientCategory[]>;
+
   readonly newStatus = SuggestionStatus.NOV;
 
   readonly statusLabels: Record<SuggestionStatus, string> = {
@@ -25,44 +36,135 @@ export class CategorySuggestions {
   alternativeForId: string | null = null;
   alternativeCategoryId: number | null = null;
 
+  errorMessage = '';
+  loadError = '';
+  categoriesError = '';
+  processing = false;
+
   constructor(
     private readonly suggestionService: CategorySuggestionService,
-    categoryService: IngredientCategoryService
+    private readonly categoryService: IngredientCategoryService,
+    private readonly cdr: ChangeDetectorRef
   ) {
-    this.suggestions$ = suggestionService.getAll();
-    this.categories$ = categoryService.getAll();
+    this.suggestions$ = this.loadSuggestions();
+    this.categories$ = this.loadCategories();
+  }
+
+  private loadSuggestions(): Observable<CategorySuggestion[]> {
+    this.loadError = '';
+
+    return this.suggestionService.getAll().pipe(
+      catchError(error => {
+        this.loadError = this.getErrorMessage(
+          error,
+          'Nije moguće učitati predloge kategorija.'
+        );
+
+        return of([]);
+      })
+    );
+  }
+
+  private loadCategories(): Observable<IngredientCategory[]> {
+    this.categoriesError = '';
+
+    return this.categoryService.getAll().pipe(
+      catchError(error => {
+        this.categoriesError = this.getErrorMessage(
+          error,
+          'Nije moguće učitati kategorije namirnica.'
+        );
+
+        return of([]);
+      })
+    );
   }
 
   accept(id: string): void {
-    this.suggestionService.accept(id);
-
-    if (this.alternativeForId === id) {
-      this.cancelAlternative();
-    }
+    this.processSuggestion(id, this.suggestionService.accept(id));
   }
 
   reject(id: string): void {
-    this.suggestionService.reject(id);
-
-    if (this.alternativeForId === id) {
-      this.cancelAlternative();
-    }
+    this.processSuggestion(id, this.suggestionService.reject(id));
   }
 
   openAlternative(id: string): void {
+    this.errorMessage = '';
     this.alternativeForId = id;
     this.alternativeCategoryId = null;
+    this.categories$ = this.loadCategories();
   }
 
   saveAlternative(id: string): void {
-    if (this.alternativeForId === id && this.alternativeCategoryId !== null) {
-      this.suggestionService.proposeAlternative(id, this.alternativeCategoryId);
-      this.cancelAlternative();
+
+    if (
+      this.alternativeForId !== id ||
+      this.alternativeCategoryId === null
+    ) {
+      return;
     }
+
+    this.processSuggestion(
+      id,
+      this.suggestionService.proposeAlternative(
+        id,
+        this.alternativeCategoryId
+      )
+    );
   }
 
   cancelAlternative(): void {
     this.alternativeForId = null;
     this.alternativeCategoryId = null;
+  }
+
+  private processSuggestion(
+    id: string,
+    request$: Observable<CategorySuggestion>
+  ): void {
+
+    if (this.processing) {
+      return;
+    }
+
+    this.errorMessage = '';
+    this.processing = true;
+
+    request$
+      .pipe(
+  finalize(() => {
+    this.processing = false;
+    this.cdr.markForCheck();
+  })
+)
+      .subscribe({
+        next: () => {
+          if (this.alternativeForId === id) {
+            this.cancelAlternative();
+          }
+
+          this.suggestions$ = this.loadSuggestions();
+          this.categories$ = this.loadCategories();
+        },
+
+        error: (error: HttpErrorResponse) => {
+          this.errorMessage = this.getErrorMessage(
+            error,
+            'Došlo je do greške prilikom obrade predloga.'
+          );
+        }
+      });
+  }
+
+  private getErrorMessage(
+    error: HttpErrorResponse,
+    fallback: string
+  ): string {
+
+    if (typeof error.error === 'string' && error.error.trim()) {
+      return error.error;
+    }
+
+    return error.error?.message || fallback;
   }
 }
