@@ -9,12 +9,16 @@
       </p>
     </section>
 
+    <p class="admin-form-error" role="alert" *ngIf="loadError">
+      {{ loadError }}
+    </p>
+
     <section class="recipe-types-grid" *ngIf="groups$ | async as groups">
       <article class="recipe-type-card" *ngFor="let group of groups">
         <h2>{{ group.title }}</h2>
         <p class="recipe-type-card__description">{{ group.description }}</p>
 
-        <form class="admin-form" (ngSubmit)="save(group.key)">
+        <form class="admin-form" (ngSubmit)="save(group.key, group.types)">
           <label [for]="'recipe-type-' + group.key">Naziv tipa</label>
           <input
             [id]="'recipe-type-' + group.key"
