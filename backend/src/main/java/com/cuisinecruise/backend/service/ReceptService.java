@@ -1,23 +1,30 @@
+
 package com.cuisinecruise.backend.service;
 
+import com.cuisinecruise.backend.dto.IzmenaReceptaDTO;
+import com.cuisinecruise.backend.dto.KreiranjeReceptaDTO;
+import com.cuisinecruise.backend.dto.OcenaStatistikaDTO;
+import com.cuisinecruise.backend.dto.ReceptPretragaDTO;
+import com.cuisinecruise.backend.model.Korisnik;
+import com.cuisinecruise.backend.model.Recept;
+import com.cuisinecruise.backend.repository.KorisnikRepository;
+import com.cuisinecruise.backend.repository.OcenaReceptaRepository;
+import com.cuisinecruise.backend.repository.ReceptRepository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
-
-import com.cuisinecruise.backend.dto.ReceptPretragaDTO;
-import com.cuisinecruise.backend.dto.OcenaStatistikaDTO;
-import com.cuisinecruise.backend.repository.OcenaReceptaRepository;
-import com.cuisinecruise.backend.model.Korisnik;
-import com.cuisinecruise.backend.model.Recept;
-import com.cuisinecruise.backend.repository.KorisnikRepository;
-import com.cuisinecruise.backend.repository.ReceptRepository;
 
 @Service
 public class ReceptService {
@@ -74,14 +81,20 @@ public class ReceptService {
                         Korisnik::getKorisnickoIme
                 ));
 
-        // Jedan grupni upit za ocene svih recepata na ovoj stranici.
-        Set<Long> receptIds = recepti.getContent().stream()
+        Set<Long> receptIds = recepti.getContent()
+                .stream()
                 .map(Recept::getId)
                 .collect(Collectors.toSet());
-        Map<Long, OcenaStatistikaDTO> statistike = receptIds.isEmpty()
-                ? Map.of()
-                : ocenaRepository.findStatistike(receptIds).stream()
-                    .collect(Collectors.toMap(OcenaStatistikaDTO::receptId, s -> s));
+
+        Map<Long, OcenaStatistikaDTO> statistike =
+                receptIds.isEmpty()
+                        ? Map.of()
+                        : ocenaRepository.findStatistike(receptIds)
+                        .stream()
+                        .collect(Collectors.toMap(
+                                OcenaStatistikaDTO::receptId,
+                                s -> s
+                        ));
 
         return recepti.map(recept -> new ReceptPretragaDTO(
                 recept.getId(),
@@ -95,11 +108,207 @@ public class ReceptService {
                         "Unknown author"
                 ),
                 statistike.containsKey(recept.getId())
-                        ? Math.round(statistike.get(recept.getId()).prosecnaOcena() * 100.0) / 100.0
+                        ? Math.round(
+                        statistike.get(recept.getId())
+                                .prosecnaOcena() * 100.0
+                ) / 100.0
                         : 0,
                 statistike.containsKey(recept.getId())
-                        ? statistike.get(recept.getId()).brojOcena()
+                        ? statistike.get(recept.getId())
+                        .brojOcena()
                         : 0
         ));
+    }
+
+    @Transactional
+    public Recept kreirajRecept(
+            KreiranjeReceptaDTO zahtev,
+            Principal principal) {
+
+        Korisnik autor = pronadjiPrijavljenogKorisnika(principal);
+
+        if (zahtev == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Podaci recepta su obavezni."
+            );
+        }
+
+        Recept recept = new Recept();
+
+        popuniPodatke(
+                recept,
+                zahtev.naziv(),
+                zahtev.opis(),
+                zahtev.brojPorcija(),
+                zahtev.trajanjePripremeMinuti(),
+                zahtev.regionAutora()
+        );
+
+        // Autor se uzima iz JWT identiteta,
+        // a ne iz podataka koje salje klijent.
+        recept.setAutorId(autor.getId());
+
+        return receptRepository.save(recept);
+    }
+
+    @Transactional
+    public Recept izmeniRecept(
+            Long id,
+            IzmenaReceptaDTO zahtev,
+            Principal principal) {
+
+        Korisnik korisnik = pronadjiPrijavljenogKorisnika(principal);
+
+        Recept recept = pronadjiRecept(id);
+
+        proveriAutora(recept, korisnik);
+
+        if (zahtev == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Podaci za izmenu su obavezni."
+            );
+        }
+
+        popuniPodatke(
+                recept,
+                zahtev.naziv(),
+                zahtev.opis(),
+                zahtev.brojPorcija(),
+                zahtev.trajanjePripremeMinuti(),
+                zahtev.regionAutora()
+        );
+
+        return receptRepository.save(recept);
+    }
+
+
+    @Transactional
+    public void obrisiRecept(
+            Long id,
+            Principal principal) {
+
+        Korisnik korisnik = pronadjiPrijavljenogKorisnika(principal);
+
+        Recept recept = pronadjiRecept(id);
+
+        proveriAutora(recept, korisnik);
+
+        receptRepository.delete(recept);
+    }
+
+
+    private Korisnik pronadjiPrijavljenogKorisnika(
+            Principal principal) {
+
+        if (principal == null
+                || principal.getName() == null
+                || "anonymousUser".equals(principal.getName())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Potrebna je prijava."
+            );
+        }
+
+        return korisnikRepository
+                .findByKorisnickoIme(principal.getName())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Prijavljeni korisnik nije pronadjen."
+                ));
+    }
+
+
+    private Recept pronadjiRecept(Long id) {
+
+        return receptRepository
+                .findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Recept nije pronadjen."
+                ));
+    }
+
+
+    private void proveriAutora(
+            Recept recept,
+            Korisnik korisnik) {
+
+        if (!Objects.equals(
+                recept.getAutorId(),
+                korisnik.getId())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Samo autor moze da menja ili brise recept."
+            );
+        }
+    }
+    private void popuniPodatke(
+            Recept recept,
+            String naziv,
+            String opis,
+            Integer brojPorcija,
+            Integer trajanjePripremeMinuti,
+            String regionAutora) {
+
+        if (naziv == null || naziv.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Naziv recepta je obavezan."
+            );
+        }
+
+        String cistNaziv = naziv.trim();
+
+        if (cistNaziv.length() > 255) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Naziv ne sme imati vise od 255 znakova."
+            );
+        }
+
+        if (brojPorcija == null || brojPorcija <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Broj porcija mora biti veci od nule."
+            );
+        }
+
+        if (trajanjePripremeMinuti == null
+                || trajanjePripremeMinuti < 0) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Trajanje pripreme ne sme biti negativno."
+            );
+        }
+
+        String cistRegion = null;
+
+        if (regionAutora != null && !regionAutora.isBlank()) {
+            cistRegion = regionAutora.trim();
+
+            if (cistRegion.length() > 255) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Region ne sme imati vise od 255 znakova."
+                );
+            }
+        }
+
+        String cistOpis = null;
+
+        if (opis != null && !opis.isBlank()) {
+            cistOpis = opis.trim();
+        }
+
+        recept.setNaziv(cistNaziv);
+        recept.setOpis(cistOpis);
+        recept.setBrojPorcija(brojPorcija);
+        recept.setTrajanjePripremeMinuti(trajanjePripremeMinuti);
+        recept.setRegionAutora(cistRegion);
     }
 }
