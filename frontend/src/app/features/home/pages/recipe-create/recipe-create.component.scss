@@ -39,14 +39,12 @@
 
 .recipe-create-card {
   overflow: hidden;
-
   padding: 42px;
 
   border: 1px solid #e5d5bd;
   border-radius: 24px;
 
   background: #fffcf4;
-
   box-shadow: 0 20px 55px rgba(98, 66, 32, 0.12);
 
   &::before {
@@ -78,7 +76,6 @@
 
   h1 {
     margin: 12px 0;
-
     color: #345c49;
     font-size: 36px;
     font-weight: 750;
@@ -86,7 +83,6 @@
 
   p {
     margin: 0;
-
     color: #725e4b;
     font-size: 15px;
     line-height: 1.6;
@@ -115,22 +111,26 @@
   }
 
   input,
-  textarea {
+  textarea,
+  select {
+    box-sizing: border-box;
     width: 100%;
     padding: 14px 16px;
 
     border: 1px solid #d0c3ac;
     border-radius: 12px;
 
-    background: #fffefa;
+    background-color: #fffefa;
     color: #3d3027;
 
     font-family: inherit;
     font-size: 15px;
+    line-height: 1.4;
 
     transition:
       border-color 0.2s ease,
-      box-shadow 0.2s ease;
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
 
     &::placeholder {
       color: #9c9080;
@@ -143,8 +143,33 @@
     }
 
     &:disabled {
-      background: #f0ebdf;
+      background-color: #f0ebdf;
       cursor: not-allowed;
+    }
+  }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+
+    min-height: 52px;
+    padding-right: 46px;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='m1 1 6 6 6-6' fill='none' stroke='%23345C49' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 18px center;
+    background-size: 14px 9px;
+
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: #789481;
+      background-color: #fffaf0;
+    }
+
+    option {
+      color: #3d3027;
+      background-color: #fffefa;
     }
   }
 
@@ -168,7 +193,6 @@
 
 .required-note {
   margin: -5px 0 0;
-
   color: #725e4b;
   font-size: 12px;
 }
@@ -259,10 +283,8 @@
     }
   }
 
-  .recipe-create-header {
-    h1 {
-      font-size: 28px;
-    }
+  .recipe-create-header h1 {
+    font-size: 28px;
   }
 
   .form-row {

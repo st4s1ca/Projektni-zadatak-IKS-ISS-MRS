@@ -1,5 +1,5 @@
 
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -9,19 +9,33 @@ import {
   ReceptResponse
 } from '../../../../core/services/recipe.service';
 
+import { RecipeTypeService } from '../../../../core/services/recipe-type.service';
+import { RecipeType } from '../../../../shared/models/recipe-type.model';
+
 @Component({
   selector: 'app-recipe-create',
   standalone: false,
   templateUrl: './recipe-create.component.html',
   styleUrl: './recipe-create.component.scss'
 })
-export class RecipeCreate {
+export class RecipeCreate implements OnInit {
 
   naziv = '';
   opis = '';
   brojPorcija: number | null = 1;
   trajanjePripremeMinuti: number | null = 0;
   regionAutora = '';
+
+  tipJelaId: RecipeType['id'] | null = null;
+  tipObrokaId: RecipeType['id'] | null = null;
+  tipIshraneId: RecipeType['id'] | null = null;
+
+  tipoviJela: RecipeType[] = [];
+  tipoviObroka: RecipeType[] = [];
+  tipoviIshrane: RecipeType[] = [];
+
+  isLoadingTypes = signal(false);
+  typesError = signal('');
 
   isSaving = signal(false);
   errorMessage = signal('');
@@ -30,12 +44,77 @@ export class RecipeCreate {
   savedRecipe = signal<ReceptResponse | null>(null);
 
   constructor(
-    private readonly recipeService: RecipeService
+    private readonly recipeService: RecipeService,
+    private readonly recipeTypeService: RecipeTypeService
   ) {}
+
+  ngOnInit(): void {
+    this.loadRecipeTypes();
+  }
+
+  loadRecipeTypes(): void {
+    this.isLoadingTypes.set(true);
+    this.typesError.set('');
+
+    this.recipeTypeService.getAll().subscribe({
+      next: (types) => {
+        this.tipoviJela = types.filter(
+          type => type.group === 'dish'
+        );
+
+        this.tipoviObroka = types.filter(
+          type => type.group === 'meal'
+        );
+
+        this.tipoviIshrane = types.filter(
+          type => type.group === 'diet'
+        );
+
+        this.isLoadingTypes.set(false);
+
+        if (
+          this.tipoviJela.length === 0 ||
+          this.tipoviObroka.length === 0 ||
+          this.tipoviIshrane.length === 0
+        ) {
+          this.typesError.set(
+            'Some recipe types are not available.'
+          );
+        }
+      },
+
+      error: (error: HttpErrorResponse) => {
+        this.isLoadingTypes.set(false);
+
+        if (error.status === 401) {
+          this.typesError.set(
+            'Please sign in again to load recipe types.'
+          );
+        } else if (error.status === 403) {
+          this.typesError.set(
+            'You do not have permission to load recipe types.'
+          );
+        } else if (error.status === 0) {
+          this.typesError.set(
+            'Cannot connect to the server.'
+          );
+        } else {
+          this.typesError.set(
+            'Could not load recipe types.'
+          );
+        }
+      }
+    });
+  }
 
   onSubmit(form: NgForm): void {
 
-    if (form.invalid || this.isSaving()) {
+    if (
+      form.invalid ||
+      this.isSaving() ||
+      this.isLoadingTypes() ||
+      !!this.typesError()
+    ) {
       return;
     }
 
@@ -79,12 +158,52 @@ export class RecipeCreate {
       return;
     }
 
+    const validDish = this.tipoviJela.some(
+      type => type.id === this.tipJelaId
+    );
+
+    const validMeal = this.tipoviObroka.some(
+      type => type.id === this.tipObrokaId
+    );
+
+    const validDiet = this.tipoviIshrane.some(
+      type => type.id === this.tipIshraneId
+    );
+
+    if (!validDish || !validMeal || !validDiet) {
+      this.errorMessage.set(
+        'Please select a dish type, meal type and diet type.'
+      );
+      return;
+    }
+
+    const tipJelaId = Number(this.tipJelaId);
+    const tipObrokaId = Number(this.tipObrokaId);
+    const tipIshraneId = Number(this.tipIshraneId);
+
+    if (
+      !Number.isSafeInteger(tipJelaId) ||
+      tipJelaId <= 0 ||
+      !Number.isSafeInteger(tipObrokaId) ||
+      tipObrokaId <= 0 ||
+      !Number.isSafeInteger(tipIshraneId) ||
+      tipIshraneId <= 0
+    ) {
+      this.errorMessage.set(
+        'Invalid recipe type selection.'
+      );
+      return;
+    }
+
     const request: KreiranjeReceptaRequest = {
       naziv,
       opis: opis || null,
       brojPorcija: this.brojPorcija,
       trajanjePripremeMinuti: this.trajanjePripremeMinuti,
-      regionAutora: regionAutora || null
+      regionAutora: regionAutora || null,
+      tipJelaId,
+      tipObrokaId,
+      tipIshraneId
     };
 
     this.errorMessage.set('');
@@ -106,8 +225,15 @@ export class RecipeCreate {
           opis: '',
           brojPorcija: 1,
           trajanjePripremeMinuti: 0,
-          regionAutora: ''
+          regionAutora: '',
+          tipJelaId: null,
+          tipObrokaId: null,
+          tipIshraneId: null
         });
+
+        this.tipJelaId = null;
+        this.tipObrokaId = null;
+        this.tipIshraneId = null;
       },
 
       error: (error: HttpErrorResponse) => {
@@ -123,9 +249,11 @@ export class RecipeCreate {
           );
         } else if (error.status === 400) {
           this.errorMessage.set(
-            error.error?.detail ||
-            error.error?.message ||
-            'Please check the entered recipe information.'
+            typeof error.error?.detail === 'string'
+              ? error.error.detail
+              : typeof error.error?.message === 'string'
+                ? error.error.message
+                : 'Please check the entered recipe information.'
           );
         } else if (error.status === 0) {
           this.errorMessage.set(

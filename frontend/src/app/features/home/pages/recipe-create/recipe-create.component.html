@@ -73,6 +73,128 @@
 
           <div class="form-field">
 
+            <label for="tipJelaId">
+              Dish type <span>*</span>
+            </label>
+
+            <select
+              id="tipJelaId"
+              name="tipJelaId"
+              [(ngModel)]="tipJelaId"
+              #dishControl="ngModel"
+              required
+              [disabled]="isSaving() || isLoadingTypes()"
+            >
+              <option [ngValue]="null">
+                Select a dish type
+              </option>
+
+              @for (type of tipoviJela; track type.id) {
+                <option [ngValue]="type.id">
+                  {{ type.name }}
+                </option>
+              }
+            </select>
+
+            @if (dishControl.touched && dishControl.invalid) {
+              <small class="field-error">
+                Dish type is required.
+              </small>
+            }
+
+          </div>
+
+          <div class="form-field">
+
+            <label for="tipObrokaId">
+              Meal type <span>*</span>
+            </label>
+
+            <select
+              id="tipObrokaId"
+              name="tipObrokaId"
+              [(ngModel)]="tipObrokaId"
+              #mealControl="ngModel"
+              required
+              [disabled]="isSaving() || isLoadingTypes()"
+            >
+              <option [ngValue]="null">
+                Select a meal type
+              </option>
+
+              @for (type of tipoviObroka; track type.id) {
+                <option [ngValue]="type.id">
+                  {{ type.name }}
+                </option>
+              }
+            </select>
+
+            @if (mealControl.touched && mealControl.invalid) {
+              <small class="field-error">
+                Meal type is required.
+              </small>
+            }
+
+          </div>
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="tipIshraneId">
+            Diet type <span>*</span>
+          </label>
+
+          <select
+            id="tipIshraneId"
+            name="tipIshraneId"
+            [(ngModel)]="tipIshraneId"
+            #dietControl="ngModel"
+            required
+            [disabled]="isSaving() || isLoadingTypes()"
+          >
+            <option [ngValue]="null">
+              Select a diet type
+            </option>
+
+            @for (type of tipoviIshrane; track type.id) {
+              <option [ngValue]="type.id">
+                {{ type.name }}
+              </option>
+            }
+          </select>
+
+          @if (dietControl.touched && dietControl.invalid) {
+            <small class="field-error">
+              Diet type is required.
+            </small>
+          }
+
+        </div>
+
+        @if (isLoadingTypes()) {
+          <p class="required-note">
+            Loading recipe types...
+          </p>
+        }
+
+        @if (typesError()) {
+          <div class="form-alert form-alert--error" role="alert">
+            {{ typesError() }}
+
+            <button
+              type="button"
+              (click)="loadRecipeTypes()"
+            >
+              Try again
+            </button>
+          </div>
+        }
+
+        <div class="form-row">
+
+          <div class="form-field">
+
             <label for="brojPorcija">
               Number of servings <span>*</span>
             </label>
@@ -156,7 +278,10 @@
         <button
           type="submit"
           class="submit-button"
-          [disabled]="recipeForm.invalid || isSaving()"
+          [disabled]="recipeForm.invalid ||
+                      isSaving() ||
+                      isLoadingTypes() ||
+                      !!typesError()"
         >
           @if (isSaving()) {
             Saving recipe...
@@ -174,9 +299,8 @@
           <h2>{{ successMessage() }}</h2>
 
           <p>
-            Your recipe
             <strong>{{ recipe.naziv }}</strong>
-            has been saved successfully.
+            has been created successfully.
           </p>
 
           <a [routerLink]="['/recipes', recipe.id]">
