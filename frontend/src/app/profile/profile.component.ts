@@ -1,6 +1,7 @@
 
 import { Component, signal } from '@angular/core';
 import { NgForm } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { of, switchMap, tap } from 'rxjs';
 
@@ -40,6 +41,13 @@ export class Profile {
   isLoading = signal(false);
   isSaving = signal(false);
   isReadingImage = signal(false);
+  isChangingPassword = signal(false);
+
+  isPasswordModalOpen = false;
+  currentPassword = '';
+  newPassword = '';
+  confirmPassword = '';
+  passwordError = '';
 
   profileError = '';
   saveError = '';
@@ -92,6 +100,8 @@ export class Profile {
     this.saveMessage = '';
 
     this.isEditing = false;
+    this.isPasswordModalOpen = false;
+    this.clearPasswordFields();
     this.selectedImageFile = null;
     this.imageError = '';
     this.isReadingImage.set(false);
@@ -140,7 +150,9 @@ export class Profile {
     if (
       !this.isOwnProfile ||
       this.isLoading() ||
-      this.isSaving()
+      this.isSaving() ||
+      this.isPasswordModalOpen ||
+      this.isChangingPassword()
     ) {
       return;
     }
@@ -171,6 +183,105 @@ export class Profile {
     this.saveError = '';
 
     this.isReadingImage.set(false);
+  }
+
+  openPasswordModal(): void {
+    if (
+      !this.isOwnProfile ||
+      this.isLoading() ||
+      this.isEditing ||
+      this.isSaving() ||
+      this.isChangingPassword()
+    ) {
+      return;
+    }
+
+    this.clearPasswordFields();
+    this.saveMessage = '';
+    this.isPasswordModalOpen = true;
+  }
+
+  closePasswordModal(): void {
+    if (this.isChangingPassword()) {
+      return;
+    }
+
+    this.isPasswordModalOpen = false;
+    this.clearPasswordFields();
+  }
+
+  private clearPasswordFields(): void {
+    this.currentPassword = '';
+    this.newPassword = '';
+    this.confirmPassword = '';
+    this.passwordError = '';
+  }
+
+  changePassword(form: NgForm): void {
+    if (
+      !this.isOwnProfile ||
+      !this.isPasswordModalOpen ||
+      this.isChangingPassword() ||
+      form.invalid
+    ) {
+      return;
+    }
+
+    this.passwordError = '';
+
+    if (!this.currentPassword.trim()) {
+      this.passwordError = 'Enter your current password.';
+      return;
+    }
+
+    if (this.newPassword.length < 8) {
+      this.passwordError = 'New password must be at least 8 characters.';
+      return;
+    }
+
+    if (new TextEncoder().encode(this.newPassword).length > 72) {
+      this.passwordError = 'New password must not exceed 72 bytes.';
+      return;
+    }
+
+    if (this.newPassword !== this.confirmPassword) {
+      this.passwordError = 'New password and confirmation do not match.';
+      return;
+    }
+
+    if (this.currentPassword === this.newPassword) {
+      this.passwordError = 'Choose a password different from the current one.';
+      return;
+    }
+
+    this.isChangingPassword.set(true);
+
+    this.profileService.changeMyPassword({
+      trenutnaLozinka: this.currentPassword,
+      novaLozinka: this.newPassword,
+      potvrdaNoveLozinke: this.confirmPassword
+    }).subscribe({
+      next: () => {
+        this.isChangingPassword.set(false);
+        this.isPasswordModalOpen = false;
+        this.clearPasswordFields();
+        form.resetForm();
+        this.saveMessage = 'Password changed successfully.';
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isChangingPassword.set(false);
+
+        if (error.status === 401) {
+          this.passwordError = 'Your session has expired. Please sign in again.';
+        } else if (error.status === 0) {
+          this.passwordError = 'Cannot connect to the server.';
+        } else if (typeof error.error?.error === 'string') {
+          this.passwordError = error.error.error;
+        } else {
+          this.passwordError = 'Could not change your password. Please try again.';
+        }
+      }
+    });
   }
 
   onImageSelected(event: Event): void {

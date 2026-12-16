@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -7,6 +6,12 @@ import {
   ProfileResponse,
   ProfileUpdateRequest
 } from '../../shared/models/profile.model';
+
+export interface PasswordChangeRequest {
+  trenutnaLozinka: string;
+  novaLozinka: string;
+  potvrdaNoveLozinke: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -29,6 +34,15 @@ export class ProfileService {
 
     return this.http.put<ProfileResponse>(
       `${this.apiUrl}/me`,
+      data
+    );
+  }
+
+  changeMyPassword(
+    data: PasswordChangeRequest
+  ): Observable<void> {
+    return this.http.put<void>(
+      `${this.apiUrl}/me/password`,
       data
     );
   }
