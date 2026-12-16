@@ -1,63 +1,118 @@
 <main class="admin-page">
   <div class="admin-container">
+
     <section class="admin-intro">
-      <p class="admin-eyebrow">Administration · User suggestions</p>
+      <p class="admin-eyebrow">
+        Administration · User suggestions
+      </p>
+
       <h1>Predlozi kategorija</h1>
+
       <p class="admin-description">
-        Pregled predloga novih kategorija namirnica koje su poslali korisnici.
+        Pregled predloga novih kategorija namirnica
+        koje su poslali korisnici.
       </p>
     </section>
 
-    <section class="admin-records" *ngIf="suggestions$ | async as suggestions">
-      <p class="admin-panel__description" *ngIf="suggestions.length === 0">
+    <p
+      class="admin-error"
+      role="alert"
+      *ngIf="loadError"
+    >
+      {{ loadError }}
+    </p>
+
+    <p
+      class="admin-error"
+      role="alert"
+      *ngIf="errorMessage"
+    >
+      {{ errorMessage }}
+    </p>
+
+    <section
+      class="admin-records"
+      *ngIf="suggestions$ | async as suggestions"
+    >
+
+      <p
+        class="admin-panel__description"
+        *ngIf="suggestions.length === 0 && !loadError"
+      >
         Trenutno nema predloga kategorija.
       </p>
 
-      <article class="admin-record" *ngFor="let suggestion of suggestions">
+      <article
+        class="admin-record"
+        *ngFor="let suggestion of suggestions"
+      >
+
         <div class="admin-record__top">
+
           <h2>{{ suggestion.proposedName }}</h2>
+
           <span
             class="admin-tag"
             [class.admin-tag--pending]="suggestion.status === newStatus"
           >
             {{ statusLabels[suggestion.status] }}
           </span>
+
         </div>
 
         <p>Namirnica: {{ suggestion.element }}</p>
-        <p *ngIf="suggestion.explanation">{{ suggestion.explanation }}</p>
+
+        <p *ngIf="suggestion.explanation">
+          {{ suggestion.explanation }}
+        </p>
+
         <p *ngIf="suggestion.resolvedCategoryName">
           Kategorija: {{ suggestion.resolvedCategoryName }}
         </p>
 
         <div class="admin-record__meta">
-          <span>Predložio: {{ suggestion.submittedBy }}</span>
-          <span>Datum: {{ suggestion.submittedAt | date:'dd.MM.yyyy.' }}</span>
+
+          <span>
+            Predložio: {{ suggestion.submittedBy }}
+          </span>
+
+          <span>
+            Datum: {{ suggestion.submittedAt | date:'dd.MM.yyyy.' }}
+          </span>
+
         </div>
 
         <ng-container *ngIf="suggestion.status === newStatus">
+
           <div class="admin-actions admin-actions--record">
+
             <button
               type="button"
               class="admin-crud-button"
+              [disabled]="processing"
               (click)="accept(suggestion.id)"
             >
               Prihvati
             </button>
+
             <button
               type="button"
               class="admin-crud-button admin-crud-button--delete"
+              [disabled]="processing"
               (click)="reject(suggestion.id)"
             >
               Odbij
             </button>
+
             <button
               type="button"
               class="admin-crud-button admin-crud-button--secondary"
+              [disabled]="processing"
               (click)="openAlternative(suggestion.id)"
             >
               Druga kategorizacija
             </button>
+
           </div>
 
           <form
@@ -65,41 +120,68 @@
             class="admin-form"
             (ngSubmit)="saveAlternative(suggestion.id)"
           >
-            <label [for]="'alternative-' + suggestion.id">Postojeća kategorija</label>
+
+            <label [for]="'alternative-' + suggestion.id">
+              Postojeća kategorija
+            </label>
+
+            <p
+              class="admin-error"
+              role="alert"
+              *ngIf="categoriesError"
+            >
+              {{ categoriesError }}
+            </p>
+
             <select
               [id]="'alternative-' + suggestion.id"
               name="alternativeCategoryId"
               [(ngModel)]="alternativeCategoryId"
+              [disabled]="processing"
               required
             >
-              <option [ngValue]="null" disabled>Izaberi kategoriju</option>
+
+              <option [ngValue]="null" disabled>
+                Izaberi kategoriju
+              </option>
+
               <option
                 *ngFor="let category of categories$ | async"
                 [ngValue]="category.id"
               >
                 {{ category.name }}
               </option>
+
             </select>
 
             <div class="admin-actions">
+
               <button
                 type="submit"
                 class="admin-crud-button"
-                [disabled]="alternativeCategoryId === null"
+                [disabled]="alternativeCategoryId === null || processing"
               >
                 Sačuvaj izbor
               </button>
+
               <button
                 type="button"
                 class="admin-crud-button admin-crud-button--secondary"
+                [disabled]="processing"
                 (click)="cancelAlternative()"
               >
                 Otkaži
               </button>
+
             </div>
+
           </form>
+
         </ng-container>
+
       </article>
+
     </section>
+
   </div>
 </main>
