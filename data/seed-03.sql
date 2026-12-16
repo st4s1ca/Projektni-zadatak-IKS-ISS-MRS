@@ -158,6 +158,23 @@ CREATE TABLE IF NOT EXISTS tip_ishrane (
                                        naziv VARCHAR(255) NOT NULL UNIQUE
     );
 
+CREATE TABLE IF NOT EXISTS predlog_kategorije (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    element TEXT NOT NULL,
+    predlozeni_naziv VARCHAR(100) NOT NULL,
+    obrazlozenje TEXT,
+    podnosilac TEXT NOT NULL,
+    datum DATE NOT NULL DEFAULT CURRENT_DATE,
+    status TEXT NOT NULL DEFAULT 'NOV'
+        CHECK (status IN (
+            'NOV',
+            'PRIHVACEN',
+            'ODBIJEN',
+            'REGULISAN'
+        )),
+    reseni_naziv TEXT
+);
+
 -- ============================================
 -- TEST KORISNICI
 -- ============================================
@@ -572,3 +589,17 @@ VALUES
 COMMIT;
 
 
+INSERT INTO predlog_kategorije
+    (element, predlozeni_naziv, obrazlozenje, podnosilac, datum, status)
+VALUES
+    ('Ovseni napitak', 'Biljni napici',
+     'Kategorija za biljne napitke.',
+     'ana', CURRENT_DATE, 'NOV'),
+
+    ('Suve šljive', 'Sušeno voće',
+     'Posebna kategorija za sušeno voće.',
+     'marko', CURRENT_DATE, 'NOV'),
+
+    ('Badem', 'Orašasti plodovi',
+     'Nova kategorija za orašaste plodove.',
+     'ana', CURRENT_DATE, 'NOV');
