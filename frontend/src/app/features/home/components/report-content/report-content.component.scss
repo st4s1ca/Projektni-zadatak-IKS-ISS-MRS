@@ -1,0 +1,17 @@
+:host { display: inline-block; max-width: 100%; }
+.report-control { max-width: 340px; }
+.report-trigger { border: 1px solid #cfad8e; border-radius: 8px; background: transparent;
+  padding: 5px 9px; color: #875437; cursor: pointer; font: inherit; font-size: 12px; }
+.report-trigger:hover, .report-trigger:focus-visible { background: #fff0df; }
+.report-form { display: grid; gap: 10px; margin: 9px 0; padding: 12px;
+  background: #fff6e9; border: 1px solid #e3c4a6; border-radius: 12px; }
+.report-form label { display: grid; gap: 6px; font-size: 13px; }
+.report-form textarea { width: 100%; min-width: 220px; box-sizing: border-box; resize: vertical;
+  padding: 9px; border: 1px solid #cfad8e; border-radius: 7px; font: inherit; }
+.report-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.report-actions button { padding: 6px 10px; border: none; border-radius: 6px; cursor: pointer; }
+.report-actions button:first-child { background: #874d2d; color: white; }
+.report-actions button:last-child { background: #edddcd; color: #503322; }
+.report-actions button:disabled { opacity: .6; cursor: not-allowed; }
+.report-error { color: #a02e2e; font-size: 12px; }
+.report-success { color: #276b37; font-size: 12px; }

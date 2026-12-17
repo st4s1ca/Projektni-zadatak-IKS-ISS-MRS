@@ -28,6 +28,10 @@
 
         <div class="recipe-info">
           <h1>{{ currentRecipe.naziv }}</h1>
+          <div class="recipe-report-action">
+            <app-report-content contentType="RECEPT" [contentId]="currentRecipe.id"
+                                label="Report recipe" />
+          </div>
 
           <div class="recipe-meta">
             <div class="meta-item">

@@ -21,12 +21,17 @@
     <p class="deleted-message">Comment deleted</p>
   } @else {
     <p class="comment-text">{{ comment.tekst }}</p>
+    <app-report-content contentType="KOMENTAR" [contentId]="comment.id"
+                        label="Report comment" />
     @if (comment.fotografije.length) {
       <div class="comment-photos">
         @for (photo of comment.fotografije; track photo.id) {
-          <a [href]="photo.url" target="_blank" rel="noopener noreferrer" aria-label="Open comment photo">
-            <img [src]="photo.url" alt="Photo attached to comment" loading="lazy">
-          </a>
+          <div class="reportable-photo">
+            <a [href]="photo.url" target="_blank" rel="noopener noreferrer" aria-label="Open comment photo">
+              <img [src]="photo.url" alt="Photo attached to comment" loading="lazy">
+            </a>
+            <app-report-content contentType="FOTOGRAFIJA" [contentId]="photo.id" label="Report photo" />
+          </div>
         }
       </div>
     }
