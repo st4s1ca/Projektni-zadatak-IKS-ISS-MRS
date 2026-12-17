@@ -14,6 +14,9 @@ public class UploadWebConfig implements WebMvcConfigurer {
     @Value("${app.upload.profiles-dir:uploads/profiles}")
     private String direktorijumSlika;
 
+    @Value("${app.upload.comments-dir:uploads/comments}")
+    private String direktorijumKomentara;
+
     @Override
     public void addResourceHandlers(
             ResourceHandlerRegistry registry) {
@@ -30,5 +33,11 @@ public class UploadWebConfig implements WebMvcConfigurer {
 
         registry.addResourceHandler("/uploads/profiles/**")
                 .addResourceLocations(lokacija);
+
+        Path comments = Path.of(direktorijumKomentara).toAbsolutePath().normalize();
+        String commentsLocation = comments.toUri().toString();
+        if (!commentsLocation.endsWith("/")) commentsLocation += "/";
+        registry.addResourceHandler("/uploads/comments/**")
+                .addResourceLocations(commentsLocation);
     }
 }

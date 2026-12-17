@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { HomeRoutingModule } from './home-routing.module';
 import { Home } from './pages/home/home.component';
 import { RecipeCard } from './components/recipe-card/recipe-card.component';
+import { RecipeCommentComponent } from './components/recipe-comment/recipe-comment.component';
 import { AdminHome } from './pages/admin/admin-home/admin-home.component';
 import { RecipeManagement } from './pages/admin/recipe-management/recipe-management.component';
 import { IngredientCategories } from './pages/admin/ingredient-categories/ingredient-categories.component';
@@ -18,6 +19,7 @@ import { RecipeCreate } from './pages/recipe-create/recipe-create.component';
   declarations: [
     Home,
     RecipeCard,
+    RecipeCommentComponent,
     AdminHome,
     RecipeManagement,
     IngredientCategories,

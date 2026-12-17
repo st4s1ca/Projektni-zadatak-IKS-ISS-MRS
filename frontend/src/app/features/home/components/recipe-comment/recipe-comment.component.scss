@@ -1,0 +1,27 @@
+:host { display: block; }
+.comment-card { border-left: 3px solid #d4ac8b; padding: 15px 0 10px 16px; margin-top: 14px; }
+.comment-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.comment-head strong { color: #533622; }
+.comment-head time, .edited-note { color: #846b56; font-size: 12px; margin-left: 10px; }
+.comment-actions, .form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.comment-actions button, .reply-link, .queued-photo button, .photo-edit button { border: 0; background: transparent; color: #874d2d; cursor: pointer; font-weight: 600; }
+.comment-actions button:hover, .reply-link:hover { text-decoration: underline; }
+.comment-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0; }
+.deleted-message { color: #8c7d70; font-style: italic; }
+.comment-photos, .existing-photos { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.comment-photos img { width: 120px; height: 105px; object-fit: cover; border-radius: 10px; }
+.comment-replies { padding-left: 16px; border-left: 1px dashed #dabf9e; }
+.comment-form { display: grid; gap: 12px; padding: 14px; margin-top: 12px; background: #fff6e9; border-radius: 12px; }
+.comment-form label { display: grid; gap: 7px; font-weight: 500; }
+.comment-form textarea { min-height: 85px; padding: 10px; resize: vertical; border: 1px solid #d5b79b; border-radius: 9px; font: inherit; }
+.comment-drop { padding: 12px; border: 2px dashed #d8b696; border-radius: 10px; }
+.comment-drop input { display: block; max-width: 100%; margin-top: 8px; }
+.comment-drop small { color: #795d49; }
+.form-actions button:first-child { background: #874d2d; color: white; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.form-actions button:last-child { background: transparent; color: #704630; border: 0; cursor: pointer; }
+.form-actions button:disabled, .comment-actions button:disabled { opacity: .55; cursor: wait; }
+.queued-photo { font-size: 13px; overflow-wrap: anywhere; }
+.photo-edit { display: grid; gap: 6px; }
+.photo-edit img { width: 95px; height: 85px; object-fit: cover; border-radius: 8px; }
+.comment-error { color: #a02e2e; }
+@media (max-width: 600px) { .comment-replies { padding-left: 6px; } .comment-card { padding-left: 9px; } }

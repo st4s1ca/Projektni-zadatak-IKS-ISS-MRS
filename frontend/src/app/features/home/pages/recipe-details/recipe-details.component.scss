@@ -143,3 +143,28 @@
 .rating-error {
   color: #a02e2e;
 }
+
+
+// S2-8.1: komentari i fotografije.
+.recipe-comments {
+  margin-top: 24px;
+  padding: 28px 30px;
+  border-radius: 24px;
+  background: rgba(255, 249, 238, .85);
+  box-shadow: 0 8px 20px rgba(83, 48, 30, .1);
+}
+.comments-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.comments-header h2 { margin: 0; }
+.comments-header label { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.comments-header select { border: 1px solid #d4b290; border-radius: 8px; padding: 8px; background: #fff7e8; }
+.new-comment-form { display: grid; gap: 10px; margin: 18px 0; }
+.new-comment-form textarea { width: 100%; box-sizing: border-box; border-radius: 10px; padding: 12px; border: 1px solid #cfad8e; resize: vertical; font: inherit; }
+.new-comment-drop { border: 2px dashed #caa27c; border-radius: 12px; padding: 14px; background: #fff6e9; }
+.new-comment-drop label { display: grid; gap: 8px; }
+.new-comment-drop small { display: block; margin-top: 8px; color: #866e59; }
+.new-comment-file { font-size: 13px; overflow-wrap: anywhere; }
+.new-comment-file button { background: none; border: none; color: #894c28; cursor: pointer; }
+.post-comment-btn { justify-self: start; background: #874d2d; color: white; border: 0; padding: 11px 20px; border-radius: 10px; cursor: pointer; }
+.post-comment-btn:disabled { cursor: wait; opacity: .6; }
+.comment-error { color: #a02e2e; }
+@media (max-width: 768px) { .recipe-comments { padding: 18px; } }
