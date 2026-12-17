@@ -5,6 +5,8 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
+import { RecipeCommentService } from '../../../../core/services/recipe-comment.service';
+import { CommentSort, RecipeComment } from '../../../../shared/models/recipe-comment.model';
 import {
   RecipeService,
   ReceptResponse,
@@ -26,10 +28,18 @@ export class RecipeDetails implements OnInit {
   ratingSaving = false;
   ratingError = '';
   readonly stars = [1, 2, 3, 4, 5];
+  comments: RecipeComment[] = [];
+  commentSort: CommentSort = 'newest';
+  commentLoading = false;
+  commentSaving = false;
+  commentError = '';
+  newCommentText = '';
+  newCommentFiles: File[] = [];
 
   constructor(
     private readonly route: ActivatedRoute,
     private readonly recipeService: RecipeService,
+    private readonly commentService: RecipeCommentService,
     public readonly authService: AuthService,
     private readonly cdr: ChangeDetectorRef
   ) {}
@@ -48,6 +58,7 @@ export class RecipeDetails implements OnInit {
         this.recipe = recipe;
         this.isLoading = false;
         this.loadRatings(id);
+        this.loadComments();
         this.cdr.markForCheck();
       },
       error: (error) => {
@@ -103,5 +114,82 @@ export class RecipeDetails implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  loadComments(): void {
+    if (!this.recipe) return;
+    this.commentLoading = true;
+    this.commentError = '';
+    this.commentService.getComments(this.recipe.id, this.commentSort).subscribe({
+      next: data => {
+        this.comments = data;
+        this.commentLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: err => {
+        console.error('Error loading comments:', err);
+        this.commentLoading = false;
+        this.commentError = 'Unable to load comments.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  selectNewCommentFiles(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.addNewFiles(Array.from(input.files ?? []));
+    input.value = '';
+  }
+
+  allowCommentDrop(event: DragEvent): void {
+    event.preventDefault();
+  }
+
+  dropNewCommentFiles(event: DragEvent): void {
+    event.preventDefault();
+    this.addNewFiles(Array.from(event.dataTransfer?.files ?? []));
+  }
+
+  private addNewFiles(files: File[]): void {
+    if (files.some(f => !['image/jpeg', 'image/png'].includes(f.type) || f.size > 3 * 1024 * 1024)) {
+      this.commentError = 'Only JPG/PNG photos up to 3 MB are allowed.';
+      return;
+    }
+    if (files.length + this.newCommentFiles.length > 5) {
+      this.commentError = 'Maximum five photos per comment.';
+      return;
+    }
+    this.newCommentFiles = [...this.newCommentFiles, ...files];
+    this.commentError = '';
+    this.cdr.markForCheck();
+  }
+
+  removeNewFile(index: number): void {
+    this.newCommentFiles = this.newCommentFiles.filter((_, i) => i !== index);
+  }
+
+  postComment(): void {
+    if (!this.recipe || !this.authService.isAuthenticated() ||
+        this.commentSaving || !this.newCommentText.trim()) return;
+    this.commentSaving = true;
+    this.commentError = '';
+    this.commentService.addComment(this.recipe.id, this.newCommentText, this.newCommentFiles)
+      .subscribe({
+        next: () => {
+          this.commentSaving = false;
+          this.newCommentText = '';
+          this.newCommentFiles = [];
+          this.loadComments();
+          this.cdr.markForCheck();
+        },
+        error: err => {
+          console.error('Error posting comment:', err);
+          this.commentSaving = false;
+          this.commentError = err.status === 401 || err.status === 403
+            ? 'Log in again to post comments.'
+            : 'Could not post your comment.';
+          this.cdr.markForCheck();
+        }
+      });
   }
 }

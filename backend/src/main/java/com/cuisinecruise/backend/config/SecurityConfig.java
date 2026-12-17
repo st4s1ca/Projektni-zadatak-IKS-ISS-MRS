@@ -74,7 +74,8 @@ public class SecurityConfig {
                         // Javni pristup profilnim fotografijama
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/uploads/profiles/**"
+                                "/uploads/profiles/**",
+                                "/uploads/comments/**"
                         ).permitAll()
 
                         // Provera rada aplikacije

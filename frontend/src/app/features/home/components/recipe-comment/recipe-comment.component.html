@@ -1,0 +1,99 @@
+<article class="comment-card" [class.comment-deleted]="comment.obrisan">
+  <div class="comment-head">
+    <div>
+      <strong>{{ comment.korisnickoIme }}</strong>
+      <time [attr.datetime]="comment.datumKreiranja">
+        {{ comment.datumKreiranja | date:'dd.MM.yyyy HH:mm' }}
+      </time>
+      @if (comment.datumIzmene && !comment.obrisan) {
+        <span class="edited-note">(edited)</span>
+      }
+    </div>
+    @if (isOwner && !comment.obrisan) {
+      <div class="comment-actions">
+        <button type="button" [disabled]="busy" (click)="startEdit()">Edit</button>
+        <button type="button" [disabled]="busy" (click)="deleteComment()">Delete</button>
+      </div>
+    }
+  </div>
+
+  @if (comment.obrisan) {
+    <p class="deleted-message">Comment deleted</p>
+  } @else {
+    <p class="comment-text">{{ comment.tekst }}</p>
+    @if (comment.fotografije.length) {
+      <div class="comment-photos">
+        @for (photo of comment.fotografije; track photo.id) {
+          <a [href]="photo.url" target="_blank" rel="noopener noreferrer" aria-label="Open comment photo">
+            <img [src]="photo.url" alt="Photo attached to comment" loading="lazy">
+          </a>
+        }
+      </div>
+    }
+    @if (auth.isAuthenticated() && !editing && !replying) {
+      <button class="reply-link" type="button" (click)="startReply()">Reply</button>
+    }
+  }
+
+  @if (editing && !comment.obrisan) {
+    <form class="comment-form" (ngSubmit)="saveEdit()">
+      <label>Edit comment
+        <textarea name="editText" [(ngModel)]="editText" maxlength="2000" rows="3" required></textarea>
+      </label>
+      @if (comment.fotografije.length) {
+        <div class="existing-photos">
+          @for (photo of comment.fotografije; track photo.id) {
+            <div class="photo-edit">
+              <img [src]="photo.url" alt="Current photo">
+              <button type="button" [disabled]="busy" (click)="deletePhoto(photo.id)">Remove photo</button>
+            </div>
+          }
+        </div>
+      }
+      <div class="comment-drop" (dragover)="allowDrop($event)" (drop)="dropFiles($event, 'edit')">
+        <label>Add photos (JPG/PNG, max 3 MB, 5 total)
+          <input type="file" accept="image/jpeg,image/png" multiple (change)="selectFiles($event, 'edit')">
+        </label>
+        <small>Or drag photos here</small>
+      </div>
+      @for (file of editFiles; track $index) {
+        <div class="queued-photo">{{ file.name }} <button type="button" (click)="removeQueuedFile($index, 'edit')">Remove</button></div>
+      }
+      <div class="form-actions">
+        <button type="submit" [disabled]="busy || !editText.trim()">{{ busy ? 'Saving...' : 'Save' }}</button>
+        <button type="button" [disabled]="busy" (click)="startEdit()">Cancel</button>
+      </div>
+    </form>
+  }
+
+  @if (replying && !comment.obrisan) {
+    <form class="comment-form" (ngSubmit)="sendReply()">
+      <label>Reply to {{ comment.korisnickoIme }}
+        <textarea name="replyText" [(ngModel)]="replyText" maxlength="2000" rows="3" required></textarea>
+      </label>
+      <div class="comment-drop" (dragover)="allowDrop($event)" (drop)="dropFiles($event, 'reply')">
+        <label>Attach photos (JPG/PNG, max 3 MB each)
+          <input type="file" accept="image/jpeg,image/png" multiple (change)="selectFiles($event, 'reply')">
+        </label>
+        <small>Or drag photos here</small>
+      </div>
+      @for (file of replyFiles; track $index) {
+        <div class="queued-photo">{{ file.name }} <button type="button" (click)="removeQueuedFile($index, 'reply')">Remove</button></div>
+      }
+      <div class="form-actions">
+        <button type="submit" [disabled]="busy || !replyText.trim()">{{ busy ? 'Posting...' : 'Post reply' }}</button>
+        <button type="button" [disabled]="busy" (click)="startReply()">Cancel</button>
+      </div>
+    </form>
+  }
+
+  @if (error) { <p class="comment-error" role="alert">{{ error }}</p> }
+
+  @if (comment.odgovori.length) {
+    <div class="comment-replies">
+      @for (reply of comment.odgovori; track reply.id) {
+        <app-recipe-comment [comment]="reply" [recipeId]="recipeId" (changed)="changed.emit()" />
+      }
+    </div>
+  }
+</article>

@@ -108,6 +108,63 @@
           }
         }
       </section>
+
+      <section class="recipe-comments" aria-label="Recipe comments">
+        <div class="comments-header">
+          <h2>Comments</h2>
+          <label>Sort by date
+            <select name="commentSort" [(ngModel)]="commentSort" (ngModelChange)="loadComments()">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </label>
+        </div>
+
+        @if (authService.isAuthenticated()) {
+          <form class="new-comment-form" (ngSubmit)="postComment()">
+            <label for="new-recipe-comment">Write a comment</label>
+            <textarea id="new-recipe-comment" name="newComment" [(ngModel)]="newCommentText"
+                      maxlength="2000" required rows="4" placeholder="Share your experience..."></textarea>
+            <div class="new-comment-drop" (dragover)="allowCommentDrop($event)"
+                 (drop)="dropNewCommentFiles($event)">
+              <label>Attach photos (JPG/PNG, max 3 MB each, up to 5)
+                <input type="file" accept="image/jpeg,image/png" multiple
+                       (change)="selectNewCommentFiles($event)">
+              </label>
+              <small>Or drag and drop photos here</small>
+            </div>
+            @for (file of newCommentFiles; track $index) {
+              <div class="new-comment-file">
+                {{ file.name }}
+                <button type="button" (click)="removeNewFile($index)">Remove</button>
+              </div>
+            }
+            <button class="post-comment-btn" type="submit"
+                    [disabled]="commentSaving || !newCommentText.trim()">
+              {{ commentSaving ? 'Posting...' : 'Post comment' }}
+            </button>
+          </form>
+        } @else {
+          <p><a routerLink="/login" [queryParams]="{ returnUrl: '/recipes/' + currentRecipe.id }">Log in</a>
+            to write a comment or reply.</p>
+        }
+
+        @if (commentError) {
+          <p class="comment-error" role="alert">{{ commentError }}</p>
+        }
+        @if (commentLoading) {
+          <p>Loading comments...</p>
+        } @else if (!commentError && comments.length === 0) {
+          <p>No comments yet. Be the first to start a conversation!</p>
+        } @else {
+          <div class="comment-list">
+            @for (comment of comments; track comment.id) {
+              <app-recipe-comment [recipeId]="currentRecipe.id" [comment]="comment"
+                                  (changed)="loadComments()" />
+            }
+          </div>
+        }
+      </section>
     }
   </div>
 </main>
