@@ -1,0 +1,23 @@
+<div class="report-control">
+  @if (auth.isAuthenticated()) {
+    <button type="button" class="report-trigger" [attr.aria-expanded]="opened"
+            [disabled]="sending" (click)="toggle()">{{ label }}</button>
+    @if (opened) {
+      <form class="report-form" (ngSubmit)="submit()">
+        <label>Reason for report
+          <textarea name="reason" [(ngModel)]="reason" rows="3"
+                    minlength="5" maxlength="1000" required
+                    placeholder="Explain what is inappropriate about this content..."></textarea>
+        </label>
+        <div class="report-actions">
+          <button type="submit" [disabled]="sending || reason.trim().length < 5">
+            {{ sending ? 'Sending...' : 'Submit report' }}
+          </button>
+          <button type="button" [disabled]="sending" (click)="toggle()">Cancel</button>
+        </div>
+      </form>
+    }
+    @if (successMessage) { <p class="report-success" role="status">{{ successMessage }}</p> }
+    @if (errorMessage) { <p class="report-error" role="alert">{{ errorMessage }}</p> }
+  }
+</div>

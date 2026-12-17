@@ -25,3 +25,5 @@
 .photo-edit img { width: 95px; height: 85px; object-fit: cover; border-radius: 8px; }
 .comment-error { color: #a02e2e; }
 @media (max-width: 600px) { .comment-replies { padding-left: 6px; } .comment-card { padding-left: 9px; } }
+
+.reportable-photo { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }

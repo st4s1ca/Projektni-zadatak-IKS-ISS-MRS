@@ -1,0 +1,97 @@
+package com.cuisinecruise.backend.service;
+
+import com.cuisinecruise.backend.dto.NovaPrijavaSadrzajaDTO;
+import com.cuisinecruise.backend.dto.PrijavaSadrzajaDTO;
+import com.cuisinecruise.backend.model.FotografijaKomentara;
+import com.cuisinecruise.backend.model.KomentarRecepta;
+import com.cuisinecruise.backend.model.Korisnik;
+import com.cuisinecruise.backend.model.PrijavaSadrzaja;
+import com.cuisinecruise.backend.repository.FotografijaKomentaraRepository;
+import com.cuisinecruise.backend.repository.KomentarReceptaRepository;
+import com.cuisinecruise.backend.repository.KorisnikRepository;
+import com.cuisinecruise.backend.repository.PrijavaSadrzajaRepository;
+import com.cuisinecruise.backend.repository.ReceptRepository;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.security.Principal;
+
+@Service
+public class PrijavaSadrzajaService {
+
+    private final PrijavaSadrzajaRepository prijave;
+    private final ReceptRepository recepti;
+    private final KomentarReceptaRepository komentari;
+    private final FotografijaKomentaraRepository fotografije;
+    private final KorisnikRepository korisnici;
+
+    public PrijavaSadrzajaService(PrijavaSadrzajaRepository prijave,
+                                 ReceptRepository recepti,
+                                 KomentarReceptaRepository komentari,
+                                 FotografijaKomentaraRepository fotografije,
+                                 KorisnikRepository korisnici) {
+        this.prijave = prijave;
+        this.recepti = recepti;
+        this.komentari = komentari;
+        this.fotografije = fotografije;
+        this.korisnici = korisnici;
+    }
+
+    @Transactional
+    public PrijavaSadrzajaDTO podnesi(NovaPrijavaSadrzajaDTO zahtev, Principal principal) {
+        if (principal == null || principal.getName() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Prijava je dostupna samo prijavljenim korisnicima.");
+        }
+        if (zahtev == null || zahtev.tipSadrzaja() == null ||
+                zahtev.sadrzajId() == null || zahtev.sadrzajId() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Izaberi tip i ID sadrzaja.");
+        }
+        String razlog = zahtev.razlog() == null ? "" : zahtev.razlog().strip();
+        if (razlog.length() < 5 || razlog.length() > 1000) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Razlog prijave mora imati od 5 do 1000 karaktera.");
+        }
+
+        Korisnik podnosilac = korisnici.findByKorisnickoIme(principal.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                        "Prijavljeni korisnik nije pronadjen."));
+        proveriPostojanjeSadrzaja(zahtev);
+
+        PrijavaSadrzaja prijava = new PrijavaSadrzaja(
+                zahtev.tipSadrzaja(), zahtev.sadrzajId(), razlog, podnosilac.getId());
+        return PrijavaSadrzajaDTO.from(prijave.save(prijava));
+    }
+
+    private void proveriPostojanjeSadrzaja(NovaPrijavaSadrzajaDTO zahtev) {
+        Long id = zahtev.sadrzajId();
+        switch (zahtev.tipSadrzaja()) {
+            case RECEPT -> {
+                if (!recepti.existsById(id)) {
+                    throw nePostoji();
+                }
+            }
+            case KOMENTAR -> {
+                KomentarRecepta komentar = komentari.findById(id).orElseThrow(this::nePostoji);
+                if (komentar.isObrisan()) {
+                    throw nePostoji();
+                }
+            }
+            case FOTOGRAFIJA -> {
+                FotografijaKomentara fotografija = fotografije.findById(id).orElseThrow(this::nePostoji);
+                KomentarRecepta komentar = komentari.findById(fotografija.getKomentarId())
+                        .orElseThrow(this::nePostoji);
+                if (komentar.isObrisan()) {
+                    throw nePostoji();
+                }
+            }
+        }
+    }
+
+    private ResponseStatusException nePostoji() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND,
+                "Prijavljeni sadrzaj ne postoji ili je obrisan.");
+    }
+}
