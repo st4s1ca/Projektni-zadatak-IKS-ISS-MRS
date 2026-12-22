@@ -21,6 +21,8 @@
         <span class="create-recipe-text">Create recipe</span>
       </a>
 
+      <a routerLink="/reports/my" class="my-reports-link">My reports</a>
+
       @if (auth.currentUser()?.uloga === 'ADMIN') {
         <a routerLink="/admin">Admin</a>
       }
