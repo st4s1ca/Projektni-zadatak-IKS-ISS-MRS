@@ -92,6 +92,64 @@
   }
 }
 
+.recipe-ingredients {
+  margin-top: 24px;
+  padding: clamp(18px, 4vw, 30px);
+  border-radius: 24px;
+  background: rgba(255, 249, 238, 0.85);
+  box-shadow: 0 8px 20px rgba(83, 48, 30, 0.1);
+  overflow-wrap: anywhere;
+
+  h2, h3, [role="status"] { color: #345c49; }
+  h2 { margin: 0; font-size: 22px; }
+  h3 { margin: 20px 0 10px; font-size: 16px; }
+
+  .ingredient-heading, .ingredient-actions, .allergens, li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ingredient-heading, li { justify-content: space-between; }
+  .ingredient-actions { margin-top: 20px; }
+  ul { padding: 0; }
+  li {
+    padding: 12px 0;
+    border-bottom: 1px solid #e5d5bd;
+  }
+
+  .branded {
+    color: #722b2c;
+    small { margin-left: 4px; font-weight: 500; }
+  }
+
+  .allergens span {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #fbe9ce;
+    color: #722b2c;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  button {
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 12px;
+    color: #fff5df;
+    background: #345c49;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &.cancel { background: #fbe9ce; color: #744834; }
+    &:hover:not(:disabled) { filter: brightness(0.92); }
+    &:disabled { opacity: 0.55; cursor: not-allowed; }
+  }
+}
+
 // S2-8: ocenjivanje, uklopljeno u postojece boje stranice.
 .recipe-ratings {
   margin-top: 24px;

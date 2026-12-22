@@ -59,6 +59,64 @@
 
       </article>
 
+      <section class="recipe-ingredients" aria-label="Recipe ingredients">
+        @if (editingIngredients && isAuthor) {
+          <app-recipe-ingredients
+            [initialIngredients]="currentRecipe.sastojci"
+            [disabled]="savingIngredients()"
+            (ingredientsChange)="draftIngredients = $event"
+          />
+          @if (ingredientError) {
+            <p class="error-message" role="alert">{{ ingredientError }}</p>
+          }
+          <div class="ingredient-actions">
+            <button type="button" (click)="saveIngredients()"
+                    [disabled]="savingIngredients() || draftIngredients === null">
+              {{ savingIngredients() ? 'Saving...' : 'Save changes' }}
+            </button>
+            <button type="button" class="cancel" (click)="cancelIngredients()"
+                    [disabled]="savingIngredients()">Cancel</button>
+          </div>
+        } @else {
+          <div class="ingredient-heading">
+            <h2>Ingredients</h2>
+            @if (isAuthor) {
+              <button type="button" (click)="editIngredients()">Edit ingredients</button>
+            }
+          </div>
+          @if (ingredientSuccess) {
+            <p role="status">{{ ingredientSuccess }}</p>
+          }
+          <ul>
+            @for (item of currentRecipe.sastojci; track item.namirnicaId) {
+              <li>
+                <strong [class.branded]="item.tip === 'BRENDIRANA'">
+                  {{ item.naziv }}
+                  @if (item.tip === 'BRENDIRANA') { <small>Branded</small> }
+                </strong>
+                <span>
+                  @if (item.kolicina === null) {
+                    To taste
+                  } @else {
+                    {{ item.kolicina }} {{ units[item.jedinica] }}
+                  }
+                </span>
+              </li>
+            } @empty {
+              <li>No ingredients listed.</li>
+            }
+          </ul>
+          <h3>Allergens</h3>
+          <div class="allergens">
+            @for (allergen of currentRecipe.alergeni; track allergen.id) {
+              <span>{{ allergen.name }}</span>
+            } @empty {
+              No allergens listed.
+            }
+          </div>
+        }
+      </section>
+
       <section class="recipe-ratings" aria-label="Recipe ratings">
         <h2>Recipe ratings</h2>
 
