@@ -1,0 +1,145 @@
+:host {
+  display: block;
+  color: #3d3027;
+  overflow-wrap: anywhere;
+}
+
+.section-title, .search, .results li, .allergens {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title, .results li {
+  justify-content: space-between;
+}
+
+.section-title {
+  margin-bottom: 16px;
+  color: #725e4b;
+  font-size: 13px;
+}
+
+h2, h3 {
+  color: #345c49;
+  margin: 0;
+}
+
+h2 { font-size: 22px; }
+h3 { font-size: 16px; margin: 22px 0 10px; }
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+input, select, button {
+  padding: 11px 13px;
+  border-radius: 12px;
+  font: inherit;
+
+  &:focus-visible {
+    outline: 2px solid #345c49;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+input, select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d0c3ac;
+  background: #fffefa;
+  color: #3d3027;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+button {
+  border: 0;
+  background: #345c49;
+  color: #fff5df;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) { background: #274a38; }
+
+  &.remove {
+    background: #fff0ee;
+    color: #963637;
+
+    &:hover:not(:disabled) { background: #f7dad4; }
+  }
+}
+
+.search, .ingredient input, .ingredient select { margin-top: 7px; }
+
+.results {
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 0 14px;
+  margin: 10px 0 0;
+  border: 1px solid #e5d5bd;
+  background: #fffefa;
+  border-radius: 12px;
+
+  li {
+    padding: 10px 0;
+    & + li { border-top: 1px solid #e5d5bd; }
+  }
+}
+
+.category, p {
+  display: block;
+  color: #725e4b;
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+
+.ingredient {
+  display: grid;
+  grid-template-columns: 1fr 135px 90px auto;
+  align-items: end;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5d5bd;
+
+  strong { align-self: center; }
+}
+
+.branded {
+  color: #722b2c;
+  small { margin-left: 4px; font-weight: 500; }
+}
+
+.error {
+  grid-column: 1 / -1;
+  color: #a32e36;
+}
+
+.allergens {
+  flex-wrap: wrap;
+  font-size: 14px;
+
+  span {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #fbe9ce;
+    color: #722b2c;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 600px) {
+  .ingredient {
+    grid-template-columns: minmax(0, 1fr) 90px;
+    .remove { grid-area: 1 / 2; }
+  }
+}
