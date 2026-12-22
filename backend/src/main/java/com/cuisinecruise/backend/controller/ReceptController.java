@@ -3,6 +3,7 @@ package com.cuisinecruise.backend.controller;
 
 import com.cuisinecruise.backend.dto.IzmenaReceptaDTO;
 import com.cuisinecruise.backend.dto.KreiranjeReceptaDTO;
+import com.cuisinecruise.backend.dto.ReceptDetaljiDTO;
 import com.cuisinecruise.backend.dto.ReceptPretragaDTO;
 import com.cuisinecruise.backend.model.Recept;
 import com.cuisinecruise.backend.service.ReceptService;
@@ -12,11 +13,14 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URI;
 import java.security.Principal;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/recipes")
@@ -35,7 +39,7 @@ public class ReceptController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Recept> getById(
+    public ResponseEntity<ReceptDetaljiDTO> getById(
             @PathVariable Long id) {
 
         return receptService.getById(id)
@@ -57,15 +61,15 @@ public class ReceptController {
 
 
     @PostMapping
-    public ResponseEntity<Recept> kreirajRecept(
+    public ResponseEntity<ReceptDetaljiDTO> kreirajRecept(
             @RequestBody KreiranjeReceptaDTO zahtev,
             Principal principal) {
 
-        Recept noviRecept = receptService
+        ReceptDetaljiDTO noviRecept = receptService
                 .kreirajRecept(zahtev, principal);
 
         URI lokacija = URI.create(
-                "/api/recipes/" + noviRecept.getId()
+                "/api/recipes/" + noviRecept.id()
         );
 
         return ResponseEntity
@@ -75,12 +79,12 @@ public class ReceptController {
 
 
     @PutMapping("/{id}")
-    public ResponseEntity<Recept> izmeniRecept(
+    public ResponseEntity<ReceptDetaljiDTO> izmeniRecept(
             @PathVariable Long id,
             @RequestBody IzmenaReceptaDTO zahtev,
             Principal principal) {
 
-        Recept izmenjenRecept = receptService
+        ReceptDetaljiDTO izmenjenRecept = receptService
                 .izmeniRecept(id, zahtev, principal);
 
         return ResponseEntity.ok(izmenjenRecept);
@@ -97,5 +101,17 @@ public class ReceptController {
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .build();
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> greskaRecepta(ResponseStatusException ex) {
+        String poruka = ex.getReason() != null ? ex.getReason() : "Neispravan zahtev.";
+        return ResponseEntity.status(ex.getStatusCode()).body(Map.of("message", poruka));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, String>> neispravanFormat() {
+        return ResponseEntity.badRequest().body(Map.of("message",
+                "Neispravan format podataka recepta. Proverite količine i merne jedinice."));
     }
 }

@@ -4,6 +4,7 @@ package com.cuisinecruise.backend.service;
 import com.cuisinecruise.backend.dto.IzmenaReceptaDTO;
 import com.cuisinecruise.backend.dto.KreiranjeReceptaDTO;
 import com.cuisinecruise.backend.dto.OcenaStatistikaDTO;
+import com.cuisinecruise.backend.dto.ReceptDetaljiDTO;
 import com.cuisinecruise.backend.dto.ReceptPretragaDTO;
 import com.cuisinecruise.backend.model.Korisnik;
 import com.cuisinecruise.backend.model.Recept;
@@ -38,6 +39,7 @@ public class ReceptService {
     private final TipJelaRepository tipJelaRepository;
     private final TipObrokaRepository tipObrokaRepository;
     private final TipIshraneRepository tipIshraneRepository;
+    private final SastojakReceptaService sastojakService;
 
     public ReceptService(
             ReceptRepository receptRepository,
@@ -45,7 +47,8 @@ public class ReceptService {
             OcenaReceptaRepository ocenaRepository,
             TipJelaRepository tipJelaRepository,
             TipObrokaRepository tipObrokaRepository,
-            TipIshraneRepository tipIshraneRepository) {
+            TipIshraneRepository tipIshraneRepository,
+            SastojakReceptaService sastojakService) {
 
         this.receptRepository = receptRepository;
         this.korisnikRepository = korisnikRepository;
@@ -53,14 +56,16 @@ public class ReceptService {
         this.tipJelaRepository = tipJelaRepository;
         this.tipObrokaRepository = tipObrokaRepository;
         this.tipIshraneRepository = tipIshraneRepository;
+        this.sastojakService = sastojakService;
     }
 
     public List<Recept> getAll() {
         return receptRepository.findAll();
     }
 
-    public Optional<Recept> getById(Long id) {
-        return receptRepository.findById(id);
+    @Transactional(readOnly = true)
+    public Optional<ReceptDetaljiDTO> getById(Long id) {
+        return receptRepository.findById(id).map(sastojakService::detalji);
     }
 
     public Page<ReceptPretragaDTO> searchRecipes(
@@ -133,7 +138,7 @@ public class ReceptService {
     }
 
     @Transactional
-    public Recept kreirajRecept(
+    public ReceptDetaljiDTO kreirajRecept(
             KreiranjeReceptaDTO zahtev,
             Principal principal) {
 
@@ -165,11 +170,13 @@ public class ReceptService {
 
         recept.setAutorId(autor.getId());
 
-        return receptRepository.save(recept);
+        receptRepository.save(recept);
+        sastojakService.sacuvaj(recept, zahtev.sastojci());
+        return sastojakService.detalji(recept);
     }
 
     @Transactional
-    public Recept izmeniRecept(
+    public ReceptDetaljiDTO izmeniRecept(
             Long id,
             IzmenaReceptaDTO zahtev,
             Principal principal) {
@@ -196,7 +203,8 @@ public class ReceptService {
                 zahtev.regionAutora()
         );
 
-        return receptRepository.save(recept);
+        sastojakService.sacuvaj(recept, zahtev.sastojci());
+        return sastojakService.detalji(recept);
     }
 
     @Transactional

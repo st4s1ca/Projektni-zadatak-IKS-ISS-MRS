@@ -1,6 +1,8 @@
 
 package com.cuisinecruise.backend.dto;
 
+import java.util.List;
+
 public record KreiranjeReceptaDTO(
         String naziv,
         String opis,
@@ -9,6 +11,7 @@ public record KreiranjeReceptaDTO(
         String regionAutora,
         Long tipJelaId,
         Long tipObrokaId,
-        Long tipIshraneId
+        Long tipIshraneId,
+        List<SastojakZahtevDTO> sastojci
 ) {
 }
