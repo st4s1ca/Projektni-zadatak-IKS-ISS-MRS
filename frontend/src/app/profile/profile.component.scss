@@ -252,29 +252,142 @@
   font-weight: 600;
 }
 
-/* Biografija */
+/* Recepti na profilu */
 
 .profile-recipes {
-  margin-top: 24px;
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid #e5d5bd;
   color: var(--forest);
   overflow-wrap: anywhere;
+
+  a { text-decoration: none; }
+
+  :is(a, button):focus-visible {
+    outline: 3px solid var(--forest);
+    outline-offset: 3px;
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    h3, a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+    }
+
+    h3 { font-size: 22px; }
+    a span { font-size: 20px; line-height: 1; }
+  }
 
   &__row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    padding: 14px 0;
-    border-top: 1px solid #e4d9c8;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 12px 16px 12px 12px;
+    border: 1px solid #eadfcd;
+    border-radius: 18px;
+    background: #fffefa;
 
-    a:first-child {
-      flex: 1 1 200px;
-      color: inherit;
-      font-weight: 700;
+    &:hover, &:focus-within {
+      border-color: #b6c5a6;
+      box-shadow: 0 4px 14px rgba(61, 48, 39, 0.07);
     }
 
-    .profile-edit-button { text-decoration: none; }
-    button { color: #963637; }
+    .profile-recipes__actions {
+      margin-left: auto;
+    }
+
+    .profile-recipes__actions > * {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .profile-recipes__actions a {
+      color: var(--forest);
+      background: #edf1e4;
+      &:hover { background: #dce7cf; }
+    }
+
+    button {
+      color: #923937;
+      background: #fbece6;
+      &:hover:not(:disabled) { background: #f6dbd1; }
+      &:disabled { opacity: 0.5; cursor: not-allowed; }
+    }
+  }
+
+  &__link {
+    display: flex;
+    flex: 1 1 240px;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1.35;
+
+    &:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+  }
+
+  &__thumbnail {
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+    flex: 0 0 68px;
+    height: 68px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fbecd4;
+    color: #8e5b36;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 5px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  &__success, &__empty {
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: #edf3e7;
+  }
+
+  &__empty {
+    padding: 28px 16px;
+    border: 1px dashed #d8c5aa;
+    background: #fff8eb;
+    color: var(--muted);
+    text-align: center;
   }
 
   dialog {
@@ -288,7 +401,17 @@
 
     &::backdrop { background: rgba(30, 35, 26, 0.5); }
     h2 { margin: 0; font-size: 20px; }
-    .profile-edit-button { background: #963637; margin-left: 10px; }
+    p { margin: 12px 0 24px; color: var(--muted); }
+    .profile-edit-button { background: #963637; }
+    .profile-edit-button:hover:not(:disabled) { background: #782829; }
+  }
+
+  @media (max-width: 540px) {
+    &__row { padding: 12px; }
+    &__row &__actions { flex-basis: 100%; }
+    &__row &__actions > * { flex: 1; }
+    &__thumbnail { flex-basis: 54px; height: 54px; }
+    &__link { gap: 10px; font-size: 16px; }
   }
 }
 

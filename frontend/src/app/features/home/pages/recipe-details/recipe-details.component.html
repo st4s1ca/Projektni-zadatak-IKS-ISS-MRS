@@ -28,6 +28,11 @@
 
         <div class="recipe-info">
           <h1>{{ currentRecipe.naziv }}</h1>
+          @if (currentRecipe.autorId) {
+            <a class="back-link" [routerLink]="isAuthor ? ['/profile'] : ['/profile', currentRecipe.autorId]">
+              {{ isAuthor ? 'My profile' : 'View author profile' }} <span aria-hidden="true">→</span>
+            </a>
+          }
           <div class="recipe-report-action">
             <app-report-content contentType="RECEPT" [contentId]="currentRecipe.id"
                                 label="Report recipe" />
