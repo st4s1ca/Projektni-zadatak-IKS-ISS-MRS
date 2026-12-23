@@ -54,6 +54,10 @@ public class PrijavaSadrzaja {
         this.status = StatusPrijave.NOVA;
     }
 
+    public void povuci() {
+        this.status = StatusPrijave.POVUCENA;
+    }
+
     public Long getId() { return id; }
     public TipPrijavljenogSadrzaja getTipSadrzaja() { return tipSadrzaja; }
     public Long getSadrzajId() { return sadrzajId; }
