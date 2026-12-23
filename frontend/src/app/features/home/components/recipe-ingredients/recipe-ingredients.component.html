@@ -6,6 +6,10 @@
 @if (ready) {
   <label for="ingredient-search">Search and add ingredients</label>
   <div class="search">
+    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+      <circle cx="10" cy="10" r="7" />
+      <path d="m15 15 6 6" />
+    </svg>
     <input id="ingredient-search" type="search" placeholder="Search ingredients..."
            autocomplete="off" [disabled]="disabled"
            [ngModelOptions]="{ standalone: true }"
@@ -49,7 +53,12 @@
 
 @if (ready) {
   @if (rows().length) {
-    <h3>Selected ingredients ({{ rows().length }})</h3>
+    <h3 class="selection-title">Selected ingredients <span class="count">{{ rows().length }}</span></h3>
+    <div class="ingredient columns" aria-hidden="true">
+      <span>Ingredient</span>
+      <span>Quantity</span>
+      <span>Unit</span>
+    </div>
     @for (row of rows(); track row.ingredient.id) {
       <div class="ingredient">
         <strong [class.branded]="row.ingredient.tip === 'BRENDIRANA'">
@@ -57,7 +66,7 @@
           @if (row.ingredient.tip === 'BRENDIRANA') { <small>Branded</small> }
         </strong>
         <label>
-          Quantity
+          <span>Quantity</span>
           <input type="text" inputmode="decimal" autocomplete="off"
                  [attr.aria-label]="'Quantity for ' + row.ingredient.naziv"
                  [attr.aria-invalid]="!!quantityError(row)"
@@ -68,7 +77,7 @@
                  (ngModelChange)="update(row, { quantity: $event })" />
         </label>
         <label>
-          Unit
+          <span>Unit</span>
           <select [attr.aria-label]="'Unit for ' + row.ingredient.naziv"
                   [ngModelOptions]="{ standalone: true }"
                   [disabled]="disabled" [ngModel]="row.unit"
@@ -80,6 +89,9 @@
         </label>
         <button type="button" class="remove" [disabled]="disabled"
                 [attr.aria-label]="'Remove ' + row.ingredient.naziv" (click)="remove(row)">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+          </svg>
           Remove
         </button>
         @if (quantityError(row); as message) {
@@ -92,8 +104,8 @@
     }
   }
 
-  <h3>Allergens</h3>
   <div class="allergens" aria-live="polite">
+    <h3>Allergens</h3>
     @for (allergen of allergens(); track allergen.id) {
       <span>{{ allergen.name }}</span>
     } @empty {

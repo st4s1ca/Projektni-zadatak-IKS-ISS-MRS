@@ -105,7 +105,6 @@ export class RecipeDetails implements OnInit {
   saveIngredients(): void {
     const recipe = this.recipe;
     if (!recipe || !this.isAuthor || this.savingIngredients() || this.draftIngredients === null) return;
-    if (!window.confirm('Save changes to the ingredients?')) return;
 
     this.savingIngredients.set(true);
     this.ingredientError = '';

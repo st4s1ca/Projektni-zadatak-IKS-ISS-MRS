@@ -1,3 +1,5 @@
+@use '../../components/recipe-ingredients/ingredients';
+
 .recipe-details-page {
   min-height: 75vh;
   padding: 100px 24px 80px;
@@ -93,61 +95,156 @@
 }
 
 .recipe-ingredients {
+  @include ingredients.styles;
+
   margin-top: 24px;
-  padding: clamp(18px, 4vw, 30px);
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid #eadbc8;
   border-radius: 24px;
-  background: rgba(255, 249, 238, 0.85);
+  background: #fffcf5;
   box-shadow: 0 8px 20px rgba(83, 48, 30, 0.1);
   overflow-wrap: anywhere;
 
-  h2, h3, [role="status"] { color: #345c49; }
-  h2 { margin: 0; font-size: 22px; }
-  h3 { margin: 20px 0 10px; font-size: 16px; }
-
-  .ingredient-heading, .ingredient-actions, .allergens, li {
+  .ingredient-heading, .ingredient-actions, li {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
   }
 
-  .ingredient-heading, li { justify-content: space-between; }
-  .ingredient-actions { margin-top: 20px; }
-  ul { padding: 0; }
+  ul { padding: 0; margin: 0; }
   li {
-    padding: 12px 0;
-    border-bottom: 1px solid #e5d5bd;
+    padding: 15px 0;
+    font-size: 17px;
+    & + li { border-top: 1px solid #eadbc8; }
   }
 
-  .branded {
-    color: #722b2c;
-    small { margin-left: 4px; font-weight: 500; }
+  .ingredient-list {
+    margin-top: 14px;
+    .measure {
+      color: #345c49;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
   }
 
-  .allergens span {
-    padding: 6px 12px;
-    border-radius: 20px;
-    background: #fbe9ce;
-    color: #722b2c;
+  [role="status"] { color: #345c49; }
+  .ingredient-actions {
+    justify-content: flex-end;
+    margin-top: 24px;
+
+    button { min-width: 124px; }
+  }
+
+  .cancel, .close {
+    border-color: #c8a788;
+    background: transparent;
+    color: #3d3027;
+    &:hover:not(:disabled) { background: #f7ead7; }
+  }
+
+  .close {
+    flex: none;
+    min-height: 36px;
+    width: 36px;
+    padding: 0;
+    border-radius: 50%;
+    border-color: #eadbc8;
+    background: #fff8ec;
+    color: #725e4b;
+    font: 24px/1 Arial, sans-serif;
+  }
+}
+
+.ingredient-confirmation {
+  --inset: clamp(18px, 5vw, 32px);
+  width: min(560px, 100% - 32px);
+  max-width: none;
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid #eadbc8;
+  border-radius: 26px;
+  color: #3d3027;
+  background: #fffcf5;
+  box-shadow: 0 30px 85px #111b134d;
+  overscroll-behavior: contain;
+
+  &[open] { display: flex; flex-direction: column; }
+
+  &::backdrop {
+    background: rgba(27, 36, 29, .58);
+    backdrop-filter: blur(4px);
+  }
+
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: var(--inset) var(--inset) 20px;
+    border-bottom: 1px solid #eadbc8;
+  }
+
+  .eyebrow {
+    color: #95532a;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  h2 { margin: 10px 0 6px; font-size: clamp(24px, 5vw, 30px); }
+  p { margin: 0; line-height: 1.45; }
+  #confirm-recipe {
+    color: #725e4b;
+    max-height: 15dvh;
+    overflow-y: auto;
+  }
+  .error-message { margin-top: 12px; font-weight: bold; }
+
+  .review {
+    min-height: 72px;
+    padding: 6px var(--inset);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .change {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #725e4b;
+    font-variant-numeric: tabular-nums;
+    b { color: #28523e; }
+    .arrow { font-size: 20px; color: #99602e; }
+  }
+
+  .added, .removed {
+    padding: 5px 10px;
+    border-radius: 16px;
     font-size: 14px;
     font-weight: 700;
   }
+  .added { color: #28523e; background: #e4ecdb; }
+  .removed { color: #872f30; background: #f9e4db; }
 
-  button {
-    padding: 11px 16px;
-    border: 0;
-    border-radius: 12px;
-    color: #fff5df;
-    background: #345c49;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-
-    &.cancel { background: #fbe9ce; color: #744834; }
-    &:hover:not(:disabled) { filter: brightness(0.92); }
-    &:disabled { opacity: 0.55; cursor: not-allowed; }
+  .ingredient-actions {
+    margin: 0;
+    padding: 22px var(--inset) var(--inset);
+    border-top: 1px solid #eadbc8;
   }
+}
+
+@media (max-width: 480px) {
+  .recipe-ingredients {
+    .ingredient-actions button { min-width: 0; flex: 1; padding-inline: 8px; }
+    .ingredient-heading button { padding-inline: 12px; font-size: 14px; }
+  }
+
+  .ingredient-confirmation li { gap: 6px; }
+  .ingredient-confirmation .change { gap: 7px; }
 }
 
 // S2-8: ocenjivanje, uklopljeno u postojece boje stranice.

@@ -19,6 +19,13 @@ interface IngredientRow {
   unit: MeasurementUnit;
 }
 
+interface IngredientChange {
+  id: number;
+  name: string;
+  before?: string;
+  after?: string;
+}
+
 @Component({
   selector: 'app-recipe-ingredients',
   standalone: false,
@@ -42,6 +49,33 @@ export class RecipeIngredientsComponent implements OnInit {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly selectedIds = computed(() => new Set(this.rows().map(row => row.ingredient.id)));
+  readonly changes = computed(() => {
+    const changes: IngredientChange[] = [];
+    const previous = new Map(this.initialIngredients.map(item => [item.namirnicaId, item]));
+
+    for (const row of this.rows()) {
+      const { id, naziv } = row.ingredient;
+      const saved = previous.get(id);
+      previous.delete(id);
+      const quantity = this.parseQuantity(row.quantity);
+      if (saved && saved.kolicina === quantity && saved.jedinica === row.unit) continue;
+
+      changes.push({
+        id, name: naziv,
+        before: saved && this.formatMeasure(saved.kolicina, saved.jedinica),
+        after: this.formatMeasure(quantity, row.unit)
+      });
+    }
+
+    for (const saved of previous.values()) {
+      changes.push({
+        id: saved.namirnicaId, name: saved.naziv,
+        before: this.formatMeasure(saved.kolicina, saved.jedinica)
+      });
+    }
+    return changes;
+  });
+
   readonly allergens = computed(() => {
     const unique = new Map<number, Allergen>();
     for (const row of this.rows()) {
@@ -137,6 +171,14 @@ export class RecipeIngredientsComponent implements OnInit {
     this.showResults = false;
   }
 
+  private formatMeasure(quantity: number | null, unit: MeasurementUnit): string {
+    return quantity === null ? `To taste (${this.units[unit]})` : `${quantity} ${this.units[unit]}`;
+  }
+
+  private parseQuantity(value: string): number | null {
+    return value.trim() ? Number(value.replace(',', '.')) : null;
+  }
+
   quantityError(row: IngredientRow): string {
     const value = row.quantity.trim();
     if (!value) return row.ingredient.kolicinaOpciona ? '' : 'Quantity is required.';
@@ -156,7 +198,7 @@ export class RecipeIngredientsComponent implements OnInit {
 
     this.ingredientsChange.emit(rows.map(row => ({
       namirnicaId: row.ingredient.id,
-      kolicina: row.quantity.trim() ? Number(row.quantity.replace(',', '.')) : null,
+      kolicina: this.parseQuantity(row.quantity),
       jedinica: row.unit
     })));
   }
