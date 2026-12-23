@@ -7,6 +7,8 @@ public class NotifikacijaDTO {
     private Long id;
     private String posiljalacId;
     private String primalacId;
+    private String posiljalac;
+    private String primalac;
     private String naslov;
     private String poruka;
     private LocalDateTime datum;
@@ -78,5 +80,21 @@ public class NotifikacijaDTO {
 
     public void setProcitana(Boolean procitana) {
         this.procitana = procitana;
+    }
+
+    public String getPosiljalac() {
+        return posiljalac;
+    }
+
+    public void setPosiljalac(String posiljalac) {
+        this.posiljalac = posiljalac;
+    }
+
+    public String getPrimalac() {
+        return primalac;
+    }
+
+    public void setPrimalac(String primalac) {
+        this.primalac = primalac;
     }
 }

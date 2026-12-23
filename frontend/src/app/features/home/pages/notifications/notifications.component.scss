@@ -321,3 +321,13 @@ button:focus-visible {
     font-size: 11px;
   }
 }
+
+.notification-user {
+  font-size: 14px;
+  color: #786858;
+
+  strong {
+    color: #345c49;
+    font-weight: 600;
+  }
+}

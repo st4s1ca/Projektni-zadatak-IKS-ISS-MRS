@@ -12,6 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class NotifikacijaService {
@@ -27,11 +31,9 @@ public class NotifikacijaService {
 
         Korisnik korisnik = pronadjiKorisnika(korisnickoIme);
 
-        return notifikacijaRepository
-                .findByPrimalacIdOrderByDatumDescIdDesc(korisnik.getId())
-                .stream()
-                .map(this::toDTO)
-                .toList();
+        List<Notifikacija> notifikacije = notifikacijaRepository.findByPrimalacIdOrderByDatumDescIdDesc(korisnik.getId());
+
+        return toDTOList(notifikacije);
     }
 
     @Transactional(readOnly = true)
@@ -39,11 +41,9 @@ public class NotifikacijaService {
 
         Korisnik korisnik = pronadjiKorisnika(korisnickoIme);
 
-        return notifikacijaRepository
-                .findByPosiljalacIdOrderByDatumDescIdDesc(korisnik.getId())
-                .stream()
-                .map(this::toDTO)
-                .toList();
+        List<Notifikacija> notifikacije = notifikacijaRepository.findByPosiljalacIdOrderByDatumDescIdDesc(korisnik.getId());
+
+        return toDTOList(notifikacije);
     }
 
     @Transactional(readOnly = true)
@@ -103,16 +103,31 @@ public class NotifikacijaService {
                 ));
     }
 
-    private NotifikacijaDTO toDTO(Notifikacija notifikacija) {
+    private NotifikacijaDTO toDTO(Notifikacija notifikacija, Map<String, String> korisnickaImena) {
 
-        return new NotifikacijaDTO(
-                notifikacija.getId(),
-                notifikacija.getPosiljalacId(),
-                notifikacija.getPrimalacId(),
-                notifikacija.getNaslov(),
-                notifikacija.getPoruka(),
-                notifikacija.getDatum(),
-                notifikacija.getProcitana()
-        );
+        NotifikacijaDTO dto = new NotifikacijaDTO(notifikacija.getId(), notifikacija.getPosiljalacId(), notifikacija.getPrimalacId(), notifikacija.getNaslov(), notifikacija.getPoruka(), notifikacija.getDatum(), notifikacija.getProcitana());
+
+        dto.setPosiljalac(korisnickaImena.get(notifikacija.getPosiljalacId()));
+        dto.setPrimalac(korisnickaImena.get(notifikacija.getPrimalacId()));
+
+        return dto;
+    }
+
+    private NotifikacijaDTO toDTO(Notifikacija notifikacija) {
+        return toDTOList(List.of(notifikacija)).get(0);
+    }
+
+    private List<NotifikacijaDTO> toDTOList(List<Notifikacija> notifikacije) {
+
+        Set<String> korisniciId = notifikacije.stream()
+                .flatMap(n -> Stream.of(n.getPosiljalacId(), n.getPrimalacId()))
+                .collect(Collectors.toSet());
+
+        Map<String, String> korisnickaImena = korisnikRepository.findAllById(korisniciId).stream()
+                .collect(Collectors.toMap(Korisnik::getId, Korisnik::getKorisnickoIme));
+
+        return notifikacije.stream()
+                .map(n -> toDTO(n, korisnickaImena))
+                .toList();
     }
 }

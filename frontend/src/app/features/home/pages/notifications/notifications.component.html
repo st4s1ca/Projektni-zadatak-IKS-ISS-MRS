@@ -99,6 +99,16 @@
                   }
                 </span>
 
+                @if (activeTab() === 'received') {
+                  <span class="notification-user">
+                    From: <strong>{{ notification.posiljalac }}</strong>
+                  </span>
+                } @else {
+                  <span class="notification-user">
+                    To: <strong>{{ notification.primalac }}</strong>
+                  </span>
+                }
+                
                 <span class="notification-date">
                   {{ notification.datum | date:'dd.MM.yyyy. HH:mm' }}
                 </span>
