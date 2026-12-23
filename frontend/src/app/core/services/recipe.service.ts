@@ -77,6 +77,10 @@ export class RecipeService {
     return this.http.get<ReceptResponse[]>(this.apiUrl);
   }
 
+  getByAuthorId(autorId: string): Observable<ReceptResponse[]> {
+    return this.http.get<ReceptResponse[]>(this.apiUrl, { params: { autorId } });
+  }
+
   getById(id: number): Observable<ReceptDetaljiResponse> {
     return this.http.get<ReceptDetaljiResponse>(`${this.apiUrl}/${id}`);
   }
