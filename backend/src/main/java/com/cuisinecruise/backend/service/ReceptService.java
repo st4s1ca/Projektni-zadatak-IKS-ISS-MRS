@@ -162,11 +162,7 @@ public class ReceptService {
                 zahtev.regionAutora()
         );
 
-        proveriTipove(zahtev);
-
-        recept.setTipJelaId(zahtev.tipJelaId());
-        recept.setTipObrokaId(zahtev.tipObrokaId());
-        recept.setTipIshraneId(zahtev.tipIshraneId());
+        postaviTipove(recept, zahtev.tipJelaId(), zahtev.tipObrokaId(), zahtev.tipIshraneId());
 
         recept.setAutorId(autor.getId());
 
@@ -194,6 +190,16 @@ public class ReceptService {
             );
         }
 
+        // Izmena sastojaka iz detalja recepta ne šalje tipove.
+        boolean samoSastojci = zahtev.tipJelaId() == null
+                && zahtev.tipObrokaId() == null
+                && zahtev.tipIshraneId() == null
+                && Objects.equals(zahtev.naziv(), recept.getNaziv())
+                && Objects.equals(zahtev.opis(), recept.getOpis())
+                && Objects.equals(zahtev.brojPorcija(), recept.getBrojPorcija())
+                && Objects.equals(zahtev.trajanjePripremeMinuti(), recept.getTrajanjePripremeMinuti())
+                && Objects.equals(zahtev.regionAutora(), recept.getRegionAutora());
+
         popuniPodatke(
                 recept,
                 zahtev.naziv(),
@@ -202,6 +208,10 @@ public class ReceptService {
                 zahtev.trajanjePripremeMinuti(),
                 zahtev.regionAutora()
         );
+
+        if (!samoSastojci) {
+            postaviTipove(recept, zahtev.tipJelaId(), zahtev.tipObrokaId(), zahtev.tipIshraneId());
+        }
 
         sastojakService.sacuvaj(recept, zahtev.sastojci());
         return sastojakService.detalji(recept);
@@ -221,10 +231,9 @@ public class ReceptService {
         receptRepository.delete(recept);
     }
 
-    private void proveriTipove(KreiranjeReceptaDTO zahtev) {
+    private void postaviTipove(Recept recept, Long tipJelaId, Long tipObrokaId, Long tipIshraneId) {
 
-        if (zahtev.tipJelaId() == null ||
-                !tipJelaRepository.existsById(zahtev.tipJelaId())) {
+        if (tipJelaId == null || !tipJelaRepository.existsById(tipJelaId)) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -232,8 +241,7 @@ public class ReceptService {
             );
         }
 
-        if (zahtev.tipObrokaId() == null ||
-                !tipObrokaRepository.existsById(zahtev.tipObrokaId())) {
+        if (tipObrokaId == null || !tipObrokaRepository.existsById(tipObrokaId)) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -241,14 +249,17 @@ public class ReceptService {
             );
         }
 
-        if (zahtev.tipIshraneId() == null ||
-                !tipIshraneRepository.existsById(zahtev.tipIshraneId())) {
+        if (tipIshraneId == null || !tipIshraneRepository.existsById(tipIshraneId)) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Izaberite postojeci tip ishrane."
             );
         }
+
+        recept.setTipJelaId(tipJelaId);
+        recept.setTipObrokaId(tipObrokaId);
+        recept.setTipIshraneId(tipIshraneId);
     }
 
     private Korisnik pronadjiPrijavljenogKorisnika(
