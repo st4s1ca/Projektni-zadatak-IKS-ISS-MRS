@@ -11,6 +11,7 @@ import { CategorySuggestions } from './pages/admin/category-suggestions/category
 import { ContentReports } from './pages/admin/content-reports/content-reports.component';
 import { RecipeDetails } from './pages/recipe-details/recipe-details.component';
 import { RecipeCreate } from './pages/recipe-create/recipe-create.component';
+import { Notifications } from './pages/notifications/notifications.component';
 
 import { adminGuard } from '../../core/guards/admin.guard';
 import { authGuard } from '../../core/guards/auth.guard';
@@ -53,6 +54,11 @@ const routes: Routes = [
     path: 'admin/category-suggestions',
     component: CategorySuggestions,
     canActivate: [adminGuard]
+  },
+  {
+    path: 'notifications',
+    component: Notifications,
+    canActivate: [authGuard]
   },
   {
     path: 'admin/content-reports',
