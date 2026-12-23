@@ -12,6 +12,7 @@ public interface ReceptRepository extends JpaRepository<Recept, Long> {
 
     long countByAutorId(String autorId);
     long countByAutorIdAndModerisanFalse(String autorId);
+    List<Recept> findByAutorIdAndModerisanFalse(String autorId);
     List<Recept> findByModerisanFalse();
     Optional<Recept> findByIdAndModerisanFalse(Long id);
     boolean existsByIdAndModerisanFalse(Long id);

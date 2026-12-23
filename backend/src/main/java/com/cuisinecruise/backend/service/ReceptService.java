@@ -63,6 +63,13 @@ public class ReceptService {
         return receptRepository.findByModerisanFalse();
     }
 
+    public List<Recept> getByAuthorId(String autorId) {
+        if (autorId == null || autorId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ID autora je obavezan.");
+        }
+        return receptRepository.findByAutorIdAndModerisanFalse(autorId.trim());
+    }
+
     @Transactional(readOnly = true)
     public Optional<ReceptDetaljiDTO> getById(Long id) {
         return receptRepository.findByIdAndModerisanFalse(id).map(sastojakService::detalji);

@@ -34,8 +34,8 @@ public class ReceptController {
     }
 
     @GetMapping
-    public List<Recept> getAll() {
-        return receptService.getAll();
+    public List<Recept> getAll(@RequestParam(required = false) String autorId) {
+        return autorId == null ? receptService.getAll() : receptService.getByAuthorId(autorId);
     }
 
     @GetMapping("/{id}")
