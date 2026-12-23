@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 
@@ -27,31 +28,18 @@ public class PredlogKategorijeController {
     }
 
     @PutMapping("/{id}/accept")
-    public ResponseEntity<PredlogKategorijeDTO> prihvatiPredlog(
-            @PathVariable long id) {
-
-        return ResponseEntity.ok(
-                predlogService.prihvatiPredlog(id)
-        );
+    public ResponseEntity<PredlogKategorijeDTO> prihvatiPredlog(@PathVariable long id, Principal principal) {
+        return ResponseEntity.ok(predlogService.prihvatiPredlog(id, principal.getName()));
     }
 
     @PutMapping("/{id}/reject")
-    public ResponseEntity<PredlogKategorijeDTO> odbijPredlog(
-            @PathVariable long id) {
-
-        return ResponseEntity.ok(
-                predlogService.odbijPredlog(id)
-        );
+    public ResponseEntity<PredlogKategorijeDTO> odbijPredlog(@PathVariable long id, Principal principal) {
+        return ResponseEntity.ok(predlogService.odbijPredlog(id, principal.getName()));
     }
 
     @PutMapping("/{id}/alternative/{categoryId}")
-    public ResponseEntity<PredlogKategorijeDTO> predloziAlternativu(
-            @PathVariable long id,
-            @PathVariable long categoryId) {
-
-        return ResponseEntity.ok(
-                predlogService.predloziAlternativu(id, categoryId)
-        );
+    public ResponseEntity<PredlogKategorijeDTO> predloziAlternativu(@PathVariable long id, @PathVariable long categoryId, Principal principal) {
+        return ResponseEntity.ok(predlogService.predloziAlternativu(id, categoryId, principal.getName()));
     }
 
     @ExceptionHandler(ResponseStatusException.class)
