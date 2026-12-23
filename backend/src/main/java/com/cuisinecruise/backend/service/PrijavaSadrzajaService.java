@@ -104,13 +104,14 @@ public class PrijavaSadrzajaService {
         Long id = zahtev.sadrzajId();
         switch (zahtev.tipSadrzaja()) {
             case RECEPT -> {
-                if (!recepti.existsById(id)) {
+                if (!recepti.existsByIdAndModerisanFalse(id)) {
                     throw nePostoji();
                 }
             }
             case KOMENTAR -> {
                 KomentarRecepta komentar = komentari.findById(id).orElseThrow(this::nePostoji);
-                if (komentar.isObrisan()) {
+                if (komentar.isObrisan() ||
+                        !recepti.existsByIdAndModerisanFalse(komentar.getReceptId())) {
                     throw nePostoji();
                 }
             }
@@ -118,7 +119,8 @@ public class PrijavaSadrzajaService {
                 FotografijaKomentara fotografija = fotografije.findById(id).orElseThrow(this::nePostoji);
                 KomentarRecepta komentar = komentari.findById(fotografija.getKomentarId())
                         .orElseThrow(this::nePostoji);
-                if (komentar.isObrisan()) {
+                if (komentar.isObrisan() ||
+                        !recepti.existsByIdAndModerisanFalse(komentar.getReceptId())) {
                     throw nePostoji();
                 }
             }

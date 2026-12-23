@@ -60,12 +60,12 @@ public class ReceptService {
     }
 
     public List<Recept> getAll() {
-        return receptRepository.findAll();
+        return receptRepository.findByModerisanFalse();
     }
 
     @Transactional(readOnly = true)
     public Optional<ReceptDetaljiDTO> getById(Long id) {
-        return receptRepository.findById(id).map(sastojakService::detalji);
+        return receptRepository.findByIdAndModerisanFalse(id).map(sastojakService::detalji);
     }
 
     public Page<ReceptPretragaDTO> searchRecipes(
@@ -75,10 +75,10 @@ public class ReceptService {
         Page<Recept> recepti;
 
         if (query == null || query.isBlank()) {
-            recepti = receptRepository.findAll(pageable);
+            recepti = receptRepository.findByModerisanFalse(pageable);
         } else {
             recepti = receptRepository
-                    .findByNazivContainingIgnoreCase(
+                    .findByNazivContainingIgnoreCaseAndModerisanFalse(
                             query.trim(),
                             pageable
                     );
@@ -286,7 +286,7 @@ public class ReceptService {
     private Recept pronadjiRecept(Long id) {
 
         return receptRepository
-                .findById(id)
+                .findByIdAndModerisanFalse(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Recept nije pronadjen."

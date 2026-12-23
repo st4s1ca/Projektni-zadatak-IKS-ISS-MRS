@@ -12,4 +12,14 @@ export interface ContentReportReceipt extends NewContentReport {
   podnosilacId: string;
   datumPodnosenja: string;
   status: SubmissionStatus;
+  razlogOdbijanja?: string | null;
+  datumObrade?: string | null;
+}
+
+export interface ReportNotification {
+  id: number;
+  prijavaId: number;
+  status: 'PRIHVACENA' | 'ODBIJENA';
+  poruka: string;
+  datumKreiranja: string;
 }

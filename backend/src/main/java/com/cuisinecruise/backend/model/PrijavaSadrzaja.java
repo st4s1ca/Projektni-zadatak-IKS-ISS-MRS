@@ -40,6 +40,15 @@ public class PrijavaSadrzaja {
     @Column(name = "status", nullable = false, length = 20)
     private StatusPrijave status;
 
+    @Column(name = "razlog_odbijanja", columnDefinition = "TEXT")
+    private String razlogOdbijanja;
+
+    @Column(name = "datum_obrade")
+    private OffsetDateTime datumObrade;
+
+    @Column(name = "sadrzaj_uklonjen", nullable = false)
+    private boolean sadrzajUklonjen;
+
     protected PrijavaSadrzaja() {}
 
     public PrijavaSadrzaja(TipPrijavljenogSadrzaja tipSadrzaja,
@@ -58,6 +67,21 @@ public class PrijavaSadrzaja {
         this.status = StatusPrijave.POVUCENA;
     }
 
+    public void prihvati() {
+        this.status = StatusPrijave.PRIHVACENA;
+        this.datumObrade = OffsetDateTime.now(ZoneOffset.UTC);
+    }
+
+    public void odbij(String razlog) {
+        this.status = StatusPrijave.ODBIJENA;
+        this.razlogOdbijanja = razlog;
+        this.datumObrade = OffsetDateTime.now(ZoneOffset.UTC);
+    }
+
+    public void oznaciUklonjen() {
+        this.sadrzajUklonjen = true;
+    }
+
     public Long getId() { return id; }
     public TipPrijavljenogSadrzaja getTipSadrzaja() { return tipSadrzaja; }
     public Long getSadrzajId() { return sadrzajId; }
@@ -65,4 +89,7 @@ public class PrijavaSadrzaja {
     public String getPodnosilacId() { return podnosilacId; }
     public OffsetDateTime getDatumPodnosenja() { return datumPodnosenja; }
     public StatusPrijave getStatus() { return status; }
+    public String getRazlogOdbijanja() { return razlogOdbijanja; }
+    public OffsetDateTime getDatumObrade() { return datumObrade; }
+    public boolean isSadrzajUklonjen() { return sadrzajUklonjen; }
 }

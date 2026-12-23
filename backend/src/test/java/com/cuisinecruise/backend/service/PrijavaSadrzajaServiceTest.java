@@ -24,6 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
 import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -51,7 +52,7 @@ class PrijavaSadrzajaServiceTest {
 
     @Test
     void receptDobijaAutomatskiStatusIDPodnosiocaIDatum() {
-        when(recepti.existsById(1L)).thenReturn(true);
+        when(recepti.existsByIdAndModerisanFalse(1L)).thenReturn(true);
         PrijavaSadrzajaDTO rezultat = service.podnesi(
                 new NovaPrijavaSadrzajaDTO(TipPrijavljenogSadrzaja.RECEPT, 1L, "  Los sadrzaj  "), ana);
         assertEquals(StatusPrijave.NOVA, rezultat.status());
@@ -63,6 +64,7 @@ class PrijavaSadrzajaServiceTest {
 
     @Test
     void komentarKojiPostojiMozeDaSePrijavi() {
+        when(recepti.existsByIdAndModerisanFalse(1L)).thenReturn(true);
         when(komentari.findById(15L)).thenReturn(Optional.of(new KomentarRecepta(1L, "marko-uuid", null, "Komentar")));
         PrijavaSadrzajaDTO rezultat = service.podnesi(
                 new NovaPrijavaSadrzajaDTO(TipPrijavljenogSadrzaja.KOMENTAR, 15L, "Neprimeren tekst"), ana);
@@ -71,6 +73,7 @@ class PrijavaSadrzajaServiceTest {
 
     @Test
     void fotografijaMoraPostojatiIUPripadajucemKomentaru() {
+        when(recepti.existsByIdAndModerisanFalse(1L)).thenReturn(true);
         when(fotografije.findById(19L))
                 .thenReturn(Optional.of(new FotografijaKomentara(15L, "/uploads/comments/example.png")));
         when(komentari.findById(15L))
@@ -82,7 +85,7 @@ class PrijavaSadrzajaServiceTest {
 
     @Test
     void nepostojeciReceptNijeMogucePrijaviti() {
-        when(recepti.existsById(123L)).thenReturn(false);
+        when(recepti.existsByIdAndModerisanFalse(123L)).thenReturn(false);
         assertThrows(ResponseStatusException.class, () -> service.podnesi(
                 new NovaPrijavaSadrzajaDTO(TipPrijavljenogSadrzaja.RECEPT, 123L, "Razlog prijave"), ana));
         verify(prijave, never()).save(any());
@@ -101,4 +104,34 @@ class PrijavaSadrzajaServiceTest {
                 new NovaPrijavaSadrzajaDTO(TipPrijavljenogSadrzaja.RECEPT, 1L, "Razlog prijave"), null));
         verify(prijave, never()).save(any());
     }
+
+    @Test
+    void mojePrijaveFiltriraPoKorisniku() {
+        when(prijave.findByPodnosilacIdOrderByDatumPodnosenjaDescIdDesc("ana-uuid"))
+                .thenReturn(List.of(new PrijavaSadrzaja(TipPrijavljenogSadrzaja.RECEPT,
+                        1L, "Pogresan sadrzaj", "ana-uuid")));
+        assertEquals(1, service.moje(ana).size());
+        verify(prijave).findByPodnosilacIdOrderByDatumPodnosenjaDescIdDesc("ana-uuid");
+    }
+
+    @Test
+    void samoVlasnikMozePovuciNovuPrijavu() {
+        PrijavaSadrzaja prijava = new PrijavaSadrzaja(
+                TipPrijavljenogSadrzaja.RECEPT, 1L, "Pogresan sadrzaj", "ana-uuid");
+        when(prijave.findZakljucano(3L)).thenReturn(Optional.of(prijava));
+        assertEquals(StatusPrijave.POVUCENA, service.povuci(3L, ana).status());
+        assertThrows(ResponseStatusException.class, () -> service.povuci(3L, ana));
+    }
+
+    @Test
+    void neDozvoljavaPovlacenjeTudjePrijave() {
+        PrijavaSadrzaja prijava = new PrijavaSadrzaja(
+                TipPrijavljenogSadrzaja.RECEPT, 1L, "Pogresan sadrzaj", "marko-uuid");
+        when(prijave.findZakljucano(3L)).thenReturn(Optional.of(prijava));
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> service.povuci(3L, ana));
+        assertEquals(404, ex.getStatusCode().value());
+        assertEquals(StatusPrijave.NOVA, prijava.getStatus());
+    }
+
 }

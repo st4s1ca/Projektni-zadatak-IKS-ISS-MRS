@@ -3,106 +3,83 @@
     <section class="admin-intro">
       <p class="admin-eyebrow">Administration · Moderation</p>
       <h1>Prijave sadržaja</h1>
-      <p class="admin-description">
-        Pregled prijava koje su korisnici podneli za sadržaj na platformi.
-      </p>
+      <p class="admin-description">Stvarne prijave korisnika iz baze.</p>
     </section>
 
-    <section class="admin-records" *ngIf="reports$ | async as reports">
-      <p class="admin-panel__description" *ngIf="reports.length === 0">
-        Trenutno nema prijava sadržaja.
-      </p>
+    @if (successMessage) { <p class="admin-message success" role="status">{{ successMessage }}</p> }
+    @if (errorMessage) { <p class="admin-message error" role="alert">{{ errorMessage }}</p> }
+    @if (loading) {
+      <p>Učitavanje prijava...</p>
+    } @else {
+      <section class="admin-records">
+        @for (report of reports; track report.id) {
+          <article class="admin-record">
+            <div class="admin-record__top">
+              <h2>#{{ report.id }} — {{ report.naslov }}</h2>
+              <span class="admin-tag" [class.admin-tag--pending]="report.status === 'NOVA'">
+                {{ statusLabels[report.status] }}
+              </span>
+            </div>
+            <p><strong>Razlog prijave:</strong> {{ report.razlog }}</p>
+            <div class="admin-record__meta">
+              <span>Prijavio: {{ report.podnosilac }}</span>
+              <span>Datum: {{ report.datumPodnosenja | date:'dd.MM.yyyy. HH:mm' }}</span>
+              <span>Tip: {{ report.tipSadrzaja }} #{{ report.sadrzajId }}</span>
+            </div>
+            @if (report.razlogOdbijanja) {
+              <p><strong>Razlog odbijanja:</strong> {{ report.razlogOdbijanja }}</p>
+            }
+            @if (report.datumObrade) {
+              <p class="admin-record__meta">Obrađeno: {{ report.datumObrade | date:'dd.MM.yyyy. HH:mm' }}</p>
+            }
+            @if (report.sadrzajUklonjen) {
+              <p>Prijavljeni sadržaj je uklonjen ili više nije dostupan.</p>
+            } @else {
+              <details class="admin-preview">
+                <summary>Prikaži prijavljeni sadržaj</summary>
+                @if (report.pregled) { <p class="preview-text">{{ report.pregled }}</p> }
+                @if (report.fotografijaUrl) {
+                  <img [src]="report.fotografijaUrl" alt="Prijavljena fotografija" loading="lazy" />
+                }
+                @if (report.receptId) {
+                  <p><a [routerLink]="['/recipes', report.receptId]">Otvori povezani recept</a></p>
+                }
+              </details>
+            }
 
-      <article class="admin-record" *ngFor="let report of reports">
-        <div class="admin-record__top">
-          <h2>{{ report.content.title }}</h2>
-          <span
-            class="admin-tag"
-            [class.admin-tag--pending]="report.status === newStatus"
-          >
-            {{ statusLabels[report.status] }}
-          </span>
-        </div>
-
-        <p>Razlog prijave: {{ report.reason }}</p>
-        <p *ngIf="report.rejectionReason">
-          Razlog odbijanja: {{ report.rejectionReason }}
-        </p>
-
-        <div class="admin-record__meta">
-          <span>Prijavio: {{ report.reportedBy }}</span>
-          <span>Datum: {{ report.reportedAt | date:'dd.MM.yyyy.' }}</span>
-          <span>Tip sadržaja: {{ report.content.type }}</span>
-        </div>
-
-        <p *ngIf="report.content.removed; else availableContent">
-          Prijavljeni sadržaj je uklonjen.
-        </p>
-        <ng-template #availableContent>
-          <details class="admin-actions--record">
-            <summary>Prikaži sadržaj</summary>
-            <p>{{ report.content.preview }}</p>
-          </details>
-        </ng-template>
-
-        <div *ngIf="report.status === newStatus" class="admin-actions admin-actions--record">
-          <button type="button" class="admin-crud-button" (click)="accept(report.id)">
-            Prihvati prijavu
-          </button>
-          <button
-            type="button"
-            class="admin-crud-button admin-crud-button--secondary"
-            (click)="openRejection(report.id)"
-          >
-            Odbij prijavu
-          </button>
-        </div>
-
-        <form
-          *ngIf="report.status === newStatus && rejectingId === report.id"
-          class="admin-form"
-          (ngSubmit)="reject(report.id)"
-        >
-          <label [for]="'rejection-' + report.id">Razlog odbijanja</label>
-          <textarea
-            [id]="'rejection-' + report.id"
-            name="rejectionReason"
-            [(ngModel)]="rejectionReason"
-            rows="3"
-            required
-          ></textarea>
-
-          <p *ngIf="errorMessage" class="admin-form-error" role="alert">
-            {{ errorMessage }}
-          </p>
-
-          <div class="admin-actions">
-            <button type="submit" class="admin-crud-button admin-crud-button--delete">
-              Potvrdi odbijanje
-            </button>
-            <button
-              type="button"
-              class="admin-crud-button admin-crud-button--secondary"
-              (click)="cancelRejection()"
-            >
-              Otkaži
-            </button>
-          </div>
-        </form>
-
-        <div
-          *ngIf="report.status === acceptedStatus && !report.content.removed"
-          class="admin-actions admin-actions--record"
-        >
-          <button
-            type="button"
-            class="admin-crud-button admin-crud-button--delete"
-            (click)="removeContent(report)"
-          >
-            Ukloni sadržaj
-          </button>
-        </div>
-      </article>
-    </section>
+            @if (report.status === 'NOVA') {
+              <div class="admin-actions admin-actions--record">
+                <button type="button" class="admin-crud-button"
+                        [disabled]="savingId !== null" (click)="accept(report.id)">Prihvati prijavu</button>
+                <button type="button" class="admin-crud-button admin-crud-button--secondary"
+                        [disabled]="savingId !== null" (click)="openRejection(report.id)">Odbij prijavu</button>
+              </div>
+              @if (rejectingId === report.id) {
+                <form class="admin-form" (ngSubmit)="reject(report.id)">
+                  <label [for]="'rejection-' + report.id">Razlog odbijanja</label>
+                  <textarea [id]="'rejection-' + report.id" name="rejectionReason"
+                            [(ngModel)]="rejectionReason" minlength="5" maxlength="1000"
+                            required rows="3"></textarea>
+                  <div class="admin-actions">
+                    <button type="submit" class="admin-crud-button admin-crud-button--delete"
+                            [disabled]="savingId !== null || rejectionReason.trim().length < 5">Potvrdi odbijanje</button>
+                    <button type="button" class="admin-crud-button admin-crud-button--secondary"
+                            (click)="cancelRejection()">Otkaži</button>
+                  </div>
+                </form>
+              }
+            }
+            @if (report.status === 'PRIHVACENA' && !report.sadrzajUklonjen) {
+              <div class="admin-actions admin-actions--record">
+                <button type="button" class="admin-crud-button admin-crud-button--delete"
+                        [disabled]="savingId !== null" (click)="removeContent(report)">Ukloni sadržaj</button>
+              </div>
+            }
+          </article>
+        } @empty {
+          <p class="admin-panel__description">Trenutno nema prijava sadržaja.</p>
+        }
+      </section>
+    }
   </div>
 </main>
