@@ -4,6 +4,7 @@ package com.cuisinecruise.backend.service;
 import com.cuisinecruise.backend.dto.IzmenaReceptaDTO;
 import com.cuisinecruise.backend.dto.KreiranjeReceptaDTO;
 import com.cuisinecruise.backend.dto.OcenaStatistikaDTO;
+import com.cuisinecruise.backend.dto.ReceptDetaljiDTO;
 import com.cuisinecruise.backend.dto.ReceptPretragaDTO;
 import com.cuisinecruise.backend.model.Korisnik;
 import com.cuisinecruise.backend.model.Recept;
@@ -38,6 +39,7 @@ public class ReceptService {
     private final TipJelaRepository tipJelaRepository;
     private final TipObrokaRepository tipObrokaRepository;
     private final TipIshraneRepository tipIshraneRepository;
+    private final SastojakReceptaService sastojakService;
 
     public ReceptService(
             ReceptRepository receptRepository,
@@ -45,7 +47,8 @@ public class ReceptService {
             OcenaReceptaRepository ocenaRepository,
             TipJelaRepository tipJelaRepository,
             TipObrokaRepository tipObrokaRepository,
-            TipIshraneRepository tipIshraneRepository) {
+            TipIshraneRepository tipIshraneRepository,
+            SastojakReceptaService sastojakService) {
 
         this.receptRepository = receptRepository;
         this.korisnikRepository = korisnikRepository;
@@ -53,14 +56,16 @@ public class ReceptService {
         this.tipJelaRepository = tipJelaRepository;
         this.tipObrokaRepository = tipObrokaRepository;
         this.tipIshraneRepository = tipIshraneRepository;
+        this.sastojakService = sastojakService;
     }
 
     public List<Recept> getAll() {
-        return receptRepository.findAll();
+        return receptRepository.findByModerisanFalse();
     }
 
-    public Optional<Recept> getById(Long id) {
-        return receptRepository.findById(id);
+    @Transactional(readOnly = true)
+    public Optional<ReceptDetaljiDTO> getById(Long id) {
+        return receptRepository.findByIdAndModerisanFalse(id).map(sastojakService::detalji);
     }
 
     public Page<ReceptPretragaDTO> searchRecipes(
@@ -70,10 +75,10 @@ public class ReceptService {
         Page<Recept> recepti;
 
         if (query == null || query.isBlank()) {
-            recepti = receptRepository.findAll(pageable);
+            recepti = receptRepository.findByModerisanFalse(pageable);
         } else {
             recepti = receptRepository
-                    .findByNazivContainingIgnoreCase(
+                    .findByNazivContainingIgnoreCaseAndModerisanFalse(
                             query.trim(),
                             pageable
                     );
@@ -133,7 +138,7 @@ public class ReceptService {
     }
 
     @Transactional
-    public Recept kreirajRecept(
+    public ReceptDetaljiDTO kreirajRecept(
             KreiranjeReceptaDTO zahtev,
             Principal principal) {
 
@@ -157,19 +162,17 @@ public class ReceptService {
                 zahtev.regionAutora()
         );
 
-        proveriTipove(zahtev);
-
-        recept.setTipJelaId(zahtev.tipJelaId());
-        recept.setTipObrokaId(zahtev.tipObrokaId());
-        recept.setTipIshraneId(zahtev.tipIshraneId());
+        postaviTipove(recept, zahtev.tipJelaId(), zahtev.tipObrokaId(), zahtev.tipIshraneId());
 
         recept.setAutorId(autor.getId());
 
-        return receptRepository.save(recept);
+        receptRepository.save(recept);
+        sastojakService.sacuvaj(recept, zahtev.sastojci());
+        return sastojakService.detalji(recept);
     }
 
     @Transactional
-    public Recept izmeniRecept(
+    public ReceptDetaljiDTO izmeniRecept(
             Long id,
             IzmenaReceptaDTO zahtev,
             Principal principal) {
@@ -187,6 +190,16 @@ public class ReceptService {
             );
         }
 
+        // Izmena sastojaka iz detalja recepta ne šalje tipove.
+        boolean samoSastojci = zahtev.tipJelaId() == null
+                && zahtev.tipObrokaId() == null
+                && zahtev.tipIshraneId() == null
+                && Objects.equals(zahtev.naziv(), recept.getNaziv())
+                && Objects.equals(zahtev.opis(), recept.getOpis())
+                && Objects.equals(zahtev.brojPorcija(), recept.getBrojPorcija())
+                && Objects.equals(zahtev.trajanjePripremeMinuti(), recept.getTrajanjePripremeMinuti())
+                && Objects.equals(zahtev.regionAutora(), recept.getRegionAutora());
+
         popuniPodatke(
                 recept,
                 zahtev.naziv(),
@@ -196,7 +209,12 @@ public class ReceptService {
                 zahtev.regionAutora()
         );
 
-        return receptRepository.save(recept);
+        if (!samoSastojci) {
+            postaviTipove(recept, zahtev.tipJelaId(), zahtev.tipObrokaId(), zahtev.tipIshraneId());
+        }
+
+        sastojakService.sacuvaj(recept, zahtev.sastojci());
+        return sastojakService.detalji(recept);
     }
 
     @Transactional
@@ -213,10 +231,9 @@ public class ReceptService {
         receptRepository.delete(recept);
     }
 
-    private void proveriTipove(KreiranjeReceptaDTO zahtev) {
+    private void postaviTipove(Recept recept, Long tipJelaId, Long tipObrokaId, Long tipIshraneId) {
 
-        if (zahtev.tipJelaId() == null ||
-                !tipJelaRepository.existsById(zahtev.tipJelaId())) {
+        if (tipJelaId == null || !tipJelaRepository.existsById(tipJelaId)) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -224,8 +241,7 @@ public class ReceptService {
             );
         }
 
-        if (zahtev.tipObrokaId() == null ||
-                !tipObrokaRepository.existsById(zahtev.tipObrokaId())) {
+        if (tipObrokaId == null || !tipObrokaRepository.existsById(tipObrokaId)) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -233,14 +249,17 @@ public class ReceptService {
             );
         }
 
-        if (zahtev.tipIshraneId() == null ||
-                !tipIshraneRepository.existsById(zahtev.tipIshraneId())) {
+        if (tipIshraneId == null || !tipIshraneRepository.existsById(tipIshraneId)) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Izaberite postojeci tip ishrane."
             );
         }
+
+        recept.setTipJelaId(tipJelaId);
+        recept.setTipObrokaId(tipObrokaId);
+        recept.setTipIshraneId(tipIshraneId);
     }
 
     private Korisnik pronadjiPrijavljenogKorisnika(
@@ -267,7 +286,7 @@ public class ReceptService {
     private Recept pronadjiRecept(Long id) {
 
         return receptRepository
-                .findById(id)
+                .findByIdAndModerisanFalse(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Recept nije pronadjen."

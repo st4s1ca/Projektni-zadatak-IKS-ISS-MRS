@@ -254,6 +254,44 @@
 
 /* Biografija */
 
+.profile-recipes {
+  margin-top: 24px;
+  color: var(--forest);
+  overflow-wrap: anywhere;
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 0;
+    border-top: 1px solid #e4d9c8;
+
+    a:first-child {
+      flex: 1 1 200px;
+      color: inherit;
+      font-weight: 700;
+    }
+
+    .profile-edit-button { text-decoration: none; }
+    button { color: #963637; }
+  }
+
+  dialog {
+    max-width: min(400px, 85vw);
+    box-sizing: border-box;
+    padding: 24px;
+    border: 0;
+    border-radius: 16px;
+    color: var(--ink);
+    background: #fffefa;
+
+    &::backdrop { background: rgba(30, 35, 26, 0.5); }
+    h2 { margin: 0; font-size: 20px; }
+    .profile-edit-button { background: #963637; margin-left: 10px; }
+  }
+}
+
 .profile-card__divider {
   height: 1px;
   margin: 35px 0;

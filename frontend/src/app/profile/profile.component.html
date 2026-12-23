@@ -239,6 +239,42 @@
 
           </section>
 
+          <section class="profile-recipes" aria-labelledby="published-title">
+            <h3 id="published-title">{{ isOwnProfile ? 'My recipes' : 'Published recipes' }}</h3>
+            @if (recipeMessage()) {
+              <p role="status">{{ recipeMessage() }}</p>
+            }
+            @if (recipeError()) {
+              <p class="profile-edit__error" role="alert">{{ recipeError() }}</p>
+            }
+            @if (recipes(); as items) {
+              @for (recipe of items; track recipe.id) {
+                <div class="profile-recipes__row">
+                  <a [routerLink]="['/recipes', recipe.id]">{{ recipe.naziv }}</a>
+                  @if (isOwnProfile) {
+                    <a class="profile-edit-button" [routerLink]="['/recipes', recipe.id, 'edit']"
+                       [attr.aria-label]="'Edit ' + recipe.naziv">Edit</a>
+                    <button type="button" class="profile-edit__cancel" [disabled]="deleting()"
+                            [attr.aria-label]="'Delete ' + recipe.naziv"
+                            (click)="selectedRecipe = recipe; confirmation.showModal()">Delete</button>
+                  }
+                </div>
+              } @empty {
+                <p class="profile-card__empty">No recipes published yet.</p>
+              }
+            } @else if (!recipeError()) {
+              <p role="status">Loading recipes...</p>
+            }
+            <dialog #confirmation aria-labelledby="delete-title">
+              <h2 id="delete-title">Delete “{{ selectedRecipe?.naziv }}”?</h2>
+              <p>This action cannot be undone.</p>
+              <button type="button" class="profile-edit__cancel" autofocus
+                      (click)="confirmation.close()">Cancel</button>
+              <button type="button" class="profile-edit-button"
+                      (click)="confirmation.close(); deleteRecipe()">Delete</button>
+            </dialog>
+          </section>
+
         </div>
 
       </article>

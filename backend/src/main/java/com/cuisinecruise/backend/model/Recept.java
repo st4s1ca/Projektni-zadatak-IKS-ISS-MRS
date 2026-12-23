@@ -25,6 +25,9 @@ public class Recept {
 	private String autorId;
 	private String imageUrl;
 
+	@Column(name = "moderisan", nullable = false)
+	private boolean moderisan;
+
 	@Column(name = "tip_jela_id")
 	private Long tipJelaId;
 
@@ -109,6 +112,10 @@ public class Recept {
 	public void setAutorId(String autorId) {
 		this.autorId = autorId;
 	}
+
+	public boolean isModerisan() { return moderisan; }
+
+	public void setModerisan(boolean moderisan) { this.moderisan = moderisan; }
 
 	public String getImageUrl() {
 		return imageUrl;

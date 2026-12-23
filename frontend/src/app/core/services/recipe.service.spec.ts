@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { Recipe } from './recipe.service';
+import { provideHttpClient } from '@angular/common/http';
+import { RecipeService } from './recipe.service';
 
-describe('Recipe', () => {
-  let service: Recipe;
+describe('RecipeService', () => {
+  let service: RecipeService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(Recipe);
+    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
+    service = TestBed.inject(RecipeService);
   });
 
   it('should be created', () => {

@@ -2,6 +2,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { Allergen } from '../../shared/models/allergen.model';
+import {
+  RecipeIngredientRequest,
+  RecipeIngredientResponse
+} from '../../shared/models/ingredient.model';
 
 export interface ReceptResponse {
   id: number;
@@ -20,12 +25,27 @@ export interface ReceptResponse {
   tipIshraneId?: number | null;
 }
 
-export interface KreiranjeReceptaRequest {
+export interface ReceptDetaljiResponse extends ReceptResponse {
+  autorId: string;
+  opis: string | null;
+  brojPorcija: number;
+  sastojci: RecipeIngredientResponse[];
+  alergeni: Allergen[];
+}
+
+export interface IzmenaReceptaRequest {
   naziv: string;
   opis: string | null;
   brojPorcija: number;
   trajanjePripremeMinuti: number;
   regionAutora: string | null;
+  tipJelaId?: number;
+  tipObrokaId?: number;
+  tipIshraneId?: number;
+  sastojci: RecipeIngredientRequest[];
+}
+
+export interface KreiranjeReceptaRequest extends IzmenaReceptaRequest {
   tipJelaId: number;
   tipObrokaId: number;
   tipIshraneId: number;
@@ -57,8 +77,8 @@ export class RecipeService {
     return this.http.get<ReceptResponse[]>(this.apiUrl);
   }
 
-  getById(id: number): Observable<ReceptResponse> {
-    return this.http.get<ReceptResponse>(`${this.apiUrl}/${id}`);
+  getById(id: number): Observable<ReceptDetaljiResponse> {
+    return this.http.get<ReceptDetaljiResponse>(`${this.apiUrl}/${id}`);
   }
 
   searchRecipes(
@@ -78,11 +98,19 @@ export class RecipeService {
 
   createRecipe(
     data: KreiranjeReceptaRequest
-  ): Observable<ReceptResponse> {
-    return this.http.post<ReceptResponse>(
+  ): Observable<ReceptDetaljiResponse> {
+    return this.http.post<ReceptDetaljiResponse>(
       this.apiUrl,
       data
     );
+  }
+
+  updateRecipe(id: number, data: IzmenaReceptaRequest): Observable<ReceptDetaljiResponse> {
+    return this.http.put<ReceptDetaljiResponse>(`${this.apiUrl}/${id}`, data);
+  }
+
+  deleteRecipe(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
   getRatingSummary(

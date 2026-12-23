@@ -1,0 +1,59 @@
+<main class="my-reports-page">
+  <div class="my-reports-container">
+    <a class="back" routerLink="/profile">← Moj profil</a>
+    <header>
+      <p class="eyebrow">CUISINE CRUISE · COMMUNITY</p>
+      <h1>Moje prijave sadržaja</h1>
+      <p>Prati status svojih prijava. Možeš povući samo prijave sa statusom Nova.</p>
+    </header>
+
+    @if (successMessage) { <p class="success" role="status">{{ successMessage }}</p> }
+    @if (errorMessage) { <p class="error" role="alert">{{ errorMessage }}</p> }
+    <section class="notification-list" aria-label="Obaveštenja o prijavama">
+      <h2>Obaveštenja o odlukama administratora</h2>
+      @if (notificationError) { <p class="error">{{ notificationError }}</p> }
+      @for (notification of notifications; track notification.id) {
+        <article class="notification-card">
+          <p>{{ notification.poruka }}</p>
+          <small>{{ notification.datumKreiranja | date:'dd.MM.yyyy. HH:mm' }}</small>
+        </article>
+      } @empty {
+        <p>Još nema obaveštenja o obrađenim prijavama.</p>
+      }
+    </section>
+    @if (loading) {
+      <p>Učitavanje prijava...</p>
+    } @else if (!reports.length) {
+      <div class="empty">Još nisi podnela nijednu prijavu sadržaja.</div>
+    } @else {
+      <div class="report-list">
+        @for (report of reports; track report.id) {
+          <article class="report-card">
+            <div class="report-top">
+              <h2>Prijava #{{ report.id }}</h2>
+              <span class="status" [class.pending]="report.status === 'NOVA'">{{ labels[report.status] }}</span>
+            </div>
+            <p><strong>Sadržaj:</strong> {{ types[report.tipSadrzaja] }} #{{ report.sadrzajId }}</p>
+            <p><strong>Razlog:</strong> {{ report.razlog }}</p>
+            <p class="date">Podneta: {{ report.datumPodnosenja | date:'dd.MM.yyyy. HH:mm' }}</p>
+            @if (report.razlogOdbijanja) {
+              <p><strong>Razlog odbijanja:</strong> {{ report.razlogOdbijanja }}</p>
+            }
+            @if (report.datumObrade) {
+              <p class="date">Obrađena: {{ report.datumObrade | date:'dd.MM.yyyy. HH:mm' }}</p>
+            }
+            @if (report.tipSadrzaja === 'RECEPT') {
+              <a [routerLink]="['/recipes', report.sadrzajId]">Otvori recept</a>
+            }
+            @if (report.status === 'NOVA') {
+              <button type="button" (click)="withdraw(report)"
+                      [disabled]="withdrawingId !== null">
+                {{ withdrawingId === report.id ? 'Povlačenje...' : 'Povuci prijavu' }}
+              </button>
+            }
+          </article>
+        }
+      </div>
+    }
+  </div>
+</main>

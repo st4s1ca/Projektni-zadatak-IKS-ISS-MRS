@@ -83,7 +83,7 @@ public class OcenaReceptaService {
     }
 
     private void proveriRecept(Long receptId) {
-        if (receptId == null || !receptRepository.existsById(receptId)) {
+        if (receptId == null || !receptRepository.existsByIdAndModerisanFalse(receptId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "Recept nije pronadjen.");
         }

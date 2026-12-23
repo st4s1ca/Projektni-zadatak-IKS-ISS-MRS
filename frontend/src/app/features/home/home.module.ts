@@ -16,6 +16,8 @@ import { ContentReports } from './pages/admin/content-reports/content-reports.co
 import { RecipeDetails } from './pages/recipe-details/recipe-details.component';
 import { RecipeCreate } from './pages/recipe-create/recipe-create.component';
 import { Notifications } from './pages/notifications/notifications.component';
+import { RecipeIngredientsComponent } from './components/recipe-ingredients/recipe-ingredients.component';
+import { MyReports } from './pages/my-reports/my-reports.component';
 
 @NgModule({
   declarations: [
@@ -32,6 +34,8 @@ import { Notifications } from './pages/notifications/notifications.component';
     ContentReports,
     RecipeDetails,
     RecipeCreate,
+    RecipeIngredientsComponent,
+    MyReports,
   ],
   imports: [CommonModule, FormsModule, HomeRoutingModule],
 })

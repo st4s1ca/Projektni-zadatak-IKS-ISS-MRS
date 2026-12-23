@@ -12,6 +12,7 @@ import { ContentReports } from './pages/admin/content-reports/content-reports.co
 import { RecipeDetails } from './pages/recipe-details/recipe-details.component';
 import { RecipeCreate } from './pages/recipe-create/recipe-create.component';
 import { Notifications } from './pages/notifications/notifications.component';
+import { MyReports } from './pages/my-reports/my-reports.component';
 
 import { adminGuard } from '../../core/guards/admin.guard';
 import { authGuard } from '../../core/guards/auth.guard';
@@ -22,7 +23,17 @@ const routes: Routes = [
     component: Home
   },
   {
+    path: 'reports/my',
+    component: MyReports,
+    canActivate: [authGuard]
+  },
+  {
     path: 'recipes/new',
+    component: RecipeCreate,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'recipes/:id/edit',
     component: RecipeCreate,
     canActivate: [authGuard]
   },

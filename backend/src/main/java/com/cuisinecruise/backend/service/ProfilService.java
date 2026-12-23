@@ -53,7 +53,7 @@ public class ProfilService {
         }
 
         long brojRecepata =
-                receptRepository.countByAutorId(korisnikId);
+                receptRepository.countByAutorIdAndModerisanFalse(korisnikId);
 
         ProfilDTO dto = new ProfilDTO(
                 korisnik.get().getId(),

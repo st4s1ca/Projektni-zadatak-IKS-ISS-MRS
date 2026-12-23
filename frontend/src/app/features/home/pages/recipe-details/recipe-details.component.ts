@@ -1,7 +1,8 @@
 import {
   ChangeDetectorRef,
   Component,
-  OnInit
+  OnInit,
+  signal
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -9,9 +10,10 @@ import { RecipeCommentService } from '../../../../core/services/recipe-comment.s
 import { CommentSort, RecipeComment } from '../../../../shared/models/recipe-comment.model';
 import {
   RecipeService,
-  ReceptResponse,
+  ReceptDetaljiResponse,
   OcenaRezimeResponse
 } from '../../../../core/services/recipe.service';
+import { RecipeIngredientRequest, unitLabels } from '../../../../shared/models/ingredient.model';
 
 @Component({
   selector: 'app-recipe-details',
@@ -20,7 +22,13 @@ import {
   styleUrl: './recipe-details.component.scss'
 })
 export class RecipeDetails implements OnInit {
-  recipe: ReceptResponse | null = null;
+  recipe: ReceptDetaljiResponse | null = null;
+  readonly units = unitLabels;
+  editingIngredients = false;
+  draftIngredients: RecipeIngredientRequest[] | null = null;
+  readonly savingIngredients = signal(false);
+  ingredientError = '';
+  ingredientSuccess = '';
   isLoading = true;
   errorMessage = '';
   ratingSummary: OcenaRezimeResponse | null = null;
@@ -73,6 +81,57 @@ export class RecipeDetails implements OnInit {
       }
     });
   }
+
+  get isAuthor(): boolean {
+    return this.authService.isAuthenticated() &&
+      this.authService.currentUser()?.korisnikId === this.recipe?.autorId;
+  }
+
+  editIngredients(): void {
+    if (!this.recipe || !this.isAuthor) return;
+    this.ingredientSuccess = '';
+    this.ingredientError = '';
+    // Sačekaj da editor poveže sve sačuvane sastojke sa katalogom.
+    this.draftIngredients = this.recipe.sastojci.length ? null : [];
+    this.editingIngredients = true;
+  }
+
+  cancelIngredients(): void {
+    this.editingIngredients = false;
+    this.draftIngredients = null;
+    this.ingredientError = '';
+  }
+
+  saveIngredients(): void {
+    const recipe = this.recipe;
+    if (!recipe || !this.isAuthor || this.savingIngredients() || this.draftIngredients === null) return;
+
+    this.savingIngredients.set(true);
+    this.ingredientError = '';
+    this.recipeService.updateRecipe(recipe.id, {
+      naziv: recipe.naziv,
+      opis: recipe.opis,
+      brojPorcija: recipe.brojPorcija,
+      trajanjePripremeMinuti: recipe.trajanjePripremeMinuti,
+      regionAutora: recipe.regionAutora,
+      sastojci: this.draftIngredients
+    }).subscribe({
+      next: updated => {
+        this.recipe = updated;
+        this.cancelIngredients();
+        this.ingredientSuccess = 'Ingredients updated successfully.';
+        this.savingIngredients.set(false);
+      },
+      error: error => {
+        this.ingredientError = error.error?.message ||
+          (error.status === 401 || error.status === 403
+            ? 'Please sign in as the author to update ingredients.'
+            : 'Could not save ingredients. Please try again.');
+        this.savingIngredients.set(false);
+      }
+    });
+  }
+
   loadRatings(recipeId: number): void {
     this.ratingLoading = true;
     this.ratingError = '';

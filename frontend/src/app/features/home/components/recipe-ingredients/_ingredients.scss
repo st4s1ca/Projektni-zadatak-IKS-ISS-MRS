@@ -1,0 +1,82 @@
+@mixin styles {
+  h2 {
+    margin: 0;
+    color: #345c49;
+    font-size: 26px;
+    line-height: 1.2;
+  }
+
+  .count, .branded small, .allergens span {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .count {
+    vertical-align: middle;
+    padding: 4px 9px;
+    background: #e4ecdb;
+    color: #345c49;
+  }
+
+  .branded {
+    color: #792e31;
+    small {
+      margin-left: 5px;
+      background: #f9e4db;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+  }
+
+  .allergens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    color: #684627;
+    background: #fff1db;
+
+    h3 { margin: 0 8px 0 0; font-size: 18px; }
+    span { border: 1px solid #eac99d; background: #fffaf1; }
+  }
+
+  button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: #345c49;
+    color: #fffaf1;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+
+    &:hover:not(:disabled) { background: #274a38; }
+    &:disabled { opacity: .55; cursor: not-allowed; }
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  :is(button, input, select):focus-visible {
+    outline: 2px solid #345c49;
+    outline-offset: 2px;
+  }
+}
