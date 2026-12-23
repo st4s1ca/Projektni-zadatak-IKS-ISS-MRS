@@ -1,0 +1,41 @@
+<main class="my-reports-page">
+  <div class="my-reports-container">
+    <a class="back" routerLink="/profile">← My profile</a>
+    <header>
+      <p class="eyebrow">CUISINE CRUISE · COMMUNITY</p>
+      <h1>My reports</h1>
+      <p>Track status of reports you made. You can only delete NEW reports.</p>
+    </header>
+
+    @if (successMessage) { <p class="success" role="status">{{ successMessage }}</p> }
+    @if (errorMessage) { <p class="error" role="alert">{{ errorMessage }}</p> }
+    @if (loading) {
+      <p>Loading...</p>
+    } @else if (!reports.length) {
+      <div class="empty">You don't have reports.</div>
+    } @else {
+      <div class="report-list">
+        @for (report of reports; track report.id) {
+          <article class="report-card">
+            <div class="report-top">
+              <h2>Prijava #{{ report.id }}</h2>
+              <span class="status" [class.pending]="report.status === 'NOVA'">{{ labels[report.status] }}</span>
+            </div>
+            <p><strong>Sadržaj:</strong> {{ types[report.tipSadrzaja] }} #{{ report.sadrzajId }}</p>
+            <p><strong>Razlog:</strong> {{ report.razlog }}</p>
+            <p class="date">Podneta: {{ report.datumPodnosenja | date:'dd.MM.yyyy. HH:mm' }}</p>
+            @if (report.tipSadrzaja === 'RECEPT') {
+              <a [routerLink]="['/recipes', report.sadrzajId]">Open recipe</a>
+            }
+            @if (report.status === 'NOVA') {
+              <button type="button" (click)="withdraw(report)"
+                      [disabled]="withdrawingId !== null">
+                {{ withdrawingId === report.id ? 'Withdrawal...' : 'Withdraw report' }}
+              </button>
+            }
+          </article>
+        }
+      </div>
+    }
+  </div>
+</main>

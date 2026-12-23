@@ -12,6 +12,14 @@ export class ReportSubmissionService {
 
   constructor(private readonly http: HttpClient) {}
 
+  myReports(): Observable<ContentReportReceipt[]> {
+    return this.http.get<ContentReportReceipt[]>(`${this.apiUrl}/me`);
+  }
+
+  withdraw(id: number): Observable<ContentReportReceipt> {
+    return this.http.patch<ContentReportReceipt>(`${this.apiUrl}/${id}/withdraw`, {});
+  }
+
   submit(request: NewContentReport): Observable<ContentReportReceipt> {
     return this.http.post<ContentReportReceipt>(this.apiUrl, request);
   }

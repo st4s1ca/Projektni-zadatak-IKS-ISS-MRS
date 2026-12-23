@@ -6,6 +6,7 @@ import com.cuisinecruise.backend.model.FotografijaKomentara;
 import com.cuisinecruise.backend.model.KomentarRecepta;
 import com.cuisinecruise.backend.model.Korisnik;
 import com.cuisinecruise.backend.model.PrijavaSadrzaja;
+import com.cuisinecruise.backend.model.StatusPrijave;
 import com.cuisinecruise.backend.repository.FotografijaKomentaraRepository;
 import com.cuisinecruise.backend.repository.KomentarReceptaRepository;
 import com.cuisinecruise.backend.repository.KorisnikRepository;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
+import java.util.List;
 
 @Service
 public class PrijavaSadrzajaService {
@@ -55,14 +57,47 @@ public class PrijavaSadrzajaService {
                     "Razlog prijave mora imati od 5 do 1000 karaktera.");
         }
 
-        Korisnik podnosilac = korisnici.findByKorisnickoIme(principal.getName())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                        "Prijavljeni korisnik nije pronadjen."));
+        Korisnik podnosilac = prijavljeniKorisnik(principal);
         proveriPostojanjeSadrzaja(zahtev);
 
         PrijavaSadrzaja prijava = new PrijavaSadrzaja(
                 zahtev.tipSadrzaja(), zahtev.sadrzajId(), razlog, podnosilac.getId());
         return PrijavaSadrzajaDTO.from(prijave.save(prijava));
+    }
+
+    @Transactional(readOnly = true)
+    public List<PrijavaSadrzajaDTO> moje(Principal principal) {
+        Korisnik korisnik = prijavljeniKorisnik(principal);
+        return prijave.findByPodnosilacIdOrderByDatumPodnosenjaDescIdDesc(korisnik.getId())
+                .stream().map(PrijavaSadrzajaDTO::from).toList();
+    }
+
+    @Transactional
+    public PrijavaSadrzajaDTO povuci(Long id, Principal principal) {
+        Korisnik korisnik = prijavljeniKorisnik(principal);
+        PrijavaSadrzaja prijava = prijave.findZakljucano(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Prijava nije pronadjena."));
+        // Vracamo 404 i kada je tudja, da ne otkrivamo tudje prijave.
+        if (!prijava.getPodnosilacId().equals(korisnik.getId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Prijava nije pronadjena.");
+        }
+        if (prijava.getStatus() != StatusPrijave.NOVA) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Moguce je povuci samo prijavu sa statusom NOVA.");
+        }
+        prijava.povuci();
+        return PrijavaSadrzajaDTO.from(prijava);
+    }
+
+    private Korisnik prijavljeniKorisnik(Principal principal) {
+        if (principal == null || principal.getName() == null ||
+                "anonymousUser".equals(principal.getName())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Morate biti prijavljeni.");
+        }
+        return korisnici.findByKorisnickoIme(principal.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                        "Prijavljeni korisnik nije pronadjen."));
     }
 
     private void proveriPostojanjeSadrzaja(NovaPrijavaSadrzajaDTO zahtev) {
