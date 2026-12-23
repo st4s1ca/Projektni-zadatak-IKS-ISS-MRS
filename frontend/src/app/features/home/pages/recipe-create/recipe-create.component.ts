@@ -2,10 +2,15 @@
 import { Component, OnInit, signal, ViewChild } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, switchMap } from 'rxjs';
+import { AuthService } from '../../../../core/services/auth.service';
 
 import {
   RecipeService,
   KreiranjeReceptaRequest,
+  ReceptDetaljiResponse,
   ReceptResponse
 } from '../../../../core/services/recipe.service';
 
@@ -46,11 +51,55 @@ export class RecipeCreate implements OnInit {
   successMessage = signal('');
 
   savedRecipe = signal<ReceptResponse | null>(null);
+  readonly editing: boolean;
+  readonly original = signal<ReceptDetaljiResponse | null>(null);
+  changes: { name: string; before?: string; after?: string }[] = [];
 
   constructor(
+    route: ActivatedRoute,
+    private readonly router: Router,
+    private readonly authService: AuthService,
     private readonly recipeService: RecipeService,
     private readonly recipeTypeService: RecipeTypeService
-  ) {}
+  ) {
+    this.editing = route.snapshot.paramMap.has('id');
+    if (!this.editing) return;
+
+    route.paramMap.pipe(
+      switchMap(params => {
+        const id = Number(params.get('id'));
+        this.original.set(null);
+        this.errorMessage.set('');
+        if (!Number.isSafeInteger(id) || id <= 0) {
+          this.errorMessage.set('Invalid recipe ID.');
+          return EMPTY;
+        }
+        return this.recipeService.getById(id).pipe(
+          catchError((error: HttpErrorResponse) => {
+            this.errorMessage.set(error.status === 404
+              ? 'Recipe not found.' : 'Could not load the recipe. Please try again.');
+            return EMPTY;
+          })
+        );
+      }),
+      takeUntilDestroyed()
+    ).subscribe(recipe => {
+      if (recipe.autorId !== this.authService.currentUser()?.korisnikId) {
+        this.errorMessage.set('Only the author can edit this recipe.');
+        return;
+      }
+      this.naziv = recipe.naziv;
+      this.opis = recipe.opis ?? '';
+      this.brojPorcija = recipe.brojPorcija;
+      this.trajanjePripremeMinuti = recipe.trajanjePripremeMinuti;
+      this.regionAutora = recipe.regionAutora ?? '';
+      this.tipJelaId = recipe.tipJelaId ?? null;
+      this.tipObrokaId = recipe.tipObrokaId ?? null;
+      this.tipIshraneId = recipe.tipIshraneId ?? null;
+      this.sastojci = recipe.sastojci.length ? null : [];
+      this.original.set(recipe);
+    });
+  }
 
   ngOnInit(): void {
     this.loadRecipeTypes();
@@ -111,7 +160,31 @@ export class RecipeCreate implements OnInit {
     });
   }
 
-  onSubmit(form: NgForm): void {
+  private reviewChanges(original: ReceptDetaljiResponse, request: KreiranjeReceptaRequest): void {
+    const typeName = (types: RecipeType[], id?: number | null) =>
+      types.find(type => type.id === id)?.name ?? (id == null ? undefined : String(id));
+
+    const fields = [
+      { name: 'Recipe name', before: original.naziv, after: request.naziv },
+      { name: 'Description', before: original.opis || undefined, after: request.opis || undefined },
+      { name: 'Dish type', before: typeName(this.tipoviJela, original.tipJelaId),
+        after: typeName(this.tipoviJela, request.tipJelaId) },
+      { name: 'Meal type', before: typeName(this.tipoviObroka, original.tipObrokaId),
+        after: typeName(this.tipoviObroka, request.tipObrokaId) },
+      { name: 'Diet type', before: typeName(this.tipoviIshrane, original.tipIshraneId),
+        after: typeName(this.tipoviIshrane, request.tipIshraneId) },
+      { name: 'Number of servings', before: String(original.brojPorcija), after: String(request.brojPorcija) },
+      { name: 'Preparation time', before: original.trajanjePripremeMinuti + ' min',
+        after: request.trajanjePripremeMinuti + ' min' },
+      { name: 'Region', before: original.regionAutora || undefined, after: request.regionAutora || undefined }
+    ];
+    this.changes = [
+      ...fields.filter(field => field.before !== field.after),
+      ...this.ingredientEditor.changes()
+    ];
+  }
+
+  onSubmit(form: NgForm, confirmation?: HTMLDialogElement): void {
 
     if (
       form.invalid ||
@@ -200,6 +273,9 @@ export class RecipeCreate implements OnInit {
       return;
     }
 
+    const original = this.original();
+    if (this.editing && !original) return;
+
     const request: KreiranjeReceptaRequest = {
       naziv,
       opis: opis || null,
@@ -212,14 +288,28 @@ export class RecipeCreate implements OnInit {
       sastojci: this.sastojci
     };
 
+    if (original && confirmation) {
+      this.reviewChanges(original, request);
+      confirmation.showModal();
+      return;
+    }
+
     this.errorMessage.set('');
     this.successMessage.set('');
     this.savedRecipe.set(null);
     this.isSaving.set(true);
 
-    this.recipeService.createRecipe(request).subscribe({
+    const save = original
+      ? this.recipeService.updateRecipe(original.id, request)
+      : this.recipeService.createRecipe(request);
+
+    save.subscribe({
       next: (recipe) => {
         this.isSaving.set(false);
+        if (original) {
+          void this.router.navigate(['/profile'], { state: { recipeUpdated: true } });
+          return;
+        }
         this.savedRecipe.set(recipe);
 
         this.successMessage.set(
@@ -252,8 +342,10 @@ export class RecipeCreate implements OnInit {
           );
         } else if (error.status === 403) {
           this.errorMessage.set(
-            'You do not have permission to create recipes.'
+            this.editing ? 'Only the author can edit this recipe.' : 'You do not have permission to create recipes.'
           );
+        } else if (this.editing && error.status === 404) {
+          this.errorMessage.set('This recipe no longer exists.');
         } else if (error.status === 400) {
           this.errorMessage.set(
             typeof error.error?.detail === 'string'
@@ -268,7 +360,7 @@ export class RecipeCreate implements OnInit {
           );
         } else {
           this.errorMessage.set(
-            'Could not create recipe. Please try again.'
+            this.editing ? 'Could not update recipe. Please try again.' : 'Could not create recipe. Please try again.'
           );
         }
       }

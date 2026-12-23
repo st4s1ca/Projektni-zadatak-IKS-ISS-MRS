@@ -9,6 +9,9 @@ public record IzmenaReceptaDTO(
         Integer brojPorcija,
         Integer trajanjePripremeMinuti,
         String regionAutora,
+        Long tipJelaId,
+        Long tipObrokaId,
+        Long tipIshraneId,
         List<SastojakZahtevDTO> sastojci
 ) {
 }

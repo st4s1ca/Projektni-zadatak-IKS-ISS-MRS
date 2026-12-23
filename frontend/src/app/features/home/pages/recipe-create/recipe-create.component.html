@@ -3,8 +3,8 @@
 
   <div class="recipe-create-container">
 
-    <a routerLink="/" class="back-link">
-      ← Back to home
+    <a [routerLink]="editing ? '/profile' : '/'" class="back-link">
+      ← {{ editing ? 'Back to profile' : 'Back to home' }}
     </a>
 
     <section class="recipe-create-card">
@@ -12,16 +12,23 @@
       <div class="recipe-create-header">
         <span class="eyebrow">CUISINE CRUISE</span>
 
-        <h1>Create a recipe</h1>
+        <h1>{{ editing ? 'Edit recipe' : 'Create a recipe' }}</h1>
 
         <p>
-          Share your favorite recipe with our community.
+          {{ editing ? 'Update your recipe and review the changes before saving.' : 'Share your favorite recipe with our community.' }}
         </p>
       </div>
 
+      @if (editing && !original()) {
+        @if (errorMessage()) {
+          <div class="form-alert form-alert--error" role="alert">{{ errorMessage() }}</div>
+        } @else {
+          <p role="status">Loading recipe...</p>
+        }
+      } @else {
       <form
         #recipeForm="ngForm"
-        (ngSubmit)="onSubmit(recipeForm)"
+        (ngSubmit)="onSubmit(recipeForm, confirmation)"
         class="recipe-create-form"
         novalidate
       >
@@ -266,6 +273,7 @@
         </div>
 
         <app-recipe-ingredients
+          [initialIngredients]="original()?.sastojci ?? []"
           [disabled]="isSaving()"
           (ingredientsChange)="sastojci = $event"
         />
@@ -292,11 +300,55 @@
           @if (isSaving()) {
             Saving recipe...
           } @else {
-            Create recipe
+            {{ editing ? 'Save changes' : 'Create recipe' }}
           }
         </button>
 
       </form>
+
+      <dialog #confirmation class="recipe-confirmation"
+              aria-labelledby="save-title" aria-describedby="confirm-recipe">
+        <header>
+          <div>
+            <span class="eyebrow">Cuisine Cruise</span>
+            <h2 id="save-title">Save recipe changes?</h2>
+            <p id="confirm-recipe">{{ original()?.naziv }}</p>
+          </div>
+          <button class="close" type="button" aria-label="Close" (click)="confirmation.close()">×</button>
+        </header>
+        <div class="review">
+          @if (original()?.sastojci?.length && sastojci?.length === 0) {
+            <p class="warning">This will remove all ingredients from the recipe.</p>
+          }
+          <ul aria-label="Recipe changes">
+            @for (change of changes; track $index) {
+              <li>
+                <strong>{{ change.name }}</strong>
+                <div class="change">
+                  @if (!change.before) {
+                    <span class="added">Added</span>
+                  } @else if (!change.after) {
+                    <s>{{ change.before }}</s>
+                    <span class="removed">Removed</span>
+                  } @else {
+                    <span>{{ change.before }}</span>
+                    <span class="arrow">→</span>
+                  }
+                  @if (change.after) { <b>{{ change.after }}</b> }
+                </div>
+              </li>
+            } @empty {
+              <li>No changes to save.</li>
+            }
+          </ul>
+        </div>
+        <footer>
+          <button type="button" class="cancel" autofocus (click)="confirmation.close()">Cancel</button>
+          <button type="button" [disabled]="!changes.length || isSaving()"
+                  (click)="confirmation.close(); onSubmit(recipeForm)">Save changes</button>
+        </footer>
+      </dialog>
+      }
 
       @if (successMessage() && savedRecipe(); as recipe) {
 

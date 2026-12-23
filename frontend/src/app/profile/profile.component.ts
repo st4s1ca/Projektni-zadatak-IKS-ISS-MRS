@@ -2,10 +2,11 @@
 import { Component, signal } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { of, switchMap, tap } from 'rxjs';
 
 import { ProfileService } from '../core/services/profile.service';
+import { RecipeService, ReceptResponse } from '../core/services/recipe.service';
 import { AuthService } from '../core/services/auth.service';
 
 import {
@@ -62,6 +63,11 @@ export class Profile {
   selectedImageFile: File | null = null;
 
   private loadVersion = 0;
+  readonly recipes = signal<ReceptResponse[] | null>(null);
+  readonly deleting = signal(false);
+  readonly recipeError = signal('');
+  readonly recipeMessage = signal('');
+  selectedRecipe: ReceptResponse | null = null;
 
   get isOwnProfile(): boolean {
     return !this.route.snapshot.paramMap.has('id')
@@ -69,11 +75,20 @@ export class Profile {
   }
 
   constructor(
+    router: Router,
+    private recipeService: RecipeService,
     private route: ActivatedRoute,
     private profileService: ProfileService,
     private authService: AuthService
   ) {
+    const updated = router.currentNavigation()?.extras.state?.['recipeUpdated'] === true;
     this.route.paramMap.subscribe(params => {
+      this.recipeMessage.set(updated && !this.loadVersion && this.isOwnProfile
+        ? 'Recipe updated successfully.' : '');
+      this.recipes.set(null);
+      this.recipeError.set('');
+      this.selectedRecipe = null;
+      this.deleting.set(false);
       const routeId = params.get('id');
       const loggedUser = this.authService.currentUser();
 
@@ -114,6 +129,7 @@ export class Profile {
 
         this.applyProfileResponse(data);
         this.isLoading.set(false);
+        this.loadRecipes(id, version);
       },
 
       error: (error) => {
@@ -126,6 +142,58 @@ export class Profile {
           : 'Greska prilikom ucitavanja profila.';
 
         this.isLoading.set(false);
+      }
+    });
+  }
+
+  private loadRecipes(id: string, version: number): void {
+    this.recipeService.getAll().subscribe({
+      next: recipes => {
+        if (version !== this.loadVersion) return;
+        const published = recipes.filter(recipe => recipe.autorId === id);
+        this.recipes.set(published);
+        this.profile.recipeCount = published.length;
+      },
+      error: () => {
+        if (version === this.loadVersion) {
+          this.recipeError.set('Could not load recipes. Please try again.');
+        }
+      }
+    });
+  }
+
+  deleteRecipe(): void {
+    const recipe = this.selectedRecipe;
+    if (!recipe || !this.isOwnProfile || this.deleting() ||
+        recipe.autorId !== this.authService.currentUser()?.korisnikId) return;
+
+    const version = this.loadVersion;
+    this.deleting.set(true);
+    this.recipeError.set('');
+    this.recipeMessage.set('');
+    this.recipeService.deleteRecipe(recipe.id).subscribe({
+      next: () => {
+        if (version !== this.loadVersion) return;
+        this.deleting.set(false);
+        this.selectedRecipe = null;
+        const remaining = (this.recipes() ?? []).filter(item => item.id !== recipe.id);
+        this.recipes.set(remaining);
+        this.profile.recipeCount = remaining.length;
+        this.recipeMessage.set('Recipe deleted successfully.');
+      },
+      error: (error: HttpErrorResponse) => {
+        if (version !== this.loadVersion) return;
+        this.deleting.set(false);
+        if (error.status === 404 && recipe.autorId) {
+          this.recipeError.set('This recipe no longer exists.');
+          this.loadRecipes(recipe.autorId, version);
+        } else if (error.status === 401) {
+          this.recipeError.set('Please sign in again to delete recipes.');
+        } else if (error.status === 403) {
+          this.recipeError.set('Only the author can delete this recipe.');
+        } else {
+          this.recipeError.set('Could not delete the recipe. Please try again.');
+        }
       }
     });
   }

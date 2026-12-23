@@ -39,6 +39,9 @@ export interface IzmenaReceptaRequest {
   brojPorcija: number;
   trajanjePripremeMinuti: number;
   regionAutora: string | null;
+  tipJelaId?: number;
+  tipObrokaId?: number;
+  tipIshraneId?: number;
   sastojci: RecipeIngredientRequest[];
 }
 
@@ -104,6 +107,10 @@ export class RecipeService {
 
   updateRecipe(id: number, data: IzmenaReceptaRequest): Observable<ReceptDetaljiResponse> {
     return this.http.put<ReceptDetaljiResponse>(`${this.apiUrl}/${id}`, data);
+  }
+
+  deleteRecipe(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
   getRatingSummary(
