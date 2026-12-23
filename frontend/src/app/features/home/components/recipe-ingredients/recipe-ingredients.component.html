@@ -1,0 +1,116 @@
+<div class="section-title">
+  <h2>Ingredients</h2>
+  <span>Optional</span>
+</div>
+
+@if (ready) {
+  <label for="ingredient-search">Search and add ingredients</label>
+  <div class="search">
+    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+      <circle cx="10" cy="10" r="7" />
+      <path d="m15 15 6 6" />
+    </svg>
+    <input id="ingredient-search" type="search" placeholder="Search ingredients..."
+           autocomplete="off" [disabled]="disabled"
+           [ngModelOptions]="{ standalone: true }"
+           [ngModel]="query" (ngModelChange)="search($event)"
+           (keydown.enter)="$event.preventDefault(); showResults = true" />
+    <button type="button" [disabled]="disabled" [attr.aria-expanded]="showResults"
+            (click)="showResults = !showResults">
+      {{ showResults ? 'Hide' : 'Browse' }}
+    </button>
+  </div>
+}
+
+@if (loading() || requestedQuery !== query.trim()) {
+  <p role="status">Loading ingredients...</p>
+} @else if (error()) {
+  <p role="alert" class="error">
+    {{ error() }}
+    <button type="button" [disabled]="disabled" (click)="retry()">Try again</button>
+  </p>
+} @else if (showResults && ready) {
+  <ul class="results" aria-label="Ingredient search results">
+    @for (item of results(); track item.id) {
+      <li>
+        <div>
+          <strong [class.branded]="item.tip === 'BRENDIRANA'">
+            {{ item.naziv }}
+            @if (item.tip === 'BRENDIRANA') { <small>Branded</small> }
+          </strong>
+          <span class="category">{{ item.nazivKategorije }}</span>
+        </div>
+        <button type="button" [disabled]="disabled || selectedIds().has(item.id)"
+                [attr.aria-label]="'Add ' + item.naziv" (click)="add(item)">
+          {{ selectedIds().has(item.id) ? 'Added' : '+ Add' }}
+        </button>
+      </li>
+    } @empty {
+      <li>No matching ingredients.</li>
+    }
+  </ul>
+}
+
+@if (ready) {
+  @if (rows().length) {
+    <h3 class="selection-title">Selected ingredients <span class="count">{{ rows().length }}</span></h3>
+    <div class="ingredient columns" aria-hidden="true">
+      <span>Ingredient</span>
+      <span>Quantity</span>
+      <span>Unit</span>
+    </div>
+    @for (row of rows(); track row.ingredient.id) {
+      <div class="ingredient">
+        <strong [class.branded]="row.ingredient.tip === 'BRENDIRANA'">
+          {{ row.ingredient.naziv }}
+          @if (row.ingredient.tip === 'BRENDIRANA') { <small>Branded</small> }
+        </strong>
+        <label>
+          <span>Quantity</span>
+          <input type="text" inputmode="decimal" autocomplete="off"
+                 [attr.aria-label]="'Quantity for ' + row.ingredient.naziv"
+                 [attr.aria-invalid]="!!quantityError(row)"
+                 [attr.aria-required]="!row.ingredient.kolicinaOpciona"
+                 [placeholder]="row.ingredient.kolicinaOpciona ? 'To taste' : 'Required'"
+                 [ngModelOptions]="{ standalone: true }"
+                 [disabled]="disabled" [ngModel]="row.quantity"
+                 (ngModelChange)="update(row, { quantity: $event })" />
+        </label>
+        <label>
+          <span>Unit</span>
+          <select [attr.aria-label]="'Unit for ' + row.ingredient.naziv"
+                  [ngModelOptions]="{ standalone: true }"
+                  [disabled]="disabled" [ngModel]="row.unit"
+                  (ngModelChange)="update(row, { unit: $event })" required>
+            @for (unit of row.ingredient.dozvoljeneJedinice; track unit) {
+              <option [ngValue]="unit">{{ units[unit] }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" class="remove" [disabled]="disabled"
+                [attr.aria-label]="'Remove ' + row.ingredient.naziv" (click)="remove(row)">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+          </svg>
+          Remove
+        </button>
+        @if (quantityError(row); as message) {
+          <small class="error">{{ message }}</small>
+        }
+        @if (!row.ingredient.dozvoljeneJedinice.includes(row.unit)) {
+          <small class="error">Select an allowed unit.</small>
+        }
+      </div>
+    }
+  }
+
+  <div class="allergens" aria-live="polite">
+    <h3>Allergens</h3>
+    @for (allergen of allergens(); track allergen.id) {
+      <span>{{ allergen.name }}</span>
+    } @empty {
+      No allergens listed.
+    }
+  </div>
+  <p>Automatically determined from selected ingredients.</p>
+}

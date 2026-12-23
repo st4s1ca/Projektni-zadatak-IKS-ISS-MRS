@@ -1,0 +1,126 @@
+@use 'ingredients';
+
+:host {
+  @include ingredients.styles;
+
+  display: block;
+  color: #3d3027;
+  overflow-wrap: anywhere;
+
+  .remove {
+    padding: 10px;
+    background: transparent;
+    color: #8d3534;
+    font-size: 15px;
+    &:hover:not(:disabled) { background: #f9e4db; }
+  }
+}
+
+.section-title, .search, .results li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title, .results li { justify-content: space-between; }
+.section-title { margin-bottom: 18px; color: #725e4b; font-size: 15px; }
+
+label {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+input, select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d0bfa7;
+  border-radius: 12px;
+  background: #fffefa;
+  color: #3d3027;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+
+  &:disabled { opacity: .6; }
+  &[aria-invalid="true"] { border-color: #b45047; }
+}
+
+.search {
+  position: relative;
+  margin-top: 8px;
+
+  svg { position: absolute; left: 14px; color: #725e4b; pointer-events: none; }
+  input { padding-left: 42px; }
+  button { flex: none; }
+}
+
+.results {
+  max-height: 244px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 14px;
+  margin: 10px 0 0;
+  border: 1px solid #e5d5bd;
+  background: #fffefa;
+  border-radius: 12px;
+
+  li {
+    padding: 10px 0;
+    & + li { border-top: 1px solid #e5d5bd; }
+  }
+
+  button { padding-inline: 12px; white-space: nowrap; }
+}
+
+.category, p {
+  display: block;
+  color: #725e4b;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 6px 0 0;
+}
+
+.selection-title { margin: 24px 0 6px; color: #345c49; font-size: 19px; }
+
+.ingredient {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 96px 105px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #eadbc8;
+
+  strong { font-size: 17px; }
+  label { min-width: 0; }
+  label span { display: none; }
+}
+
+.columns {
+  color: #725e4b;
+  font-size: 14px;
+  font-weight: bold;
+  padding-bottom: 10px;
+}
+
+.error {
+  grid-column: 1 / -1;
+  color: #a32e36;
+  font-size: 14px;
+}
+
+@media (max-width: 650px) {
+  .columns { display: none; }
+
+  .ingredient {
+    grid-template-columns: minmax(0, 1fr) 100px;
+    gap: 8px 12px;
+    .remove { grid-area: 1 / 2; justify-self: end; padding-inline: 4px; }
+    label span { display: block; margin-bottom: 6px; color: #725e4b; }
+  }
+
+  .search button { padding-inline: 12px; }
+}

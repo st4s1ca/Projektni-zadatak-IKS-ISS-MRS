@@ -1,5 +1,5 @@
 
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ViewChild } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -11,6 +11,8 @@ import {
 
 import { RecipeTypeService } from '../../../../core/services/recipe-type.service';
 import { RecipeType } from '../../../../shared/models/recipe-type.model';
+import { RecipeIngredientRequest } from '../../../../shared/models/ingredient.model';
+import { RecipeIngredientsComponent } from '../../components/recipe-ingredients/recipe-ingredients.component';
 
 @Component({
   selector: 'app-recipe-create',
@@ -19,6 +21,8 @@ import { RecipeType } from '../../../../shared/models/recipe-type.model';
   styleUrl: './recipe-create.component.scss'
 })
 export class RecipeCreate implements OnInit {
+  @ViewChild(RecipeIngredientsComponent) private ingredientEditor!: RecipeIngredientsComponent;
+  sastojci: RecipeIngredientRequest[] | null = [];
 
   naziv = '';
   opis = '';
@@ -111,6 +115,7 @@ export class RecipeCreate implements OnInit {
 
     if (
       form.invalid ||
+      this.sastojci === null ||
       this.isSaving() ||
       this.isLoadingTypes() ||
       !!this.typesError()
@@ -203,7 +208,8 @@ export class RecipeCreate implements OnInit {
       regionAutora: regionAutora || null,
       tipJelaId,
       tipObrokaId,
-      tipIshraneId
+      tipIshraneId,
+      sastojci: this.sastojci
     };
 
     this.errorMessage.set('');
@@ -234,6 +240,7 @@ export class RecipeCreate implements OnInit {
         this.tipJelaId = null;
         this.tipObrokaId = null;
         this.tipIshraneId = null;
+        this.ingredientEditor.reset();
       },
 
       error: (error: HttpErrorResponse) => {

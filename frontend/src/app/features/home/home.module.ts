@@ -15,6 +15,7 @@ import { CategorySuggestions } from './pages/admin/category-suggestions/category
 import { ContentReports } from './pages/admin/content-reports/content-reports.component';
 import { RecipeDetails } from './pages/recipe-details/recipe-details.component';
 import { RecipeCreate } from './pages/recipe-create/recipe-create.component';
+import { RecipeIngredientsComponent } from './components/recipe-ingredients/recipe-ingredients.component';
 import { MyReports } from './pages/my-reports/my-reports.component';
 
 @NgModule({
@@ -31,6 +32,7 @@ import { MyReports } from './pages/my-reports/my-reports.component';
     ContentReports,
     RecipeDetails,
     RecipeCreate,
+    RecipeIngredientsComponent,
     MyReports,
   ],
   imports: [CommonModule, FormsModule, HomeRoutingModule],

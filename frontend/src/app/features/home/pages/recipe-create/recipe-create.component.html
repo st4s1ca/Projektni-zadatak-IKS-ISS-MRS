@@ -265,6 +265,11 @@
 
         </div>
 
+        <app-recipe-ingredients
+          [disabled]="isSaving()"
+          (ingredientsChange)="sastojci = $event"
+        />
+
         <p class="required-note">
           * Required fields
         </p>
@@ -279,6 +284,7 @@
           type="submit"
           class="submit-button"
           [disabled]="recipeForm.invalid ||
+                      sastojci === null ||
                       isSaving() ||
                       isLoadingTypes() ||
                       !!typesError()"
