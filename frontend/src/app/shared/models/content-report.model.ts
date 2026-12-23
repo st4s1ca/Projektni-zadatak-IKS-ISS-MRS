@@ -1,24 +1,21 @@
-export enum ReportStatus {
-  PRIHVACENA = 'PRIHVACENA',
-  ODBIJENA = 'ODBIJENA',
-  POVUCENA = 'POVUCENA',
-  NOVA = 'NOVA',
-}
+import { ReportTargetType, SubmissionStatus } from './report-submission.model';
 
-export interface ReportedContent {
-  id: string;
-  type: 'Recept' | 'Komentar' | 'Fotografija';
-  title: string;
-  preview: string;
-  removed?: boolean;
-}
+export type ReportStatus = SubmissionStatus;
 
+// Odgovara DTO-u sa GET /api/admin/reports. Nema vise lokalnih mock podataka.
 export interface ContentReport {
-  id: string;
-  reason: string;
-  reportedBy: string;
-  reportedAt: string;
+  id: number;
+  tipSadrzaja: ReportTargetType;
+  sadrzajId: number;
+  razlog: string;
+  podnosilac: string;
+  datumPodnosenja: string;
   status: ReportStatus;
-  content: ReportedContent;
-  rejectionReason?: string;
+  razlogOdbijanja: string | null;
+  datumObrade: string | null;
+  sadrzajUklonjen: boolean;
+  naslov: string;
+  pregled: string | null;
+  fotografijaUrl: string | null;
+  receptId: number | null;
 }

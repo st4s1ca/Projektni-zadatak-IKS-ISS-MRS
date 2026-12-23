@@ -224,7 +224,7 @@ public class KomentarReceptaService {
     }
 
     private void proveriRecept(Long receptId) {
-        if (receptId == null || !receptRepository.existsById(receptId)) {
+        if (receptId == null || !receptRepository.existsByIdAndModerisanFalse(receptId)) {
             throw notFound("Recept nije pronadjen.");
         }
     }

@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ReportSubmissionService } from '../../../../core/services/report-submission.service';
-import { ContentReportReceipt, SubmissionStatus } from '../../../../shared/models/report-submission.model';
+import { ContentReportReceipt, ReportNotification, SubmissionStatus } from '../../../../shared/models/report-submission.model';
 
 @Component({
   selector: 'app-my-reports',
@@ -10,22 +10,38 @@ import { ContentReportReceipt, SubmissionStatus } from '../../../../shared/model
 })
 export class MyReports implements OnInit {
   reports: ContentReportReceipt[] = [];
+  notifications: ReportNotification[] = [];
+  notificationError = '';
   loading = true;
   withdrawingId: number | null = null;
   errorMessage = '';
   successMessage = '';
 
   readonly labels: Record<SubmissionStatus, string> = {
-    NOVA: 'New', PRIHVACENA: 'Approved', ODBIJENA: 'Rejected', POVUCENA: 'Withdrawn'
+    NOVA: 'Nova', PRIHVACENA: 'Prihvaćena', ODBIJENA: 'Odbijena', POVUCENA: 'Povučena'
   };
   readonly types: Record<string, string> = {
-    RECEPT: 'Recipe', KOMENTAR: 'Comment', FOTOGRAFIJA: 'Photo'
+    RECEPT: 'Recept', KOMENTAR: 'Komentar', FOTOGRAFIJA: 'Fotografija'
   };
 
   constructor(private readonly api: ReportSubmissionService,
               private readonly cdr: ChangeDetectorRef) {}
 
-  ngOnInit(): void { this.reload(); }
+  ngOnInit(): void { this.reload(); this.loadNotifications(); }
+
+  loadNotifications(): void {
+    this.api.notifications().subscribe({
+      next: notifications => {
+        this.notifications = notifications;
+        this.notificationError = '';
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.notificationError = 'Obaveštenja trenutno nisu dostupna.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   reload(): void {
     this.loading = true;
@@ -39,8 +55,8 @@ export class MyReports implements OnInit {
       error: error => {
         this.loading = false;
         this.errorMessage = error.status === 401
-          ? 'Loging to see your reports.'
-          : 'Reports are nor available at the moment.';
+          ? 'Prijavi se ponovo da vidiš svoje prijave.'
+          : 'Prijave trenutno nisu dostupne.';
         this.cdr.markForCheck();
       }
     });
@@ -55,14 +71,14 @@ export class MyReports implements OnInit {
       next: updated => {
         this.reports = this.reports.map(item => item.id === updated.id ? updated : item);
         this.withdrawingId = null;
-        this.successMessage = `Report #${updated.id} is withdrawn and remains in history.`;
+        this.successMessage = `Prijava #${updated.id} je povučena i ostaje u istoriji.`;
         this.cdr.markForCheck();
       },
       error: error => {
         this.withdrawingId = null;
         this.errorMessage = error.status === 409
-          ? 'Report has been approved, refresh your page'
-          : 'Withdrawal failed.';
+          ? 'Prijava je u međuvremenu obrađena. Osveži spisak.'
+          : 'Povlačenje nije uspelo.';
         this.reloadKeepingMessage();
       }
     });

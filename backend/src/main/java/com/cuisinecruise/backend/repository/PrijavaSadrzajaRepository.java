@@ -11,6 +11,7 @@ import java.util.Optional;
 
 public interface PrijavaSadrzajaRepository extends JpaRepository<PrijavaSadrzaja, Long> {
     List<PrijavaSadrzaja> findByPodnosilacIdOrderByDatumPodnosenjaDescIdDesc(String podnosilacId);
+    List<PrijavaSadrzaja> findAllByOrderByDatumPodnosenjaDescIdDesc();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from PrijavaSadrzaja p where p.id = :id")
