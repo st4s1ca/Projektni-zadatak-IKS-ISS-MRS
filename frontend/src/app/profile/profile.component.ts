@@ -147,12 +147,11 @@ export class Profile {
   }
 
   private loadRecipes(id: string, version: number): void {
-    this.recipeService.getAll().subscribe({
+    this.recipeService.getByAuthorId(id).subscribe({
       next: recipes => {
         if (version !== this.loadVersion) return;
-        const published = recipes.filter(recipe => recipe.autorId === id);
-        this.recipes.set(published);
-        this.profile.recipeCount = published.length;
+        this.recipes.set(recipes);
+        this.profile.recipeCount = recipes.length;
       },
       error: () => {
         if (version === this.loadVersion) {
