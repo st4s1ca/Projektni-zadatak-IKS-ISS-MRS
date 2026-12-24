@@ -25,6 +25,10 @@ public class PredlogKategorijeService {
     @Autowired
     private KategorijaNamirniceRepository kategorijaRepository;
 
+    @Autowired
+    private NotifikacijaService notifikacijaService;
+
+
     public List<PredlogKategorijeDTO> getAll() {
         return predlogRepository.findAll(Sort.by("predlogId"))
                 .stream()
@@ -33,7 +37,7 @@ public class PredlogKategorijeService {
     }
 
     @Transactional
-    public PredlogKategorijeDTO prihvatiPredlog(long id) {
+    public PredlogKategorijeDTO prihvatiPredlog(long id, String administrator) {
 
         PredlogKategorije predlog = pronadjiNoviPredlog(id);
 
@@ -52,23 +56,25 @@ public class PredlogKategorijeService {
         predlog.setStatus(StatusPredloga.PRIHVACEN);
         predlog.setReseniNaziv(kategorija.getNazivKategorije());
 
+
+        notifikacijaService.kreirajNotifikaciju( administrator,predlog.getPodnosilac(), "Prihvacen predlog kategorije", "vas predlog za novu kategoriju „" + predlog.getPredlozeniNaziv() + "“ je prihvacen!");
         return toDTO(predlogRepository.save(predlog));
     }
 
     @Transactional
-    public PredlogKategorijeDTO odbijPredlog(long id) {
+    public PredlogKategorijeDTO odbijPredlog(long id, String administrator) {
 
         PredlogKategorije predlog = pronadjiNoviPredlog(id);
 
         predlog.setStatus(StatusPredloga.ODBIJEN);
         predlog.setReseniNaziv(null);
+        notifikacijaService.kreirajNotifikaciju( administrator,predlog.getPodnosilac(), "Odbijen predlog kategorije", "vas predlog za novu kategoriju „" + predlog.getPredlozeniNaziv() + "“ je odbijen.");
 
         return toDTO(predlogRepository.save(predlog));
     }
 
     @Transactional
-    public PredlogKategorijeDTO predloziAlternativu(
-            long id, long kategorijaId) {
+    public PredlogKategorijeDTO predloziAlternativu(long id, long kategorijaId, String administrator) {
 
         PredlogKategorije predlog = pronadjiNoviPredlog(id);
 
@@ -81,6 +87,9 @@ public class PredlogKategorijeService {
 
         predlog.setStatus(StatusPredloga.REGULISAN);
         predlog.setReseniNaziv(kategorija.getNazivKategorije());
+
+
+        notifikacijaService.kreirajNotifikaciju( administrator,predlog.getPodnosilac(), "Alternativni predlog kategorije", "Umesto vaseg predloga za kategoriju „" + predlog.getPredlozeniNaziv() + "“ , administrator je predlozio: „" + kategorija.getNazivKategorije() + "“.");
 
         return toDTO(predlogRepository.save(predlog));
     }
