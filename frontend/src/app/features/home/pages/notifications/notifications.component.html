@@ -1,0 +1,144 @@
+<section class="notifications-page">
+
+  <div class="notifications-container">
+
+    <header class="page-heading">
+      <h1>Notifications</h1>
+      <p>Stay up to date with your activity on Cuisine Cruise.</p>
+    </header>
+
+    <div class="notification-tabs" role="group" aria-label="Notification folders">
+
+      <button type="button" class="tab-button" [class.active]="activeTab() === 'received'" [attr.aria-pressed]="activeTab() === 'received'" (click)="selectTab('received')">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="3"/>
+          <path d="M3 7 L12 13 L21 7"/>
+        </svg>
+
+        Received
+
+      </button>
+
+      <button type="button" class="tab-button" [class.active]="activeTab() === 'sent'" [attr.aria-pressed]="activeTab() === 'sent'" (click)="selectTab('sent')">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 3 L10 14"/>
+          <path d="M21 3 L14 21 L10 14 L3 10 Z"/>
+        </svg>
+
+        Sent
+
+      </button>
+
+    </div>
+
+    @if (loading()) {
+
+      <div class="state-message">
+        Loading notifications...
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <div class="state-message error-message" role="alert">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="retry-button" (click)="loadNotifications()">Try again</button>
+      </div>
+
+    } @else if (notifications().length === 0) {
+
+      <div class="empty-state">
+
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="11" width="38" height="26" rx="5"/>
+          <path d="M6 14 L24 26 L42 14"/>
+        </svg>
+
+        @if (activeTab() === 'received') {
+          <h2>Your inbox is empty</h2>
+          <p>You haven't received any notifications yet.</p>
+        } @else {
+          <h2>No sent notifications</h2>
+          <p>You haven't sent any notifications yet.</p>
+        }
+
+      </div>
+
+    } @else {
+      <div class="notification-list">
+
+        @for (notification of notifications(); track notification.id) {
+          <article class="notification-card" [class.unread]="activeTab() === 'received' && !notification.procitana" [class.expanded]="isSelected(notification.id)">
+            <button type="button" class="notification-header" [attr.aria-expanded]="isSelected(notification.id)" (click)="toggleNotification(notification)">
+              <span class="notification-icon">
+                @if (notification.procitana || activeTab() === 'sent') {
+
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 10 L12 3 L21 10 V19 Q21 21 19 21 H5 Q3 21 3 19 Z"/>
+                    <path d="M3 10 L12 16 L21 10"/>
+                  </svg>
+
+                } @else {
+
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="3"/>
+                    <path d="M3 7 L12 13 L21 7"/>
+                  </svg>
+
+                }
+              </span>
+
+              <span class="notification-info">
+
+                <span class="notification-title">
+                  {{ notification.naslov }}
+
+                  @if (activeTab() === 'received' && !notification.procitana) {
+                    <span class="unread-dot" role="img" aria-label="Unread"></span>
+                  }
+                </span>
+
+                @if (activeTab() === 'received') {
+                  <span class="notification-user">
+                    From: <strong>{{ notification.posiljalac }}</strong>
+                  </span>
+                } @else {
+                  <span class="notification-user">
+                    To: <strong>{{ notification.primalac }}</strong>
+                  </span>
+                }
+                
+                <span class="notification-date">
+                  {{ notification.datum | date:'dd.MM.yyyy. HH:mm' }}
+                </span>
+
+              </span>
+
+              @if (activeTab() === 'sent') {
+                <span class="read-status" [class.read]="notification.procitana">
+                  {{ notification.procitana ? 'Read' : 'Unread' }}
+                </span>
+              }
+
+              <svg class="arrow-icon" [class.rotated]="isSelected(notification.id)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9 L12 15 L18 9"/>
+              </svg>
+
+            </button>
+
+            @if (isSelected(notification.id)) {
+              <div class="notification-content">
+                <p>{{ notification.poruka }}</p>
+                @if (readError()) {
+                  <p class="error-message" role="alert">{{ readError() }}</p>
+                  <button type="button" class="retry-button" (click)="markAsRead(notification.id)">Try again</button>
+                }
+              </div>
+            }
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
