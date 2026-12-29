@@ -21,6 +21,8 @@ import { Pantry } from './profile/pantry/pantry.component';
 import { Login } from './auth/login/login.component';
 import { Register, AvailabilityValidator } from './auth/register/register.component';
 import { Activate } from './auth/activate/activate.component';
+import { ForgotPassword } from './auth/forgot-password/forgot-password.component';
+import { ResetPassword } from './auth/reset-password/reset-password.component';
 
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 
@@ -32,7 +34,9 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
     Login,
     Register,
     AvailabilityValidator,
-    Activate
+    Activate,
+    ForgotPassword,
+    ResetPassword
   ],
   imports: [
     BrowserModule,

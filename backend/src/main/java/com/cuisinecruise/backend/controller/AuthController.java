@@ -4,10 +4,12 @@ package com.cuisinecruise.backend.controller;
 import com.cuisinecruise.backend.dto.LoginRequestDTO;
 import com.cuisinecruise.backend.dto.LoginResponseDTO;
 import com.cuisinecruise.backend.dto.RegistracijaDTO;
+import com.cuisinecruise.backend.dto.ResetovanjeLozinkeDTO;
 import com.cuisinecruise.backend.model.Korisnik;
 import com.cuisinecruise.backend.repository.KorisnikRepository;
 import com.cuisinecruise.backend.security.JwtTokenUtil;
 import com.cuisinecruise.backend.service.RegistracijaService;
+import com.cuisinecruise.backend.service.ResetovanjeLozinkeService;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -30,12 +32,14 @@ public class AuthController {
     private final KorisnikRepository korisnikRepository;
     private final JwtTokenUtil jwtTokenUtil;
     private final RegistracijaService registracijaService;
+    private final ResetovanjeLozinkeService resetovanjeLozinkeService;
 
     public AuthController(
             AuthenticationConfiguration authenticationConfiguration,
             KorisnikRepository korisnikRepository,
             JwtTokenUtil jwtTokenUtil,
-            RegistracijaService registracijaService) {
+            RegistracijaService registracijaService,
+            ResetovanjeLozinkeService resetovanjeLozinkeService) {
 
         this.authenticationManager =
                 authenticationConfiguration.getAuthenticationManager();
@@ -43,6 +47,7 @@ public class AuthController {
         this.korisnikRepository = korisnikRepository;
         this.jwtTokenUtil = jwtTokenUtil;
         this.registracijaService = registracijaService;
+        this.resetovanjeLozinkeService = resetovanjeLozinkeService;
     }
 
     @PostMapping("/availability")
@@ -79,6 +84,23 @@ public class AuthController {
     public ResponseEntity<Void> aktiviraj(@RequestBody Map<String, String> zahtev) {
         if (!registracijaService.aktiviraj(zahtev.get("token"))) {
             return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> zaboravljenaLozinka(@RequestBody Map<String, String> zahtev) {
+        if (!resetovanjeLozinkeService.zatraziResetovanje(zahtev.get("email"))) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Map<String, String>> resetujLozinku(@RequestBody ResetovanjeLozinkeDTO zahtev) {
+        Map<String, String> greske = resetovanjeLozinkeService.resetujLozinku(zahtev);
+        if (!greske.isEmpty()) {
+            return ResponseEntity.badRequest().body(greske);
         }
         return ResponseEntity.noContent().build();
     }

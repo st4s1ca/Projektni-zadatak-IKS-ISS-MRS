@@ -12,16 +12,19 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Base64;
 
 @Component
 public class JwtTokenUtil {
 
     private static final String ISSUER = "CuisineCruise";
     private static final String ACTIVATION_ISSUER = "CuisineCruise-activation";
+    private static final String RESET_ISSUER = "CuisineCruise-password-reset";
 
     private final Algorithm algorithm;
     private final JWTVerifier verifier;
     private final JWTVerifier activationVerifier;
+    private final JWTVerifier resetVerifier;
 
     public JwtTokenUtil(@Value("${JWT_SECRET}") String secret) {
 
@@ -39,6 +42,13 @@ public class JwtTokenUtil {
 
         this.activationVerifier = JWT.require(algorithm)
                 .withIssuer(ACTIVATION_ISSUER)
+                .build();
+
+        this.resetVerifier = JWT.require(algorithm)
+                .withIssuer(RESET_ISSUER)
+                .withClaimPresence("exp")
+                .withClaimPresence("sub")
+                .withClaimPresence("verzija")
                 .build();
     }
 
@@ -76,5 +86,29 @@ public class JwtTokenUtil {
 
     public String proveriAktivacioniToken(String token) {
         return activationVerifier.verify(token).getSubject();
+    }
+
+    public String generisiTokenZaResetovanje(String korisnikId, String hesLozinke) {
+        Instant sada = Instant.now();
+        return JWT.create()
+                .withIssuer(RESET_ISSUER)
+                .withSubject(korisnikId)
+                .withClaim("verzija", verzijaLozinke(hesLozinke))
+                .withIssuedAt(sada)
+                .withExpiresAt(sada.plus(30, ChronoUnit.MINUTES))
+                .sign(algorithm);
+    }
+
+    public DecodedJWT proveriTokenZaResetovanje(String token) {
+        return resetVerifier.verify(token);
+    }
+
+    // Potpis se menja sa lozinkom, a BCrypt hes se ne salje u linku.
+    public String verzijaLozinke(String hesLozinke) {
+        byte[] potpis = algorithm.sign(
+                RESET_ISSUER.getBytes(StandardCharsets.UTF_8),
+                hesLozinke.getBytes(StandardCharsets.UTF_8)
+        );
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(potpis);
     }
 }
