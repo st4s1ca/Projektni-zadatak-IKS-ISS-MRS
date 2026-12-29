@@ -5,12 +5,22 @@ import { RouterModule, Routes } from '@angular/router';
 import { Profile } from './profile/profile.component';
 import { Pantry } from './profile/pantry/pantry.component';
 import { Login } from './auth/login/login.component';
+import { Register } from './auth/register/register.component';
+import { Activate } from './auth/activate/activate.component';
 import { authGuard } from './core/guards/auth.guard';
 
 const routes: Routes = [
   {
     path: 'login',
     component: Login
+  },
+  {
+    path: 'register',
+    component: Register
+  },
+  {
+    path: 'activate',
+    component: Activate
   },
   {
     path: 'profile',

@@ -4,6 +4,13 @@ export interface LoginRequest {
   lozinka: string;
 }
 
+export interface RegisterRequest extends LoginRequest {
+  email: string;
+  potvrdaLozinke: string;
+}
+
+export type RegistrationErrors = Partial<Record<keyof RegisterRequest, string>>;
+
 export type UserRole = 'USER' | 'ADMIN';
 
 export interface LoginResponse {

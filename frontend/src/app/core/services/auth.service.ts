@@ -5,7 +5,9 @@ import { Observable, tap } from 'rxjs';
 
 import {
   LoginRequest,
-  LoginResponse
+  LoginResponse,
+  RegisterRequest,
+  RegistrationErrors
 } from '../../shared/models/auth.model';
 
 @Injectable({
@@ -13,7 +15,7 @@ import {
 })
 export class AuthService {
 
-  private readonly apiUrl = 'http://localhost:8080/api/auth/login';
+  private readonly apiUrl = 'http://localhost:8080/api/auth';
   private readonly storageKey = 'cuisinecruise_auth';
 
   private readonly userState =
@@ -25,7 +27,7 @@ export class AuthService {
 
   login(data: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(
-      this.apiUrl,
+      `${this.apiUrl}/login`,
       data
     ).pipe(
       tap(response => {
@@ -37,6 +39,23 @@ export class AuthService {
         this.userState.set(response);
       })
     );
+  }
+
+  checkAvailability(
+    field: 'korisnickoIme' | 'email',
+    value: string
+  ): Observable<RegistrationErrors> {
+    return this.http.post<RegistrationErrors>(
+      `${this.apiUrl}/availability`, { [field]: value }
+    );
+  }
+
+  register(data: RegisterRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/register`, data);
+  }
+
+  activate(token: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/activate`, { token });
   }
 
   getToken(): string | null {

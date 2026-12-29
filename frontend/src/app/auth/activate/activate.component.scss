@@ -1,0 +1,6 @@
+@use '../login/login.component' as login;
+
+.login-card__footer a {
+  color: #345c49;
+  font-weight: 700;
+}
