@@ -41,7 +41,7 @@ public class NotifikacijaService {
 
         Korisnik korisnik = pronadjiKorisnika(korisnickoIme);
 
-        List<Notifikacija> notifikacije = notifikacijaRepository.findByPosiljalacIdOrderByDatumDescIdDesc(korisnik.getId());
+        List<Notifikacija> notifikacije = notifikacijaRepository.findByPosiljalacIdAndSistemskaFalseOrderByDatumDescIdDesc(korisnik.getId());
 
         return toDTOList(notifikacije);
     }
@@ -107,7 +107,8 @@ public class NotifikacijaService {
 
         NotifikacijaDTO dto = new NotifikacijaDTO(notifikacija.getId(), notifikacija.getPosiljalacId(), notifikacija.getPrimalacId(), notifikacija.getNaslov(), notifikacija.getPoruka(), notifikacija.getDatum(), notifikacija.getProcitana());
 
-        dto.setPosiljalac(korisnickaImena.get(notifikacija.getPosiljalacId()));
+        dto.setPosiljalac(notifikacija.isSistemska()
+                ? "System" : korisnickaImena.get(notifikacija.getPosiljalacId()));
         dto.setPrimalac(korisnickaImena.get(notifikacija.getPrimalacId()));
 
         return dto;
