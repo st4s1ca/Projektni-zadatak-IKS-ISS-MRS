@@ -52,10 +52,13 @@ public class SecurityConfig {
                                 HttpMethod.OPTIONS, "/**"
                         ).permitAll()
 
-                        // Prijava korisnika
+                        // Prijava, registracija i aktivacija naloga
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/auth/login"
+                                "/api/auth/login",
+                                "/api/auth/availability",
+                                "/api/auth/register",
+                                "/api/auth/activate"
                         ).permitAll()
 
                         // Javni pregled recepata

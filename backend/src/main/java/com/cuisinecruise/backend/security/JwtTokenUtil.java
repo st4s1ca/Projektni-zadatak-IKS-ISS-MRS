@@ -17,9 +17,11 @@ import java.time.temporal.ChronoUnit;
 public class JwtTokenUtil {
 
     private static final String ISSUER = "CuisineCruise";
+    private static final String ACTIVATION_ISSUER = "CuisineCruise-activation";
 
     private final Algorithm algorithm;
     private final JWTVerifier verifier;
+    private final JWTVerifier activationVerifier;
 
     public JwtTokenUtil(@Value("${JWT_SECRET}") String secret) {
 
@@ -33,6 +35,10 @@ public class JwtTokenUtil {
 
         this.verifier = JWT.require(algorithm)
                 .withIssuer(ISSUER)
+                .build();
+
+        this.activationVerifier = JWT.require(algorithm)
+                .withIssuer(ACTIVATION_ISSUER)
                 .build();
     }
 
@@ -55,5 +61,20 @@ public class JwtTokenUtil {
         DecodedJWT jwt = verifier.verify(token);
 
         return jwt.getSubject();
+    }
+
+    public String generisiAktivacioniToken(String korisnikId) {
+        Instant sada = Instant.now();
+
+        return JWT.create()
+                .withIssuer(ACTIVATION_ISSUER)
+                .withSubject(korisnikId)
+                .withIssuedAt(sada)
+                .withExpiresAt(sada.plus(1, ChronoUnit.DAYS))
+                .sign(algorithm);
+    }
+
+    public String proveriAktivacioniToken(String token) {
+        return activationVerifier.verify(token).getSubject();
     }
 }
