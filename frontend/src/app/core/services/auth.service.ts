@@ -7,7 +7,8 @@ import {
   LoginRequest,
   LoginResponse,
   RegisterRequest,
-  RegistrationErrors
+  RegistrationErrors,
+  ResetPasswordRequest
 } from '../../shared/models/auth.model';
 
 @Injectable({
@@ -56,6 +57,14 @@ export class AuthService {
 
   activate(token: string): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/activate`, { token });
+  }
+
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/forgot-password`, { email });
+  }
+
+  resetPassword(data: ResetPasswordRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/reset-password`, data);
   }
 
   getToken(): string | null {

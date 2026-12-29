@@ -11,6 +11,14 @@ export interface RegisterRequest extends LoginRequest {
 
 export type RegistrationErrors = Partial<Record<keyof RegisterRequest, string>>;
 
+export interface ResetPasswordRequest {
+  token: string;
+  novaLozinka: string;
+  potvrdaNoveLozinke: string;
+}
+
+export type ResetPasswordErrors = Partial<Record<keyof ResetPasswordRequest, string>>;
+
 export type UserRole = 'USER' | 'ADMIN';
 
 export interface LoginResponse {

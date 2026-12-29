@@ -158,6 +158,19 @@
   }
 }
 
+.login-form__password-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+
+  a {
+    color: #345c49;
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
 .login-form__error {
   color: #a32e36;
   font-size: 12px;
