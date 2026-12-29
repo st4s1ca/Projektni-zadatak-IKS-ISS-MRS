@@ -23,7 +23,7 @@ export class AdminTableComponent<T extends { id: string | number }> {
   readonly cells = contentChild.required<TemplateRef<{ $implicit: T }>>(TemplateRef);
 
   //broj redova u tabeli!! broj stavki
-  readonly pageSize = 10;
+  readonly pageSize = 5;
 
   private readonly collator = new Intl.Collator('sr-Latn', {
     numeric: true,
