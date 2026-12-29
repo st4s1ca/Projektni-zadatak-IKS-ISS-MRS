@@ -2,9 +2,7 @@ package com.cuisinecruise.backend.model;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Entity
 @Table(name = "notifikacija")
@@ -32,6 +30,9 @@ public class Notifikacija {
     @Column(nullable = false)
     private Boolean procitana;
 
+    @Column(name="sistemska", nullable = false)
+    private boolean sistemska;
+
     public Notifikacija(){}
 
     public Notifikacija(String posiljalacId, String primalacId, String naslov, String poruka) {
@@ -43,6 +44,14 @@ public class Notifikacija {
         this.datum = LocalDateTime.now();
         this.procitana = false;
     }
+
+    public static Notifikacija sistemska(String primalacId, String naslov, String poruka) {
+        Notifikacija rezultat = new Notifikacija(primalacId, primalacId, naslov, poruka);
+        rezultat.sistemska = true;
+        return rezultat;
+    }
+
+    public boolean isSistemska() { return sistemska; }
 
     public Long getId() {
         return id;
