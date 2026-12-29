@@ -29,13 +29,34 @@
 }
 
 .recipe-created {
-  margin: 0 0 20px;
-  padding: 14px 18px;
-  border: 1px solid #a7c9aa;
-  border-radius: 12px;
-  background: #eef8ed;
-  color: #285d3c;
+  position: fixed;
+  bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 15px 24px;
+  border: 1px solid #c5d9c9;
+  border-radius: 14px;
+  background: #eaf3e7;
+  color: #27533b;
+  font-size: 14px;
   font-weight: 600;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: recipe-toast 3s ease-in-out forwards;
+  }
+}
+
+@keyframes recipe-toast {
+  0%, 100% { opacity: 0; transform: translate(-50%, 15px); }
+  10%, 90% { opacity: 1; transform: translate(-50%, 0); }
 }
 
 .recipe-details-card {
