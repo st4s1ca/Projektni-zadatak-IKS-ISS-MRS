@@ -25,7 +25,25 @@ export interface ReceptResponse {
   tipIshraneId?: number | null;
 }
 
-export interface ReceptDetaljiResponse extends ReceptResponse {
+interface DodatniPodaci {
+  drzava: string | null;
+  regionPorekla: string | null;
+  grad: string | null;
+  sirina: number | null;
+  duzina: number | null;
+  prica: string | null;
+  videoLink: string | null;
+}
+
+export interface ReceptFajlovi {
+  glavna?: File;
+  fotografije: File[];
+  video?: File;
+}
+
+export interface ReceptDetaljiResponse extends ReceptResponse, DodatniPodaci {
+  fotografije: string[];
+  videoUrl: string | null;
   autorId: string;
   opis: string | null;
   brojPorcija: number;
@@ -43,6 +61,11 @@ export interface IzmenaReceptaRequest {
   tipObrokaId?: number;
   tipIshraneId?: number;
   sastojci: RecipeIngredientRequest[];
+  dodaci?: DodatniPodaci & {
+    ukloniGlavnu: boolean;
+    fotografije: (string | null)[];
+    ukloniVideo: boolean;
+  };
 }
 
 export interface KreiranjeReceptaRequest extends IzmenaReceptaRequest {
@@ -100,17 +123,28 @@ export class RecipeService {
     );
   }
 
+  private recipeBody(data: IzmenaReceptaRequest, files?: ReceptFajlovi): IzmenaReceptaRequest | FormData {
+    if (!files || (!files.glavna && !files.video && !files.fotografije.length)) return data;
+    const body = new FormData();
+    body.append('recept', new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    if (files.glavna) body.append('glavna', files.glavna);
+    for (const photo of files.fotografije) body.append('fotografije', photo);
+    if (files.video) body.append('video', files.video);
+    return body;
+  }
+
   createRecipe(
-    data: KreiranjeReceptaRequest
+    data: KreiranjeReceptaRequest,
+    files?: ReceptFajlovi
   ): Observable<ReceptDetaljiResponse> {
     return this.http.post<ReceptDetaljiResponse>(
       this.apiUrl,
-      data
+      this.recipeBody(data, files)
     );
   }
 
-  updateRecipe(id: number, data: IzmenaReceptaRequest): Observable<ReceptDetaljiResponse> {
-    return this.http.put<ReceptDetaljiResponse>(`${this.apiUrl}/${id}`, data);
+  updateRecipe(id: number, data: IzmenaReceptaRequest, files?: ReceptFajlovi): Observable<ReceptDetaljiResponse> {
+    return this.http.put<ReceptDetaljiResponse>(`${this.apiUrl}/${id}`, this.recipeBody(data, files));
   }
 
   deleteRecipe(id: number): Observable<void> {

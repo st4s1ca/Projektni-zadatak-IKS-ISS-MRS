@@ -5,6 +5,10 @@
       ← Back to recipes
     </a>
 
+    @if (showCreatedMessage()) {
+      <p class="recipe-created" role="status">Recipe successfully created!</p>
+    }
+
     @if (isLoading) {
       <p>Loading recipe...</p>
     } @else if (errorMessage) {
@@ -63,6 +67,47 @@
         </div>
 
       </article>
+
+      @if (currentRecipe.fotografije.length || currentRecipe.videoUrl || currentRecipe.videoLink) {
+        <section class="recipe-extras" aria-label="Recipe photos and video">
+          @if (currentRecipe.fotografije.length) {
+            <h2>Photos</h2>
+            <div class="recipe-gallery">
+              @for (photo of currentRecipe.fotografije; track photo; let i = $index) {
+                <a [href]="photo" target="_blank" rel="noopener noreferrer">
+                  <img [src]="photo" loading="lazy" [alt]="currentRecipe.naziv + ' – photo ' + (i + 1)">
+                </a>
+              }
+            </div>
+          }
+          @if (currentRecipe.videoUrl) {
+            <h2>Recipe video</h2>
+            <video controls preload="metadata" [src]="currentRecipe.videoUrl" [attr.aria-label]="currentRecipe.naziv"></video>
+          } @else if (currentRecipe.videoLink) {
+            <a [href]="currentRecipe.videoLink" target="_blank" rel="noopener noreferrer">Watch recipe video ↗</a>
+          }
+        </section>
+      }
+
+      @if (currentRecipe.drzava || currentRecipe.regionPorekla || currentRecipe.grad || currentRecipe.prica) {
+        <section class="recipe-extras" aria-label="Recipe origin and story">
+          @if (currentRecipe.drzava || currentRecipe.regionPorekla || currentRecipe.grad) {
+            <h2>Recipe origin</h2>
+            <div>
+              <strong class="origin-place">
+                @for (place of [currentRecipe.grad, currentRecipe.regionPorekla, currentRecipe.drzava]; track $index) {
+                  @if (place) { <span>{{ place }}</span> }
+                }
+              </strong>
+              <p>Latitude {{ currentRecipe.sirina }} · Longitude {{ currentRecipe.duzina }}</p>
+            </div>
+          }
+          @if (currentRecipe.prica) {
+            <h2>Story behind the recipe</h2>
+            <p class="recipe-story">{{ currentRecipe.prica }}</p>
+          }
+        </section>
+      }
 
       <section class="recipe-ingredients" aria-label="Recipe ingredients">
         @if (editingIngredients && isAuthor) {
