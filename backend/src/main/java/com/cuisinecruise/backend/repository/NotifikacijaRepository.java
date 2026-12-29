@@ -14,7 +14,7 @@ public interface NotifikacijaRepository
     List<Notifikacija> findByPrimalacIdOrderByDatumDescIdDesc(
             String primalacId);
 
-    List<Notifikacija> findByPosiljalacIdOrderByDatumDescIdDesc(
+    List<Notifikacija> findByPosiljalacIdAndSistemskaFalseOrderByDatumDescIdDesc(
             String posiljalacId);
 
     Optional<Notifikacija> findByIdAndPrimalacId(

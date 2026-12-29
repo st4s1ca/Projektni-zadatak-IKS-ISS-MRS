@@ -17,6 +17,7 @@ import { CoreModule } from './core/core.module';
 
 import { App } from './app.component';
 import { Profile } from './profile/profile.component';
+import { Pantry } from './profile/pantry/pantry.component';
 import { Login } from './auth/login/login.component';
 
 import { authInterceptor } from './core/interceptors/auth.interceptor';
@@ -25,6 +26,7 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
   declarations: [
     App,
     Profile,
+    Pantry,
     Login
   ],
   imports: [

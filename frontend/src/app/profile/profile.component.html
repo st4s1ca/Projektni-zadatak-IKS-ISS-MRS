@@ -239,6 +239,17 @@
 
           </section>
 
+          @if (isOwnProfile) {
+            <a class="profile-pantry-link" routerLink="/pantry" aria-label="Open my pantry">
+              <span class="profile-pantry-link__symbol" aria-hidden="true">✦</span>
+              <span>
+                <strong>My pantry</strong>
+                <small>View your ingredients, quantities and expiry dates.</small>
+              </span>
+              <span class="profile-pantry-link__arrow" aria-hidden="true">→</span>
+            </a>
+          }
+
           <section class="profile-recipes" aria-labelledby="published-title">
             <div class="profile-recipes__header">
               <h3 id="published-title">

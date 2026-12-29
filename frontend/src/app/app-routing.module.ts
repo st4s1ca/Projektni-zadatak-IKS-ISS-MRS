@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { Profile } from './profile/profile.component';
+import { Pantry } from './profile/pantry/pantry.component';
 import { Login } from './auth/login/login.component';
 import { authGuard } from './core/guards/auth.guard';
 
@@ -14,6 +15,11 @@ const routes: Routes = [
   {
     path: 'profile',
     component: Profile,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'pantry',
+    component: Pantry,
     canActivate: [authGuard]
   },
   {

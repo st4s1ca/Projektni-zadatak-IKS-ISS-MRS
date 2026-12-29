@@ -989,3 +989,23 @@
     animation: none;
   }
 }
+
+/* S2-10: entry point to the signed-in user's private pantry. */
+.profile-pantry-link {
+  display: flex; align-items: center; gap: 18px;
+  margin: 28px 0; padding: 20px 24px;
+  border: 1px solid #cbd8bf; border-radius: 20px;
+  background: linear-gradient(115deg, #eaf0df, #fff9e9);
+  color: #345c49; text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.profile-pantry-link:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgba(52,92,73,.10); }
+.profile-pantry-link__symbol { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px; border-radius: 14px; background: #d8e7d3; font-size: 25px; }
+.profile-pantry-link strong, .profile-pantry-link small { display: block; }
+.profile-pantry-link strong { font-size: 18px; margin-bottom: 4px; }
+.profile-pantry-link small { font-size: 13px; line-height: 1.5; color: #6a604b; }
+.profile-pantry-link__arrow { margin-left: auto; font-size: 23px; }
+@media (max-width: 480px) {
+  .profile-pantry-link { padding: 15px; gap: 10px; }
+  .profile-pantry-link__symbol { width: 39px; height: 39px; flex-basis: 39px; }
+}
