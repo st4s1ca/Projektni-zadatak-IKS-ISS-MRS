@@ -46,4 +46,25 @@ public class EmailService {
 
         mailSender.send(poruka);
     }
+
+    public void posaljiEmailZaResetovanjeLozinke(String email, String token) {
+        if (posiljalac.isBlank()) {
+            throw new MailSendException("Adresa posiljaoca nije podesena.");
+        }
+
+        String link = adresaAplikacije + "/reset-password#" + token;
+        SimpleMailMessage poruka = new SimpleMailMessage();
+        poruka.setFrom(posiljalac);
+        poruka.setTo(email);
+        poruka.setSubject("Reset your CuisineCruise password");
+        poruka.setText("""
+                Open this link to choose a new password for your CuisineCruise account:
+                %s
+
+                The link expires in 30 minutes and can only be used once.
+                If you did not request a password reset, you can ignore this email.
+                """.formatted(link));
+
+        mailSender.send(poruka);
+    }
 }
