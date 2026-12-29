@@ -12,6 +12,13 @@ public record KreiranjeReceptaDTO(
         Long tipJelaId,
         Long tipObrokaId,
         Long tipIshraneId,
-        List<SastojakZahtevDTO> sastojci
+        List<SastojakZahtevDTO> sastojci,
+        DodatniPodaci dodaci
 ) {
+    public record DodatniPodaci(
+            String drzava, String regionPorekla, String grad,
+            Double sirina, Double duzina, String prica,
+            boolean ukloniGlavnu, List<String> fotografije,
+            boolean ukloniVideo, String videoLink
+    ) {}
 }

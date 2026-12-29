@@ -75,7 +75,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/uploads/profiles/**",
-                                "/uploads/comments/**"
+                                "/uploads/comments/**",
+                                "/uploads/recipes/**"
                         ).permitAll()
 
                         // Provera rada aplikacije

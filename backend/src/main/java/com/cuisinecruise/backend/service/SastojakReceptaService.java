@@ -104,7 +104,11 @@ public class SastojakReceptaService {
         return new ReceptDetaljiDTO(
                 recept.getId(), recept.getNaziv(), recept.getOpis(), recept.getBrojPorcija(),
                 recept.getTrajanjePripremeMinuti(), recept.getRegionAutora(), recept.getAutorId(),
-                recept.getImageUrl(), recept.getTipJelaId(), recept.getTipObrokaId(),
+                recept.getImageUrl(), List.copyOf(recept.getFotografije()),
+                recept.getVideoUrl(), recept.getVideoLink(), recept.getDrzava(),
+                recept.getRegionPorekla(), recept.getGrad(), recept.getSirina(),
+                recept.getDuzina(), recept.getPrica(),
+                recept.getTipJelaId(), recept.getTipObrokaId(),
                 recept.getTipIshraneId(),
                 sastojci.stream().map(this::toDTO).toList(),
                 NamirnicaService.alergeni(sastojci.stream()
