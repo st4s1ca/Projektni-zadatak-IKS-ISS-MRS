@@ -3,6 +3,8 @@ package com.cuisinecruise.backend.service;
 
 import com.cuisinecruise.backend.dto.IzmenaReceptaDTO;
 import com.cuisinecruise.backend.dto.KreiranjeReceptaDTO;
+import com.cuisinecruise.backend.dto.KreiranjeReceptaDTO.DodatniPodaci;
+import com.cuisinecruise.backend.service.ReceptMediaStorage.Fajlovi;
 import com.cuisinecruise.backend.dto.OcenaStatistikaDTO;
 import com.cuisinecruise.backend.dto.ReceptDetaljiDTO;
 import com.cuisinecruise.backend.dto.ReceptPretragaDTO;
@@ -22,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.net.URI;
 import java.security.Principal;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +43,7 @@ public class ReceptService {
     private final TipObrokaRepository tipObrokaRepository;
     private final TipIshraneRepository tipIshraneRepository;
     private final SastojakReceptaService sastojakService;
+    private final ReceptMediaStorage mediji;
 
     public ReceptService(
             ReceptRepository receptRepository,
@@ -48,7 +52,8 @@ public class ReceptService {
             TipJelaRepository tipJelaRepository,
             TipObrokaRepository tipObrokaRepository,
             TipIshraneRepository tipIshraneRepository,
-            SastojakReceptaService sastojakService) {
+            SastojakReceptaService sastojakService,
+            ReceptMediaStorage mediji) {
 
         this.receptRepository = receptRepository;
         this.korisnikRepository = korisnikRepository;
@@ -57,6 +62,7 @@ public class ReceptService {
         this.tipObrokaRepository = tipObrokaRepository;
         this.tipIshraneRepository = tipIshraneRepository;
         this.sastojakService = sastojakService;
+        this.mediji = mediji;
     }
 
     public List<Recept> getAll() {
@@ -147,6 +153,7 @@ public class ReceptService {
     @Transactional
     public ReceptDetaljiDTO kreirajRecept(
             KreiranjeReceptaDTO zahtev,
+            Fajlovi fajlovi,
             Principal principal) {
 
         Korisnik autor = pronadjiPrijavljenogKorisnika(principal);
@@ -172,6 +179,7 @@ public class ReceptService {
         postaviTipove(recept, zahtev.tipJelaId(), zahtev.tipObrokaId(), zahtev.tipIshraneId());
 
         recept.setAutorId(autor.getId());
+        postaviDodatke(recept, zahtev.dodaci(), fajlovi);
 
         receptRepository.save(recept);
         sastojakService.sacuvaj(recept, zahtev.sastojci());
@@ -182,6 +190,7 @@ public class ReceptService {
     public ReceptDetaljiDTO izmeniRecept(
             Long id,
             IzmenaReceptaDTO zahtev,
+            Fajlovi fajlovi,
             Principal principal) {
 
         Korisnik korisnik = pronadjiPrijavljenogKorisnika(principal);
@@ -220,6 +229,7 @@ public class ReceptService {
             postaviTipove(recept, zahtev.tipJelaId(), zahtev.tipObrokaId(), zahtev.tipIshraneId());
         }
 
+        postaviDodatke(recept, zahtev.dodaci(), fajlovi);
         sastojakService.sacuvaj(recept, zahtev.sastojci());
         return sastojakService.detalji(recept);
     }
@@ -235,7 +245,63 @@ public class ReceptService {
 
         proveriAutora(recept, korisnik);
 
+        mediji.ukloniPosleUpisa(recept.getImageUrl());
+        mediji.ukloniPosleUpisa(recept.getVideoUrl());
+        recept.getFotografije().forEach(mediji::ukloniPosleUpisa);
         receptRepository.delete(recept);
+    }
+
+    private void postaviDodatke(Recept recept, DodatniPodaci podaci, Fajlovi fajlovi) {
+        // Raniji JSON zahtevi, uključujući izmenu samo sastojaka, ne šalju dodatke.
+        if (podaci == null && fajlovi.prazni()) return;
+        if (podaci == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nedostaju podaci o medijima.");
+        }
+
+        String drzava = tekst(podaci.drzava(), 255);
+        String region = tekst(podaci.regionPorekla(), 255);
+        String grad = tekst(podaci.grad(), 255);
+        Double sirina = podaci.sirina();
+        Double duzina = podaci.duzina();
+        boolean imaPoreklo = drzava != null || region != null || grad != null;
+        if (imaPoreklo || sirina != null || duzina != null) {
+            if (!imaPoreklo || sirina == null || duzina == null
+                    || !Double.isFinite(sirina) || Math.abs(sirina) > 90
+                    || !Double.isFinite(duzina) || Math.abs(duzina) > 180) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Za poreklo unesite državu, region ili grad i obe ispravne koordinate.");
+            }
+        }
+        recept.setDrzava(drzava);
+        recept.setRegionPorekla(region);
+        recept.setGrad(grad);
+        recept.setSirina(sirina);
+        recept.setDuzina(duzina);
+        recept.setPrica(tekst(podaci.prica(), 10000));
+
+        String link = tekst(podaci.videoLink(), 2048);
+        if (link != null) {
+            try {
+                URI uri = URI.create(link);
+                if (uri.getHost() == null || uri.getUserInfo() != null
+                        || !("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))) {
+                    throw new IllegalArgumentException();
+                }
+            } catch (IllegalArgumentException ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Neispravan link ka videu.");
+            }
+        }
+        mediji.azuriraj(recept, podaci, fajlovi, link);
+    }
+
+    private String tekst(String vrednost, int maksimum) {
+        if (vrednost == null || vrednost.isBlank()) return null;
+        String tekst = vrednost.trim();
+        if (tekst.length() > maksimum) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Prekoračena dužina teksta. Dozvoljeno je do " + maksimum + " znakova.");
+        }
+        return tekst;
     }
 
     private void postaviTipove(Recept recept, Long tipJelaId, Long tipObrokaId, Long tipIshraneId) {

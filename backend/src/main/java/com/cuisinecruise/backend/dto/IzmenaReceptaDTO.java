@@ -12,6 +12,7 @@ public record IzmenaReceptaDTO(
         Long tipJelaId,
         Long tipObrokaId,
         Long tipIshraneId,
-        List<SastojakZahtevDTO> sastojci
+        List<SastojakZahtevDTO> sastojci,
+        KreiranjeReceptaDTO.DodatniPodaci dodaci
 ) {
 }

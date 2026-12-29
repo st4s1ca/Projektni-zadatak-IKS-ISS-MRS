@@ -278,6 +278,125 @@
           (ingredientsChange)="sastojci = $event"
         />
 
+        <section class="recipe-media" aria-labelledby="media-title">
+          <h2 id="media-title">Photos &amp; video</h2>
+          <p>Choose files or drag them into the boxes. JPG or PNG up to 3 MB each. Keep each upload under 80 MB in total.</p>
+          <div class="form-row">
+            <div class="media-drop" (dragover)="$event.preventDefault()" (drop)="dropMedia($event, 'main')">
+              <strong>Main photo</strong>
+              @if (mainPhoto) {
+                <img [src]="mainPhoto.url" alt="Main recipe photo">
+              }
+              <input #mainInput hidden type="file" accept="image/jpeg,image/png"
+                     (change)="addMedia(mainInput.files, 'main'); mainInput.value = ''">
+              <div>
+                <button type="button" [disabled]="isSaving()" (click)="mainInput.click()">
+                  {{ mainPhoto ? 'Replace photo' : 'Choose photo' }}
+                </button>
+                @if (mainPhoto) {
+                  <button type="button" [disabled]="isSaving()" (click)="removeMedia('main')">Remove</button>
+                }
+              </div>
+            </div>
+            <div class="media-drop" (dragover)="$event.preventDefault()" (drop)="dropMedia($event, 'gallery')">
+              <strong>Additional photos ({{ gallery.length }})</strong>
+              <input #galleryInput hidden type="file" multiple accept="image/jpeg,image/png"
+                     (change)="addMedia(galleryInput.files, 'gallery'); galleryInput.value = ''">
+              <button type="button" [disabled]="isSaving()" (click)="galleryInput.click()">Add photos</button>
+            </div>
+          </div>
+          @if (gallery.length) {
+            <div class="gallery">
+              @for (photo of gallery; track photo.url; let i = $index) {
+                <div class="media-drop" (dragover)="$event.preventDefault()" (drop)="dropMedia($event, 'gallery', i)">
+                  <img [src]="photo.url" [alt]="'Gallery photo ' + (i + 1)">
+                  <input #replacement hidden type="file" accept="image/jpeg,image/png"
+                         (change)="addMedia(replacement.files, 'gallery', i); replacement.value = ''">
+                  <div>
+                    <button type="button" [disabled]="isSaving()" (click)="replacement.click()"
+                            [attr.aria-label]="'Replace photo ' + (i + 1)">Replace</button>
+                    <button type="button" [disabled]="isSaving()" (click)="removeMedia('gallery', i)"
+                            [attr.aria-label]="'Remove photo ' + (i + 1)">Remove</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+          <div class="media-drop" (dragover)="$event.preventDefault()" (drop)="dropMedia($event, 'video')">
+            <strong>Recipe video · MP4 up to 50 MB</strong>
+            @if (video) {
+              <video [src]="video.url" controls preload="metadata" aria-label="Recipe video preview"></video>
+            }
+            <input #videoInput hidden type="file" accept="video/mp4"
+                   (change)="addMedia(videoInput.files, 'video'); videoInput.value = ''">
+            <div>
+              <button type="button" [disabled]="isSaving()" (click)="videoInput.click()">
+                {{ video || videoLink.trim() ? 'Replace with video file' : 'Choose video' }}
+              </button>
+              @if (video || videoLink.trim()) {
+                <button type="button" [disabled]="isSaving()" (click)="removeMedia('video')">Remove</button>
+              }
+            </div>
+          </div>
+          @if (!video) {
+            <div class="form-field">
+              <label for="videoLink">Or paste a video link</label>
+              <input id="videoLink" name="videoLink" type="url" maxlength="2048" placeholder="https://…"
+                     [(ngModel)]="videoLink" [disabled]="isSaving()">
+              @if (validVideoLink; as link) {
+                <a [href]="link" target="_blank" rel="noopener noreferrer">Preview video ↗</a>
+              } @else if (videoLink.trim()) {
+                <span class="field-error">Enter a valid HTTP or HTTPS link.</span>
+              }
+            </div>
+          }
+          @if (mediaError) {
+            <div class="form-alert form-alert--error" role="alert">
+              {{ mediaError }} The selection was ignored.
+              <button type="button" (click)="mediaError = ''">Dismiss</button>
+            </div>
+          }
+        </section>
+
+        <section class="recipe-origin" aria-labelledby="origin-title">
+          <h2 id="origin-title">Recipe origin &amp; story</h2>
+          <p>Optional. To add an origin, enter a country, region or city and both coordinates.</p>
+          <div class="form-field">
+            <label for="drzava">Country</label>
+            <input id="drzava" name="drzava" [(ngModel)]="drzava" maxlength="255" [disabled]="isSaving()">
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="regionPorekla">Region of origin</label>
+              <input id="regionPorekla" name="regionPorekla" [(ngModel)]="regionPorekla" maxlength="255" [disabled]="isSaving()">
+            </div>
+            <div class="form-field">
+              <label for="grad">City</label>
+              <input id="grad" name="grad" [(ngModel)]="grad" maxlength="255" [disabled]="isSaving()">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="sirina">Latitude</label>
+              <input id="sirina" name="sirina" type="number" step="any" min="-90" max="90"
+                     [(ngModel)]="sirina" placeholder="−90 to 90" [disabled]="isSaving()">
+            </div>
+            <div class="form-field">
+              <label for="duzina">Longitude</label>
+              <input id="duzina" name="duzina" type="number" step="any" min="-180" max="180"
+                     [(ngModel)]="duzina" placeholder="−180 to 180" [disabled]="isSaving()">
+            </div>
+          </div>
+          @if (invalidOrigin) {
+            <span class="field-error">Add a place, latitude (−90 to 90) and longitude (−180 to 180), or leave all origin fields empty.</span>
+          }
+          <div class="form-field">
+            <label for="prica">Story behind the recipe</label>
+            <textarea id="prica" name="prica" [(ngModel)]="prica" rows="4" maxlength="10000"
+                      placeholder="Where did this recipe come from?" [disabled]="isSaving()"></textarea>
+          </div>
+        </section>
+
         <p class="required-note">
           * Required fields
         </p>
@@ -292,6 +411,7 @@
           type="submit"
           class="submit-button"
           [disabled]="recipeForm.invalid ||
+                      invalidOrigin || invalidMedia ||
                       sastojci === null ||
                       isSaving() ||
                       isLoadingTypes() ||
@@ -348,25 +468,6 @@
                   (click)="confirmation.close(); onSubmit(recipeForm)">Save changes</button>
         </footer>
       </dialog>
-      }
-
-      @if (successMessage() && savedRecipe(); as recipe) {
-
-        <div class="form-alert form-alert--success" role="status">
-
-          <h2>{{ successMessage() }}</h2>
-
-          <p>
-            <strong>{{ recipe.naziv }}</strong>
-            has been created successfully.
-          </p>
-
-          <a [routerLink]="['/recipes', recipe.id]">
-            View saved recipe
-          </a>
-
-        </div>
-
       }
 
     </section>

@@ -1,10 +1,12 @@
+import { ViewportScroller } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   signal
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { RecipeCommentService } from '../../../../core/services/recipe-comment.service';
 import { CommentSort, RecipeComment } from '../../../../shared/models/recipe-comment.model';
@@ -23,6 +25,7 @@ import { RecipeIngredientRequest, unitLabels } from '../../../../shared/models/i
 })
 export class RecipeDetails implements OnInit {
   recipe: ReceptDetaljiResponse | null = null;
+  readonly showCreatedMessage = signal(false);
   readonly units = unitLabels;
   editingIngredients = false;
   draftIngredients: RecipeIngredientRequest[] | null = null;
@@ -49,8 +52,18 @@ export class RecipeDetails implements OnInit {
     private readonly recipeService: RecipeService,
     private readonly commentService: RecipeCommentService,
     public readonly authService: AuthService,
-    private readonly cdr: ChangeDetectorRef
-  ) {}
+    private readonly cdr: ChangeDetectorRef,
+    router: Router,
+    viewport: ViewportScroller,
+    destroyRef: DestroyRef
+  ) {
+    if (router.currentNavigation()?.extras.info === 'recipeCreated') {
+      viewport.scrollToPosition([0, 0]);
+      this.showCreatedMessage.set(true);
+      const timeout = setTimeout(() => this.showCreatedMessage.set(false), 3000);
+      destroyRef.onDestroy(() => clearTimeout(timeout));
+    }
+  }
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));

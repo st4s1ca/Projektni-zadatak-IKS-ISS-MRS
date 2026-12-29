@@ -1,11 +1,20 @@
 
 package com.cuisinecruise.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
+import org.hibernate.annotations.ListIndexBase;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Recept {
@@ -24,6 +33,26 @@ public class Recept {
 	private String regionAutora;
 	private String autorId;
 	private String imageUrl;
+
+	@JsonIgnore
+	@ElementCollection
+	@CollectionTable(name = "fotografija_recepta", joinColumns = @JoinColumn(name = "recept_id"))
+	@OrderColumn(name = "redni_broj")
+	@ListIndexBase(1)
+	@Column(name = "url", nullable = false, columnDefinition = "TEXT")
+	private List<String> fotografije = new ArrayList<>();
+
+	@Column(columnDefinition = "TEXT")
+	private String videoUrl;
+	@Column(columnDefinition = "TEXT")
+	private String videoLink;
+	private String drzava;
+	private String regionPorekla;
+	private String grad;
+	private Double sirina;
+	private Double duzina;
+	@Column(columnDefinition = "TEXT")
+	private String prica;
 
 	@Column(name = "moderisan", nullable = false)
 	private boolean moderisan;
@@ -124,6 +153,24 @@ public class Recept {
 	public void setImageUrl(String imageUrl) {
 		this.imageUrl = imageUrl;
 	}
+
+	public List<String> getFotografije() { return fotografije; }
+	public String getVideoUrl() { return videoUrl; }
+	public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
+	public String getVideoLink() { return videoLink; }
+	public void setVideoLink(String videoLink) { this.videoLink = videoLink; }
+	public String getDrzava() { return drzava; }
+	public void setDrzava(String drzava) { this.drzava = drzava; }
+	public String getRegionPorekla() { return regionPorekla; }
+	public void setRegionPorekla(String regionPorekla) { this.regionPorekla = regionPorekla; }
+	public String getGrad() { return grad; }
+	public void setGrad(String grad) { this.grad = grad; }
+	public Double getSirina() { return sirina; }
+	public void setSirina(Double sirina) { this.sirina = sirina; }
+	public Double getDuzina() { return duzina; }
+	public void setDuzina(Double duzina) { this.duzina = duzina; }
+	public String getPrica() { return prica; }
+	public void setPrica(String prica) { this.prica = prica; }
 
 	public Long getTipJelaId() {
 		return tipJelaId;

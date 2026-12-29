@@ -6,15 +6,18 @@ import com.cuisinecruise.backend.dto.KreiranjeReceptaDTO;
 import com.cuisinecruise.backend.dto.ReceptDetaljiDTO;
 import com.cuisinecruise.backend.dto.ReceptPretragaDTO;
 import com.cuisinecruise.backend.model.Recept;
+import com.cuisinecruise.backend.service.ReceptMediaStorage.Fajlovi;
 import com.cuisinecruise.backend.service.ReceptService;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URI;
@@ -60,13 +63,22 @@ public class ReceptController {
     }
 
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ReceptDetaljiDTO> kreirajRecept(
             @RequestBody KreiranjeReceptaDTO zahtev,
             Principal principal) {
+        return kreirajSaMedijima(zahtev, null, null, null, principal);
+    }
 
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ReceptDetaljiDTO> kreirajSaMedijima(
+            @RequestPart("recept") KreiranjeReceptaDTO zahtev,
+            @RequestPart(value = "glavna", required = false) MultipartFile glavna,
+            @RequestPart(value = "fotografije", required = false) List<MultipartFile> fotografije,
+            @RequestPart(value = "video", required = false) MultipartFile video,
+            Principal principal) {
         ReceptDetaljiDTO noviRecept = receptService
-                .kreirajRecept(zahtev, principal);
+                .kreirajRecept(zahtev, new Fajlovi(glavna, fotografije, video), principal);
 
         URI lokacija = URI.create(
                 "/api/recipes/" + noviRecept.id()
@@ -78,14 +90,24 @@ public class ReceptController {
     }
 
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ReceptDetaljiDTO> izmeniRecept(
             @PathVariable Long id,
             @RequestBody IzmenaReceptaDTO zahtev,
             Principal principal) {
+        return izmeniSaMedijima(id, zahtev, null, null, null, principal);
+    }
 
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ReceptDetaljiDTO> izmeniSaMedijima(
+            @PathVariable Long id,
+            @RequestPart("recept") IzmenaReceptaDTO zahtev,
+            @RequestPart(value = "glavna", required = false) MultipartFile glavna,
+            @RequestPart(value = "fotografije", required = false) List<MultipartFile> fotografije,
+            @RequestPart(value = "video", required = false) MultipartFile video,
+            Principal principal) {
         ReceptDetaljiDTO izmenjenRecept = receptService
-                .izmeniRecept(id, zahtev, principal);
+                .izmeniRecept(id, zahtev, new Fajlovi(glavna, fotografije, video), principal);
 
         return ResponseEntity.ok(izmenjenRecept);
     }
