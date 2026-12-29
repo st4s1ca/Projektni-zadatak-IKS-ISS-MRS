@@ -1,0 +1,19 @@
+@use '../login/login.component' as login;
+
+.login-card__header p {
+  overflow-wrap: anywhere;
+}
+
+.login-form__error button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.login-card__footer a {
+  color: #345c49;
+  font-weight: 700;
+}

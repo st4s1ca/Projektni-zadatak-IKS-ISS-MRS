@@ -1,0 +1,36 @@
+<section class="login-page">
+  <div class="login-page__container">
+    <div class="login-card">
+      <div class="login-card__header">
+        <span class="login-card__eyebrow">CUISINE CRUISE</span>
+
+        @if (activated()) {
+          <h1>Account activated</h1>
+          <p role="status">You can now sign in with your username or email address.</p>
+        } @else if (invalidLink()) {
+          <h1>Link unavailable</h1>
+          <p role="alert">This activation link is invalid, expired or already used.</p>
+        } @else {
+          <h1>Activate your account</h1>
+          <p>Confirm your email address to start using CuisineCruise.</p>
+        }
+      </div>
+
+      @if (!activated() && !invalidLink()) {
+        <div class="login-form">
+          @if (errorMessage()) {
+            <div class="login-form__alert" role="alert">{{ errorMessage() }}</div>
+          }
+          <button type="button" class="login-form__submit"
+                  (click)="activate()" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Activating…' : 'Activate account' }}
+          </button>
+        </div>
+      }
+
+      <div class="login-card__footer">
+        <a routerLink="/login">Sign in</a>
+      </div>
+    </div>
+  </div>
+</section>

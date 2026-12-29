@@ -3,18 +3,24 @@ package com.cuisinecruise.backend.controller;
 
 import com.cuisinecruise.backend.dto.LoginRequestDTO;
 import com.cuisinecruise.backend.dto.LoginResponseDTO;
+import com.cuisinecruise.backend.dto.RegistracijaDTO;
 import com.cuisinecruise.backend.model.Korisnik;
 import com.cuisinecruise.backend.repository.KorisnikRepository;
 import com.cuisinecruise.backend.security.JwtTokenUtil;
+import com.cuisinecruise.backend.service.RegistracijaService;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.MailException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -23,17 +29,58 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final KorisnikRepository korisnikRepository;
     private final JwtTokenUtil jwtTokenUtil;
+    private final RegistracijaService registracijaService;
 
     public AuthController(
             AuthenticationConfiguration authenticationConfiguration,
             KorisnikRepository korisnikRepository,
-            JwtTokenUtil jwtTokenUtil) {
+            JwtTokenUtil jwtTokenUtil,
+            RegistracijaService registracijaService) {
 
         this.authenticationManager =
                 authenticationConfiguration.getAuthenticationManager();
 
         this.korisnikRepository = korisnikRepository;
         this.jwtTokenUtil = jwtTokenUtil;
+        this.registracijaService = registracijaService;
+    }
+
+    @PostMapping("/availability")
+    public Map<String, String> proveriDostupnost(@RequestBody Map<String, String> zahtev) {
+        return registracijaService.proveriDostupnost(
+                zahtev.get("korisnickoIme"), zahtev.get("email")
+        );
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<Map<String, String>> registruj(@RequestBody RegistracijaDTO zahtev) {
+        try {
+            Map<String, String> greske = registracijaService.registruj(zahtev);
+            if (!greske.isEmpty()) {
+                return ResponseEntity.badRequest().body(greske);
+            }
+
+            return ResponseEntity.status(HttpStatus.CREATED).build();
+        } catch (DataIntegrityViolationException e) {
+            // Drugi zahtev je mogao da zauzme ime ili email posle provere.
+            Map<String, String> greske = registracijaService.proveriDostupnost(
+                    zahtev.korisnickoIme(), zahtev.email()
+            );
+            if (greske.isEmpty()) {
+                throw e;
+            }
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(greske);
+        } catch (MailException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+        }
+    }
+
+    @PostMapping("/activate")
+    public ResponseEntity<Void> aktiviraj(@RequestBody Map<String, String> zahtev) {
+        if (!registracijaService.aktiviraj(zahtev.get("token"))) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/login")

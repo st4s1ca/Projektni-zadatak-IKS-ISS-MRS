@@ -19,6 +19,8 @@ import { App } from './app.component';
 import { Profile } from './profile/profile.component';
 import { Pantry } from './profile/pantry/pantry.component';
 import { Login } from './auth/login/login.component';
+import { Register, AvailabilityValidator } from './auth/register/register.component';
+import { Activate } from './auth/activate/activate.component';
 
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 
@@ -27,7 +29,10 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
     App,
     Profile,
     Pantry,
-    Login
+    Login,
+    Register,
+    AvailabilityValidator,
+    Activate
   ],
   imports: [
     BrowserModule,

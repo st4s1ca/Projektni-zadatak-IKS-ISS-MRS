@@ -1,0 +1,118 @@
+<section class="login-page">
+  <div class="login-page__container">
+    <a routerLink="/" class="login-page__back">← Back to home</a>
+
+    <div class="login-card">
+      <div class="login-card__header">
+        <span class="login-card__eyebrow">CUISINE CRUISE</span>
+
+        @if (registered()) {
+          <h1>Check your email</h1>
+          <p role="status">
+            We sent an activation link to <strong>{{ data.email }}</strong>.
+            Confirm your email within 24 hours to sign in.
+          </p>
+        } @else {
+          <h1>Create an account</h1>
+          <p>Join CuisineCruise to save and share recipes.</p>
+        }
+      </div>
+
+      @if (!registered()) {
+        <form class="login-form" #registerForm="ngForm"
+              (ngSubmit)="onSubmit(registerForm)" novalidate>
+
+          <div class="login-form__field">
+            <label for="register-username">Username</label>
+            <input id="register-username" name="korisnickoIme" type="text"
+                   [(ngModel)]="data.korisnickoIme" #username="ngModel"
+                   placeholder="Choose a username" autocomplete="username"
+                   required maxlength="60" pattern=".*\S.*" appAvailable="korisnickoIme"
+                   [readOnly]="isSubmitting()"
+                   [attr.aria-invalid]="(username.dirty || username.touched) && username.invalid" />
+
+            @if (username.pending) {
+              <small role="status">Checking username…</small>
+            } @else if (username.hasError('checkFailed')) {
+              <small class="login-form__error">
+                Could not check username.
+                <button type="button" (click)="username.control.updateValueAndValidity()">Retry</button>
+              </small>
+            } @else if ((username.dirty || username.touched) && username.invalid) {
+              <small class="login-form__error">
+                {{ username.getError('server') || 'Enter a username.' }}
+              </small>
+            }
+          </div>
+
+          <div class="login-form__field">
+            <label for="register-email">Email address</label>
+            <input id="register-email" name="email" type="email"
+                   [(ngModel)]="data.email" #email="ngModel"
+                   placeholder="Enter your email" autocomplete="email"
+                   required email maxlength="254" pattern="[^@]+@[^@]+\.[^@]+" appAvailable="email"
+                   [readOnly]="isSubmitting()"
+                   [attr.aria-invalid]="(email.dirty || email.touched) && email.invalid" />
+
+            @if (email.pending) {
+              <small role="status">Checking email…</small>
+            } @else if (email.hasError('checkFailed')) {
+              <small class="login-form__error">
+                Could not check email.
+                <button type="button" (click)="email.control.updateValueAndValidity()">Retry</button>
+              </small>
+            } @else if ((email.dirty || email.touched) && email.invalid) {
+              <small class="login-form__error">
+                {{ email.getError('server') || 'Enter a valid email address.' }}
+              </small>
+            }
+          </div>
+
+          <div class="login-form__field">
+            <label for="register-password">Password</label>
+            <input id="register-password" name="lozinka" type="password"
+                   [(ngModel)]="data.lozinka" #password="ngModel"
+                   placeholder="At least 8 characters" autocomplete="new-password"
+                   required [readOnly]="isSubmitting()"
+                   [attr.aria-invalid]="(password.dirty || password.touched) && (!!passwordError || password.invalid)" />
+
+            @if ((password.dirty || password.touched) && (passwordError || password.invalid)) {
+              <small class="login-form__error">{{ passwordError || password.getError('server') }}</small>
+            }
+          </div>
+
+          <div class="login-form__field">
+            <label for="register-confirm">Confirm password</label>
+            <input id="register-confirm" name="potvrdaLozinke" type="password"
+                   [(ngModel)]="data.potvrdaLozinke" #confirm="ngModel"
+                   placeholder="Repeat your password" autocomplete="new-password"
+                   required [readOnly]="isSubmitting()"
+                   [attr.aria-invalid]="(confirm.dirty || confirm.touched) && (!passwordsMatch || confirm.invalid)" />
+
+            @if ((confirm.dirty || confirm.touched) && (!passwordsMatch || confirm.invalid)) {
+              <small class="login-form__error">
+                {{ confirm.getError('server') || (confirm.invalid ? 'Confirm your password.' : 'Passwords do not match.') }}
+              </small>
+            }
+          </div>
+
+          @if (errorMessage()) {
+            <div class="login-form__alert" role="alert">{{ errorMessage() }}</div>
+          }
+
+          <button type="submit" class="login-form__submit"
+                  [disabled]="!registerForm.valid || !!passwordError || !passwordsMatch || isSubmitting()">
+            {{ isSubmitting() ? 'Creating account…' : 'Create account' }}
+          </button>
+        </form>
+      }
+
+      <div class="login-card__footer">
+        <p>
+          @if (!registered()) { Already have an account? }
+          <a routerLink="/login">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
