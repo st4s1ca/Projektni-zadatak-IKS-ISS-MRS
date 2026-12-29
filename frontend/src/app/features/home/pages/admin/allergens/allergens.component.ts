@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { Observable, shareReplay, take } from 'rxjs';
-
+import { AdminColumn } from '../admin-table/admin-table.component';
 import { AllergenService } from '../../../../../core/services/allergen.service';
 import { Allergen } from '../../../../../shared/models/allergen.model';
 
@@ -12,6 +12,11 @@ import { Allergen } from '../../../../../shared/models/allergen.model';
   templateUrl: './allergens.component.html',
 })
 export class Allergens {
+
+  readonly columns: AdminColumn<Allergen>[] = [
+  { label: 'Naziv', value: row => row.name },
+  ];
+
   allergens$: Observable<Allergen[]>;
 
   allergenName = '';

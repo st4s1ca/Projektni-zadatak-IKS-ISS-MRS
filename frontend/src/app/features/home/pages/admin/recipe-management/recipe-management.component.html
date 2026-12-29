@@ -1,81 +1,68 @@
 <main class="admin-page">
   <div class="admin-container">
+
     <section class="admin-intro">
       <p class="admin-eyebrow">Administration · Recipes</p>
       <h1>Tipovi recepata i kategorije</h1>
-      <p class="admin-description">
-        Pregled tipova obroka, tipova jela i tipova ishrane
-        koji se koriste za klasifikaciju recepata na platformi.
-      </p>
+      <p class="admin-description">Pregled tipova obroka, tipova jela i tipova ishrane koji se koriste za klasifikaciju recepata na platformi.</p>
     </section>
 
-    <p class="admin-form-error" role="alert" *ngIf="loadError">
-      {{ loadError }}
-    </p>
+    <p class="admin-form-error" role="alert" *ngIf="loadError">{{ loadError }}</p>
 
-    <section class="recipe-types-grid" *ngIf="groups$ | async as groups">
-      <article class="recipe-type-card" *ngFor="let group of groups">
-        <h2>{{ group.title }}</h2>
-        <p class="recipe-type-card__description">{{ group.description }}</p>
+    @if (groups$ | async; as groups) {
 
-        <form class="admin-form" (ngSubmit)="save(group.key, group.types)">
-          <label [for]="'recipe-type-' + group.key">Naziv tipa</label>
-          <input
-            [id]="'recipe-type-' + group.key"
-            name="typeName"
-            type="text"
-            [(ngModel)]="forms[group.key].name"
-            maxlength="100"
-            required
-          />
+      <div class="type-tabs" role="group" aria-label="Tipovi recepata">
+        @for (group of groups; track group.key) {
+          <button type="button" [attr.aria-pressed]="activeGroup === group.key" (click)="activeGroup = group.key">
+            {{ group.title }} ({{ group.types.length }})
+          </button>
+        }
+      </div>
 
-          <p class="admin-form-error" role="alert" *ngIf="forms[group.key].error">
-            {{ forms[group.key].error }}
-          </p>
+      @for (group of groups; track group.key) {
+        @if (activeGroup === group.key) {
 
-          <div class="admin-actions">
-            <button type="submit" class="admin-crud-button">
-              {{ forms[group.key].editingId === null ? 'Dodaj tip' : 'Sačuvaj izmene' }}
-            </button>
-            <button
-              *ngIf="forms[group.key].editingId !== null"
-              type="button"
-              class="admin-crud-button admin-crud-button--secondary"
-              (click)="cancelEdit(group.key)"
-            >
-              Otkaži
-            </button>
-          </div>
-        </form>
+          <section class="admin-panel">
+            <h2>{{ group.title }}</h2>
 
-        <p *ngIf="group.types.length === 0" class="admin-panel__description">
-          Trenutno nema tipova u ovoj grupi.
-        </p>
+            <p class="recipe-type-card__description">{{ group.description }}</p>
 
-        <ul class="admin-list">
-          <li *ngFor="let type of group.types">
-            <span class="admin-list__name">{{ type.name }}</span>
-            <div class="admin-actions">
-              <button
-                type="button"
-                class="admin-crud-button admin-crud-button--secondary"
-                [attr.aria-label]="'Izmeni tip ' + type.name"
-                (click)="edit(type)"
-              >
-                Izmeni
-              </button>
-              <button
-                type="button"
-                class="admin-crud-button admin-crud-button--delete"
-                [attr.aria-label]="'Obriši tip ' + type.name"
-                (click)="delete(type)"
-              >
-                Obriši
-              </button>
-            </div>
-          </li>
-        </ul>
-      </article>
-    </section>
+            <form class="admin-form" (ngSubmit)="save(group.key, group.types)">
+              <label [for]="'recipe-type-' + group.key">Naziv tipa</label>
+
+              <input [id]="'recipe-type-' + group.key" name="typeName" type="text" [(ngModel)]="forms[group.key].name" maxlength="100" required />
+
+              <p class="admin-form-error" role="alert" *ngIf="forms[group.key].error">{{ forms[group.key].error }}</p>
+
+              <div class="admin-actions">
+                <button type="submit" class="admin-crud-button">
+                  {{ forms[group.key].editingId === null ? 'Dodaj tip' : 'Sačuvaj izmene' }}
+                </button>
+
+                <button *ngIf="forms[group.key].editingId !== null" type="button" class="admin-crud-button admin-crud-button--secondary" (click)="cancelEdit(group.key)">Otkaži</button>
+              </div>
+            </form>
+
+            <app-admin-table [rows]="group.types" [columns]="columns" [label]="group.title" emptyMessage="Trenutno nema tipova u ovoj grupi.">
+              <ng-template [adminRow]="group.types" let-type>
+                <td>
+                  <strong>{{ type.name }}</strong>
+                </td>
+
+                <td>
+                  <div class="admin-actions">
+                    <button type="button" class="admin-crud-button admin-crud-button--secondary" [attr.aria-label]="'Izmeni tip ' + type.name" (click)="edit(type)">Izmeni</button>
+
+                    <button type="button" class="admin-crud-button admin-crud-button--delete" [attr.aria-label]="'Obriši tip ' + type.name" (click)="delete(type)">Obriši</button>
+                  </div>
+                </td>
+              </ng-template>
+            </app-admin-table>
+
+          </section>
+        }
+      }
+    }
+
   </div>
 </main>

@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { catchError, EMPTY, map, startWith, Subject, switchMap } from 'rxjs';
-
+import { AdminColumn } from '../admin-table/admin-table.component';
 import { RecipeTypeService } from '../../../../../core/services/recipe-type.service';
 import {
   RecipeType,
@@ -21,6 +21,11 @@ interface RecipeTypeForm {
   templateUrl: './recipe-management.component.html',
 })
 export class RecipeManagement {
+  readonly columns: AdminColumn<RecipeType>[] = [
+  { label: 'Naziv', value: row => row.name },
+  ];
+
+activeGroup: RecipeTypeGroup = 'meal';
   private readonly groups: {
     key: RecipeTypeGroup;
     title: string;

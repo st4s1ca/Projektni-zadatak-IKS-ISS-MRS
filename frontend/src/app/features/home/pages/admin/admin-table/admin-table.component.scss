@@ -1,0 +1,87 @@
+:host {
+  display: block;
+  margin-top: 20px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--admin-border);
+  border-radius: 14px;
+  scroll-margin-top: 100px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+}
+
+th {
+  padding: 12px 14px;
+  background: var(--admin-green-light);
+  color: var(--admin-green);
+  white-space: nowrap;
+}
+
+th:last-child {
+  width: 1%;
+  min-width: 185px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  color: inherit;
+  background: transparent;
+}
+
+th button {
+  padding: 4px 0;
+}
+
+th button:hover {
+  text-decoration: underline;
+}
+
+tbody tr {
+  border-top: 1px solid var(--admin-border);
+}
+
+tbody tr:hover {
+  background: #fff5df;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 24px 16px;
+
+  button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 12px;
+    background: #fff3df;
+    color: #744834;
+    cursor: pointer;
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+      background: #f5d5b8;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  span {
+    font-weight: 600;
+    color: #744834;
+  }
+}
