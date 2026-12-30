@@ -3,6 +3,7 @@ import { catchError, finalize, Observable, of } from 'rxjs';
 import { AdminColumn } from '../admin-table/admin-table.component';
 import { CategorySuggestionService } from '../../../../../core/services/category-suggestion.service';
 import { IngredientCategoryService } from '../../../../../core/services/ingredient-category.service';
+import { englishUiError } from '../../../../../shared/models/utils/ui-messages';
 
 import {
   CategorySuggestion,
@@ -22,9 +23,9 @@ import {
 export class CategorySuggestions {
 
   readonly columns: AdminColumn<CategorySuggestion>[] = [
-  { label: 'Predlog', value: row => row.proposedName },
-  { label: 'Predložio', value: row => row.submittedBy },
-  { label: 'Datum', value: row => Date.parse(row.submittedAt), descending: true },
+  { label: 'Suggestion', value: row => row.proposedName },
+  { label: 'Submitted by', value: row => row.submittedBy },
+  { label: 'Date', value: row => Date.parse(row.submittedAt), descending: true },
   { label: 'Status', value: row => this.statusLabels[row.status] },
   ];
 
@@ -34,10 +35,10 @@ export class CategorySuggestions {
   readonly newStatus = SuggestionStatus.NOV;
 
   readonly statusLabels: Record<SuggestionStatus, string> = {
-    [SuggestionStatus.NOV]: 'Na čekanju',
-    [SuggestionStatus.PRIHVACEN]: 'Prihvaćen',
-    [SuggestionStatus.ODBIJEN]: 'Odbijen',
-    [SuggestionStatus.REGULISAN]: 'Predložena druga kategorija',
+    [SuggestionStatus.NOV]: 'Pending',
+    [SuggestionStatus.PRIHVACEN]: 'Accepted',
+    [SuggestionStatus.ODBIJEN]: 'Rejected',
+    [SuggestionStatus.REGULISAN]: 'Alternative suggested',
   };
 
   alternativeForId: string | null = null;
@@ -64,7 +65,7 @@ export class CategorySuggestions {
       catchError(error => {
         this.loadError = this.getErrorMessage(
           error,
-          'Nije moguće učitati predloge kategorija.'
+          'Unable to load category suggestions.'
         );
 
         return of([]);
@@ -79,7 +80,7 @@ export class CategorySuggestions {
       catchError(error => {
         this.categoriesError = this.getErrorMessage(
           error,
-          'Nije moguće učitati kategorije namirnica.'
+          'Unable to load ingredient categories.'
         );
 
         return of([]);
@@ -157,7 +158,7 @@ export class CategorySuggestions {
         error: (error: HttpErrorResponse) => {
           this.errorMessage = this.getErrorMessage(
             error,
-            'Došlo je do greške prilikom obrade predloga.'
+            'Unable to process the suggestion.'
           );
         }
       });
@@ -169,9 +170,9 @@ export class CategorySuggestions {
   ): string {
 
     if (typeof error.error === 'string' && error.error.trim()) {
-      return error.error;
+      return englishUiError(error.error, fallback);
     }
 
-    return error.error?.message || fallback;
+    return englishUiError(error.error?.message, fallback);
   }
 }

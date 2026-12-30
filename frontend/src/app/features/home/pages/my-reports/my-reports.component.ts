@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ReportSubmissionService } from '../../../../core/services/report-submission.service';
 import { ContentReportReceipt, ReportNotification, SubmissionStatus } from '../../../../shared/models/report-submission.model';
+import { translateReportDecision } from '../../../../shared/models/utils/system-notifications';
 
 @Component({
   selector: 'app-my-reports',
@@ -18,11 +19,13 @@ export class MyReports implements OnInit {
   successMessage = '';
 
   readonly labels: Record<SubmissionStatus, string> = {
-    NOVA: 'Nova', PRIHVACENA: 'Prihvaćena', ODBIJENA: 'Odbijena', POVUCENA: 'Povučena'
+    NOVA: 'New', PRIHVACENA: 'Accepted', ODBIJENA: 'Rejected', POVUCENA: 'Withdrawn'
   };
   readonly types: Record<string, string> = {
-    RECEPT: 'Recept', KOMENTAR: 'Komentar', FOTOGRAFIJA: 'Fotografija'
+    RECEPT: 'Recipe', KOMENTAR: 'Comment', FOTOGRAFIJA: 'Photo'
   };
+
+  readonly translateDecisionNotification = translateReportDecision;
 
   constructor(private readonly api: ReportSubmissionService,
               private readonly cdr: ChangeDetectorRef) {}
@@ -37,7 +40,7 @@ export class MyReports implements OnInit {
         this.cdr.markForCheck();
       },
       error: () => {
-        this.notificationError = 'Obaveštenja trenutno nisu dostupna.';
+        this.notificationError = 'Notifications are currently unavailable.';
         this.cdr.markForCheck();
       }
     });
@@ -55,8 +58,8 @@ export class MyReports implements OnInit {
       error: error => {
         this.loading = false;
         this.errorMessage = error.status === 401
-          ? 'Prijavi se ponovo da vidiš svoje prijave.'
-          : 'Prijave trenutno nisu dostupne.';
+          ? 'Please sign in again to view your reports.'
+          : 'Reports are currently unavailable.';
         this.cdr.markForCheck();
       }
     });
@@ -71,14 +74,14 @@ export class MyReports implements OnInit {
       next: updated => {
         this.reports = this.reports.map(item => item.id === updated.id ? updated : item);
         this.withdrawingId = null;
-        this.successMessage = `Prijava #${updated.id} je povučena i ostaje u istoriji.`;
+        this.successMessage = `Report #${updated.id} has been withdrawn and will remain in your history.`;
         this.cdr.markForCheck();
       },
       error: error => {
         this.withdrawingId = null;
         this.errorMessage = error.status === 409
-          ? 'Prijava je u međuvremenu obrađena. Osveži spisak.'
-          : 'Povlačenje nije uspelo.';
+          ? 'This report has already been reviewed. Refresh the list.'
+          : 'Unable to withdraw the report.';
         this.reloadKeepingMessage();
       }
     });

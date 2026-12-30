@@ -92,7 +92,7 @@
               <span class="notification-info">
 
                 <span class="notification-title">
-                  {{ notification.naslov }}
+                  {{ translateSystemNotificationTitle(notification.naslov) }}
 
                   @if (activeTab() === 'received' && !notification.procitana) {
                     <span class="unread-dot" role="img" aria-label="Unread"></span>
@@ -129,7 +129,7 @@
 
             @if (isSelected(notification.id)) {
               <div class="notification-content">
-                <p>{{ notification.poruka }}</p>
+                <p>{{ translateSystemNotificationBody(notification.naslov, notification.poruka) }}</p>
                 @if (readError()) {
                   <p class="error-message" role="alert">{{ readError() }}</p>
                   <button type="button" class="retry-button" (click)="markAsRead(notification.id)">Try again</button>

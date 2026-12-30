@@ -3,35 +3,35 @@
 
     <section class="admin-intro">
       <p class="admin-eyebrow">Administration · Ingredients</p>
-      <h1>Kategorije namirnica</h1>
-      <p class="admin-description">Organizacija namirnica u kategorije radi lakšeg unosa, pregleda i pretraživanja.</p>
+      <h1>Ingredient categories</h1>
+      <p class="admin-description">Organize ingredients into categories to make them easier to find and manage.</p>
     </section>
 
     <section class="admin-panel">
-      <h2>Dodavanje kategorije</h2>
+      <h2>Add category</h2>
 
-      <p class="admin-panel__description">Unesite naziv nove kategorije namirnica.</p>
+      <p class="admin-panel__description">Enter a name for the new ingredient category.</p>
 
       <form class="admin-form" (ngSubmit)="addCategory()">
-        <label for="categoryName">Naziv kategorije</label>
+        <label for="categoryName">Category name</label>
 
-        <input id="categoryName" type="text" name="categoryName" [(ngModel)]="categoryName" placeholder="Naziv nove kategorije" maxlength="100" required />
+        <input id="categoryName" type="text" name="categoryName" [(ngModel)]="categoryName" placeholder="New category name" maxlength="100" required />
 
         <p class="admin-form-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
 
         <div class="admin-actions">
-          <button type="submit" class="admin-crud-button">Dodaj kategoriju</button>
+          <button type="submit" class="admin-crud-button">Add category</button>
         </div>
       </form>
     </section>
 
     <section class="admin-panel category-list-panel">
-      <h2>Postojeće kategorije</h2>
+      <h2>Existing categories</h2>
 
-      <p class="admin-panel__description">Pregled kategorija koje su trenutno dostupne na platformi.</p>
+      <p class="admin-panel__description">Categories currently available on the platform.</p>
 
       @if (categories$ | async; as categories) {
-        <app-admin-table [rows]="categories" [columns]="columns" label="Kategorije namirnica" emptyMessage="Trenutno nema definisanih kategorija.">
+        <app-admin-table [rows]="categories" [columns]="columns" label="Ingredient categories" emptyMessage="No categories have been added yet.">
 
           <ng-template [adminRow]="categories" let-category>
             <td>
@@ -40,9 +40,9 @@
 
             <td>
               <div class="admin-actions">
-                <button type="button" class="admin-crud-button admin-crud-button--secondary" (click)="editCategory(category, editCategoryDialog)">Izmeni</button>
+                <button type="button" class="admin-crud-button admin-crud-button--secondary" (click)="editCategory(category, editCategoryDialog)">Edit</button>
 
-                <button type="button" class="admin-crud-button admin-crud-button--delete" (click)="deleteCategory(category)">Obriši</button>
+                <button type="button" class="admin-crud-button admin-crud-button--delete" (click)="deleteCategory(category)">Delete</button>
               </div>
             </td>
           </ng-template>
@@ -51,19 +51,19 @@
       }
     </section>
 
-    <dialog #editCategoryDialog class="admin-panel admin-edit-dialog" aria-labelledby="editCategoryTitle" (close)="cancelEdit()">      <h2 id="editCategoryTitle">Izmena kategorije</h2>
+    <dialog #editCategoryDialog class="admin-panel admin-edit-dialog" aria-labelledby="editCategoryTitle" (close)="cancelEdit()">      <h2 id="editCategoryTitle">Edit category</h2>
 
       <form class="admin-form" (ngSubmit)="saveEdit(editCategoryDialog)">
-        <label for="editingCategoryName">Naziv kategorije</label>
+        <label for="editingCategoryName">Category name</label>
 
         <input id="editingCategoryName" name="editingCategoryName" type="text" [(ngModel)]="editingCategoryName" maxlength="100" required autofocus />
 
         <p *ngIf="editErrorMessage" class="admin-form-error" role="alert">{{ editErrorMessage }}</p>
 
         <div class="admin-actions">
-          <button type="button" class="admin-crud-button admin-crud-button--secondary" (click)="editCategoryDialog.close()">Otkaži</button>
+          <button type="button" class="admin-crud-button admin-crud-button--secondary" (click)="editCategoryDialog.close()">Cancel</button>
 
-          <button type="submit" class="admin-crud-button">Sačuvaj izmene</button>
+          <button type="submit" class="admin-crud-button">Save changes</button>
         </div>
       </form>
     </dialog>

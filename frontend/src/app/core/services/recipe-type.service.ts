@@ -45,7 +45,7 @@ export class RecipeTypeService {
     const name = rawName.trim();
 
     if (!name) {
-      return throwError(() => new Error('Naziv tipa je obavezan.'));
+      return throwError(() => new Error('Type name is required.'));
     }
 
     const url = this.urlFor(group);

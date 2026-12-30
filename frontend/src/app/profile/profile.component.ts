@@ -1,3 +1,4 @@
+import { englishUiError } from '../shared/models/utils/ui-messages';
 
 import { Component, signal } from '@angular/core';
 import { NgForm } from '@angular/forms';
@@ -343,7 +344,7 @@ export class Profile {
         } else if (error.status === 0) {
           this.passwordError = 'Cannot connect to the server.';
         } else if (typeof error.error?.error === 'string') {
-          this.passwordError = error.error.error;
+          this.passwordError = englishUiError(error.error.error, 'Could not change your password. Please try again.');
         } else {
           this.passwordError = 'Could not change your password. Please try again.';
         }
@@ -492,7 +493,7 @@ export class Profile {
               : error.status === 0
                 ? 'Cannot connect to the server.'
                 : typeof error.error?.error === 'string'
-                  ? error.error.error
+                  ? englishUiError(error.error.error, 'Could not save profile changes.')
                   : 'Could not save profile changes.';
 
           this.saveError = profileUpdated

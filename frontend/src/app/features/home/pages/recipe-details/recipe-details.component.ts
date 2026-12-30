@@ -1,3 +1,4 @@
+import { englishUiError } from '../../../../shared/models/utils/ui-messages';
 import { ViewportScroller } from '@angular/common';
 import {
   ChangeDetectorRef,
@@ -136,8 +137,8 @@ export class RecipeDetails implements OnInit {
         this.savingIngredients.set(false);
       },
       error: error => {
-        this.ingredientError = error.error?.message ||
-          (error.status === 401 || error.status === 403
+        this.ingredientError = englishUiError(error.error?.message,
+          error.status === 401 || error.status === 403
             ? 'Please sign in as the author to update ingredients.'
             : 'Could not save ingredients. Please try again.');
         this.savingIngredients.set(false);

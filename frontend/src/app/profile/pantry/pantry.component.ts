@@ -1,3 +1,4 @@
+import { englishUiError } from '../../shared/models/utils/ui-messages';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -183,8 +184,8 @@ export class Pantry implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.saving.set(false);
-        this.formError.set(err.error?.message || err.error?.detail ||
-          'Could not save this pantry item. Please try again.');
+        this.formError.set(englishUiError(err.error?.message || err.error?.detail,
+          'Could not save this pantry item. Please try again.'));
       }
     });
   }

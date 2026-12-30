@@ -4,6 +4,7 @@ import { Observable, shareReplay, take } from 'rxjs';
 import { AdminColumn } from '../admin-table/admin-table.component';
 import { IngredientCategoryService } from '../../../../../core/services/ingredient-category.service';
 import { IngredientCategory } from '../../../../../shared/models/ingredient-category.model';
+import { englishUiError } from '../../../../../shared/models/utils/ui-messages';
 
 @Component({
   selector: 'app-ingredient-categories',
@@ -14,7 +15,7 @@ import { IngredientCategory } from '../../../../../shared/models/ingredient-cate
 export class IngredientCategories {
 
   readonly columns: AdminColumn<IngredientCategory>[] = [
-  { label: 'Naziv', value: row => row.name },
+  { label: 'Name', value: row => row.name },
   ];
   categories$: Observable<IngredientCategory[]>;
   categoryName = '';
@@ -35,7 +36,7 @@ export class IngredientCategories {
     this.errorMessage = '';
 
     if (!name) {
-      this.errorMessage = 'Naziv kategorije je obavezan.';
+      this.errorMessage = 'Category name is required.';
       return;
     }
 
@@ -46,7 +47,7 @@ export class IngredientCategories {
         );
 
         if (exists) {
-          this.errorMessage = 'Kategorija sa ovim nazivom već postoji.';
+          this.errorMessage = 'A category with this name already exists.';
           this.changeDetector.markForCheck();
           return;
         }
@@ -58,14 +59,14 @@ export class IngredientCategories {
           },
           error: (error: HttpErrorResponse) => {
             this.errorMessage = this.getErrorMessage(
-              error, 'Dodavanje kategorije nije uspelo.'
+              error, 'Unable to add the category.'
             );
             this.changeDetector.markForCheck();
           }
         });
       },
       error: () => {
-        this.errorMessage = 'Učitavanje kategorija nije uspelo.';
+        this.errorMessage = 'Unable to load categories.';
         this.changeDetector.markForCheck();
       }
     });
@@ -88,7 +89,7 @@ export class IngredientCategories {
     }
 
     if (!name) {
-      this.editErrorMessage = 'Naziv kategorije je obavezan.';
+      this.editErrorMessage = 'Category name is required.';
       return;
     }
 
@@ -100,7 +101,7 @@ export class IngredientCategories {
         );
 
         if (exists) {
-          this.editErrorMessage = 'Kategorija sa ovim nazivom već postoji.';
+          this.editErrorMessage = 'A category with this name already exists.';
           this.changeDetector.markForCheck();
           return;
         }
@@ -113,14 +114,14 @@ export class IngredientCategories {
           },
           error: (error: HttpErrorResponse) => {
             this.editErrorMessage = this.getErrorMessage(
-              error, 'Izmena kategorije nije uspela.'
+              error, 'Unable to update the category.'
             );
             this.changeDetector.markForCheck();
           }
         });
       },
       error: () => {
-        this.editErrorMessage = 'Učitavanje kategorija nije uspelo.';
+        this.editErrorMessage = 'Unable to load categories.';
         this.changeDetector.markForCheck();
       }
     });
@@ -128,7 +129,7 @@ export class IngredientCategories {
 
   deleteCategory(category: IngredientCategory): void {
     const confirmed = window.confirm(
-      `Da li ste sigurni da želite da obrišete kategoriju "${category.name}"?`
+      `Are you sure you want to delete the category "${category.name}"?`
     );
 
     if (!confirmed) {
@@ -147,7 +148,7 @@ export class IngredientCategories {
       },
       error: (error: HttpErrorResponse) => {
         this.errorMessage = this.getErrorMessage(
-          error, 'Brisanje kategorije nije uspelo.'
+          error, 'Unable to delete the category.'
         );
         this.changeDetector.markForCheck();
       }
@@ -173,6 +174,6 @@ export class IngredientCategories {
 
   private getErrorMessage(error: HttpErrorResponse, fallback: string): string {
     const message = error.error?.error;
-    return typeof message === 'string' ? message : fallback;
+    return englishUiError(message, fallback);
   }
 }

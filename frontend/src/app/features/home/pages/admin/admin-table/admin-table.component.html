@@ -7,19 +7,19 @@
       <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
     </svg>
 
-    <input #searchInput type="text" placeholder="Pretraži..." [attr.aria-label]="'Pretraži: ' + label()" [value]="searchQuery()" (input)="onSearch(searchInput.value)" />
+    <input #searchInput type="text" placeholder="Search..." [attr.aria-label]="'Search: ' + label()" [value]="searchQuery()" (input)="onSearch(searchInput.value)" />
 
     @if (searchQuery()) {
-      <button type="button" class="clear-search" aria-label="Obriši pretragu" (click)="clearSearch(); searchInput.focus()">×</button>
+      <button type="button" class="clear-search" aria-label="Clear search" (click)="clearSearch(); searchInput.focus()">×</button>
     }
 
   </div>
 
   <span class="results-count" aria-live="polite">
     @if (searchQuery().trim()) {
-      Pronađeno: {{ filteredRows().length }} od {{ rows().length }}
+      Found: {{ filteredRows().length }} of {{ rows().length }}
     } @else {
-      Ukupno: {{ rows().length }}
+      Total: {{ rows().length }}
     }
   </span>
 
@@ -41,7 +41,7 @@
             </th>
           }
 
-          <th scope="col">Akcije</th>
+          <th scope="col">Actions</th>
         </tr>
       </thead>
 
@@ -58,11 +58,11 @@
 
   @if (totalPages() > 1) {
     <nav class="pagination" [attr.aria-label]="label()">
-      <button type="button" (click)="goToPage(page() - 1, container)" [disabled]="page() === 0">Prethodna</button>
+      <button type="button" (click)="goToPage(page() - 1, container)" [disabled]="page() === 0">Previous</button>
 
-      <span aria-live="polite">Strana {{ page() + 1 }} od {{ totalPages() }}</span>
+      <span aria-live="polite">Page {{ page() + 1 }} of {{ totalPages() }}</span>
 
-      <button type="button" (click)="goToPage(page() + 1, container)" [disabled]="page() + 1 >= totalPages()">Sledeća</button>
+      <button type="button" (click)="goToPage(page() + 1, container)" [disabled]="page() + 1 >= totalPages()">Next</button>
     </nav>
   }
 
@@ -72,9 +72,9 @@
     @if (rows().length === 0) {
       <p>{{ emptyMessage() }}</p>
     } @else {
-      <p>Nema rezultata za unetu pretragu.</p>
+      <p>No results match your search.</p>
 
-      <button type="button" class="reset-search" (click)="clearSearch(); searchInput.focus()">Obriši pretragu</button>
+      <button type="button" class="reset-search" (click)="clearSearch(); searchInput.focus()">Clear search</button>
     }
   </div>
 

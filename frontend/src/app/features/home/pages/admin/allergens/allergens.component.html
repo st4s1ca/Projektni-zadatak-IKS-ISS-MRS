@@ -3,34 +3,34 @@
 
     <section class="admin-intro">
       <p class="admin-eyebrow">Administration · Food safety</p>
-      <h1>Alergeni</h1>
-      <p class="admin-description">Pregled i održavanje liste alergena prisutnih u receptima.</p>
+      <h1>Allergens</h1>
+      <p class="admin-description">View and manage allergens used in recipes.</p>
     </section>
 
     <section class="admin-panel">
-      <h2>Dodavanje alergena</h2>
+      <h2>Add allergen</h2>
 
       <form class="admin-form" (ngSubmit)="addAllergen()">
-        <label for="allergenName">Naziv alergena</label>
+        <label for="allergenName">Allergen name</label>
 
         <input id="allergenName" name="allergenName" type="text" [(ngModel)]="allergenName" maxlength="100" required />
 
         <p class="admin-form-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
 
         <div class="admin-actions">
-          <button type="submit" class="admin-crud-button">Dodaj alergen</button>
+          <button type="submit" class="admin-crud-button">Add allergen</button>
         </div>
       </form>
     </section>
 
     <section class="admin-panel allergen-list-panel">
-      <h2>Registrovani alergeni</h2>
+      <h2>Registered allergens</h2>
 
       <p class="admin-form-error" *ngIf="listErrorMessage" role="alert">{{ listErrorMessage }}</p>
 
       @if (allergens$ | async; as allergens) {
 
-        <app-admin-table [rows]="allergens" [columns]="columns" label="Alergeni" emptyMessage="Trenutno nema registrovanih alergena.">
+        <app-admin-table [rows]="allergens" [columns]="columns" label="Allergens" emptyMessage="No allergens have been added yet.">
 
           <ng-template [adminRow]="allergens" let-allergen>
             <td>
@@ -39,9 +39,9 @@
 
             <td>
               <div class="admin-actions">
-                <button type="button" class="admin-crud-button admin-crud-button--secondary" [attr.aria-label]="'Izmeni alergen ' + allergen.name" (click)="editAllergen(allergen, editDialog)">Izmeni</button>
+                <button type="button" class="admin-crud-button admin-crud-button--secondary" [attr.aria-label]="'Edit allergen ' + allergen.name" (click)="editAllergen(allergen, editDialog)">Edit</button>
 
-                <button type="button" class="admin-crud-button admin-crud-button--delete" [attr.aria-label]="'Obriši alergen ' + allergen.name" (click)="deleteAllergen(allergen)">Obriši</button>
+                <button type="button" class="admin-crud-button admin-crud-button--delete" [attr.aria-label]="'Delete allergen ' + allergen.name" (click)="deleteAllergen(allergen)">Delete</button>
               </div>
             </td>
           </ng-template>
@@ -52,19 +52,19 @@
     </section>
 
     <dialog #editDialog class="admin-panel admin-edit-dialog" aria-labelledby="editAllergenTitle" (close)="resetEdit()">
-      <h2 id="editAllergenTitle">Izmena alergena</h2>
+      <h2 id="editAllergenTitle">Edit allergen</h2>
 
       <form class="admin-form" (ngSubmit)="saveEdit(editDialog)">
-        <label for="editingAllergenName">Naziv alergena</label>
+        <label for="editingAllergenName">Allergen name</label>
 
         <input id="editingAllergenName" name="editingAllergenName" type="text" [(ngModel)]="editingAllergenName" maxlength="100" required autofocus />
 
         <p class="admin-form-error" *ngIf="editErrorMessage" role="alert">{{ editErrorMessage }}</p>
 
         <div class="admin-actions">
-          <button type="button" class="admin-crud-button admin-crud-button--secondary" (click)="editDialog.close()">Otkaži</button>
+          <button type="button" class="admin-crud-button admin-crud-button--secondary" (click)="editDialog.close()">Cancel</button>
 
-          <button type="submit" class="admin-crud-button">Sačuvaj izmene</button>
+          <button type="submit" class="admin-crud-button">Save changes</button>
         </div>
       </form>
     </dialog>

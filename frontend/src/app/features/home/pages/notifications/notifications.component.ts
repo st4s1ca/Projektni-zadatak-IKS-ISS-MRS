@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 
 import { NotificationService } from '../../../../core/services/notification.service';
 import { Notification } from '../../../../shared/models/notification.model';
+import { translateSystemNotificationTitle, translateSystemNotificationBody } from '../../../../shared/models/utils/system-notifications';
 
 @Component({
   selector: 'app-notifications',
@@ -12,6 +13,9 @@ import { Notification } from '../../../../shared/models/notification.model';
   styleUrl: './notifications.component.scss'
 })
 export class Notifications implements OnInit {
+
+  readonly translateSystemNotificationTitle = translateSystemNotificationTitle;
+  readonly translateSystemNotificationBody = translateSystemNotificationBody;
 
   private readonly notificationService = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);

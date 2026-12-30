@@ -5,6 +5,7 @@ import { catchError, EMPTY, map, startWith, Subject, switchMap } from 'rxjs';
 
 import { RecipeTypeService } from '../../../../../core/services/recipe-type.service';
 import { RecipeType, RecipeTypeGroup } from '../../../../../shared/models/recipe-type.model';
+import { englishUiError } from '../../../../../shared/models/utils/ui-messages';
 
 interface RecipeTypeForm {
   name: string;
@@ -21,7 +22,7 @@ interface RecipeTypeForm {
 export class RecipeManagement {
 
   readonly columns: AdminColumn<RecipeType>[] = [
-    { label: 'Naziv', value: row => row.name },
+    { label: 'Name', value: row => row.name },
   ];
 
   activeGroup: RecipeTypeGroup = 'meal';
@@ -33,18 +34,18 @@ export class RecipeManagement {
   }[] = [
     {
       key: 'meal',
-      title: 'Tipovi obroka',
-      description: 'Klasifikacija prema vrsti obroka.',
+      title: 'Meal types',
+      description: 'Organize recipes by meal.',
     },
     {
       key: 'dish',
-      title: 'Tipovi jela',
-      description: 'Klasifikacija prema vrsti jela.',
+      title: 'Dish types',
+      description: 'Organize recipes by dish type.',
     },
     {
       key: 'diet',
-      title: 'Tipovi ishrane',
-      description: 'Klasifikacija prema načinu ishrane.',
+      title: 'Diet types',
+      description: 'Organize recipes by dietary preference.',
     },
   ];
 
@@ -75,7 +76,7 @@ export class RecipeManagement {
 
         return recipeTypeService.getAll().pipe(
           catchError(() => {
-            this.loadError = 'Učitavanje tipova recepata nije uspelo.';
+            this.loadError = 'Unable to load recipe types.';
             this.changeDetector.markForCheck();
 
             return EMPTY;
@@ -114,14 +115,14 @@ export class RecipeManagement {
     form.error = '';
 
     if (!name) {
-      form.error = 'Naziv tipa je obavezan.';
+      form.error = 'Type name is required.';
       return;
     }
 
     const duplicate = types.some(type => type.id !== form.editingId && type.name.toLowerCase() === name.toLowerCase());
 
     if (duplicate) {
-      form.error = 'Tip sa ovim nazivom već postoji.';
+      form.error = 'A type with this name already exists.';
       return;
     }
 
@@ -137,13 +138,13 @@ export class RecipeManagement {
       },
       error: (error: unknown) => {
         this.saving = false;
-        this.showError(form, error, 'Čuvanje tipa nije uspelo.');
+        this.showError(form, error, 'Unable to save the type.');
       },
     });
   }
 
   delete(type: RecipeType): void {
-    if (!window.confirm(`Da li želite da obrišete tip „${type.name}“?`)) {
+    if (!window.confirm(`Do you want to delete the type „${type.name}“?`)) {
       return;
     }
 
@@ -156,7 +157,7 @@ export class RecipeManagement {
         this.reloadTypes.next();
       },
       error: (error: unknown) => {
-        this.showError(form, error, 'Brisanje tipa nije uspelo.');
+        this.showError(form, error, 'Unable to delete the type.');
       },
     });
   }
@@ -165,9 +166,9 @@ export class RecipeManagement {
     form.error = fallback;
 
     if (error instanceof HttpErrorResponse && typeof error.error?.error === 'string') {
-      form.error = error.error.error;
+      form.error = englishUiError(error.error.error, fallback);
     } else if (error instanceof Error && !(error instanceof HttpErrorResponse)) {
-      form.error = error.message;
+      form.error = englishUiError(error.message, fallback);
     }
 
     this.changeDetector.markForCheck();
