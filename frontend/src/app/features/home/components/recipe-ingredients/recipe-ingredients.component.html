@@ -22,6 +22,19 @@
   </div>
 }
 
+@if (ready) {
+
+  <p>
+    Can't find a suitable ingredient category?
+    <button type="button" class="suggest-link" [disabled]="disabled || catalogLoading() || submitting()" (click)="openSuggestion(suggestionDialog)">Suggest a new one</button>
+  </p>
+
+  @if (suggestionSuccess()) {
+    <p role="status">{{ suggestionSuccess() }}</p>
+  }
+
+}
+
 @if (loading() || requestedQuery !== query.trim()) {
   <p role="status">Loading ingredients...</p>
 } @else if (error()) {
@@ -114,3 +127,43 @@
   </div>
   <p>Automatically determined from selected ingredients.</p>
 }
+
+<dialog #suggestionDialog class="suggestion-dialog" aria-labelledby="suggestion-title" (cancel)="submitting() && $event.preventDefault()">
+
+  <h2 id="suggestion-title">Suggest a new category</h2>
+
+  <label for="suggestion-ingredient">Ingredient</label>
+
+  <select id="suggestion-ingredient" [(ngModel)]="selectedIngredientId" [ngModelOptions]="{ standalone: true }" [disabled]="catalogLoading() || submitting()">
+
+    <option [ngValue]="null" disabled>{{ catalogLoading() ? 'Loading...' : 'Select an ingredient' }}</option>
+
+    @for (item of catalog(); track item.id) {
+      <option [ngValue]="item.id">{{ item.naziv }} — {{ item.nazivKategorije }}</option>
+    }
+
+  </select>
+
+  <label for="category-name">Suggested category name</label>
+
+  <input id="category-name" [(ngModel)]="proposedName" [ngModelOptions]="{ standalone: true }" maxlength="100" [disabled]="submitting()" (keydown.enter)="$event.preventDefault(); submitSuggestion(suggestionDialog)" />
+
+  <label for="suggestion-explanation">Explanation (optional)</label>
+
+  <textarea id="suggestion-explanation" rows="3" [(ngModel)]="explanation" [ngModelOptions]="{ standalone: true }" [disabled]="submitting()"></textarea>
+
+  @if (suggestionError()) {
+    <p role="alert" class="error">{{ suggestionError() }}</p>
+  }
+
+  <div class="suggestion-actions">
+
+    <button type="button" class="remove" [disabled]="submitting()" (click)="suggestionDialog.close()">Cancel</button>
+
+    <button type="button" [disabled]="disabled || submitting() || !catalog().length" (click)="submitSuggestion(suggestionDialog)">
+      {{ submitting() ? 'Sending...' : 'Send suggestion' }}
+    </button>
+
+  </div>
+
+</dialog>

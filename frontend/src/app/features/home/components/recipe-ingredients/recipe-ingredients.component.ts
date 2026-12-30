@@ -12,6 +12,7 @@ import { Allergen } from '../../../../shared/models/allergen.model';
 import {
   Ingredient, MeasurementUnit, RecipeIngredientRequest, RecipeIngredientResponse, unitLabels
 } from '../../../../shared/models/ingredient.model';
+import { CategorySuggestionService } from '../../../../core/services/category-suggestion.service';
 
 interface IngredientRow {
   ingredient: Ingredient;
@@ -85,6 +86,18 @@ export class RecipeIngredientsComponent implements OnInit {
     }
     return [...unique.values()].sort((a, b) => a.name.localeCompare(b.name));
   });
+
+  private readonly suggestionService = inject(CategorySuggestionService);
+
+  readonly catalog = signal<Ingredient[]>([]);
+  readonly catalogLoading = signal(false);
+  readonly submitting = signal(false);
+  readonly suggestionError = signal('');
+  readonly suggestionSuccess = signal('');
+
+  selectedIngredientId: number | null = null;
+  proposedName = '';
+  explanation = '';
 
   query = '';
   requestedQuery = '';
@@ -202,4 +215,67 @@ export class RecipeIngredientsComponent implements OnInit {
       jedinica: row.unit
     })));
   }
+
+  openSuggestion(dialog: HTMLDialogElement): void {
+  this.selectedIngredientId = null;
+  this.proposedName = '';
+  this.explanation = '';
+  
+  this.suggestionError.set('');
+  this.suggestionSuccess.set('');
+  this.catalog.set([]);
+  this.catalogLoading.set(true);
+  
+  dialog.showModal();
+  
+  this.ingredientService.searchIngredients('').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    next: ingredients => {
+      this.catalog.set(ingredients);
+      this.catalogLoading.set(false);
+    
+      if (!ingredients.length) {
+        this.suggestionError.set('No ingredients available.');
+      }
+    },
+    error: () => {
+      this.catalogLoading.set(false);
+      this.suggestionError.set('Could not load ingredients. Close and try again.');
+    }
+  });
+}
+
+submitSuggestion(dialog: HTMLDialogElement): void {
+  if (this.disabled || this.submitting() || this.catalogLoading()) {
+    return;
+  }
+
+  const name = this.proposedName.trim();
+
+  if (this.selectedIngredientId === null) {
+    this.suggestionError.set('Select an ingredient.');
+    return;
+  }
+
+  if (!name || name.length > 100) {
+    this.suggestionError.set('Enter a category name of up to 100 characters.');
+    return;
+  }
+
+  this.suggestionError.set('');
+  this.submitting.set(true);
+
+  this.suggestionService.submit(this.selectedIngredientId, name, this.explanation.trim()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    next: () => {
+      this.submitting.set(false);
+      this.suggestionSuccess.set('“' + name + '” was submitted for review.');
+      dialog.close();
+    },
+    error: (error: HttpErrorResponse) => {
+      this.submitting.set(false);
+      this.suggestionError.set(error.error?.message || 'Could not submit the suggestion. Please try again.');
+    }
+  });
+}
+
+
 }

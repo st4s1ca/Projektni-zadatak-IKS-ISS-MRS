@@ -49,6 +49,10 @@ public class Namirnica {
         return kategorija;
     }
 
+    public void setKategorija(KategorijaNamirnice kategorija) {
+        this.kategorija = kategorija;
+    }
+
     public JedinicaMere getJedinicaMere() {
         return jedinicaMere;
     }
