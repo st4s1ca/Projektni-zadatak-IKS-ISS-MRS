@@ -18,6 +18,7 @@ import { RecipeCreate } from './pages/recipe-create/recipe-create.component';
 import { Notifications } from './pages/notifications/notifications.component';
 import { RecipeIngredientsComponent } from './components/recipe-ingredients/recipe-ingredients.component';
 import { MyReports } from './pages/my-reports/my-reports.component';
+import { AdminTableComponent, AdminRowDirective } from './pages/admin/admin-table/admin-table.component';
 
 @NgModule({
   declarations: [
@@ -37,6 +38,6 @@ import { MyReports } from './pages/my-reports/my-reports.component';
     RecipeIngredientsComponent,
     MyReports,
   ],
-  imports: [CommonModule, FormsModule, HomeRoutingModule],
+  imports: [CommonModule, FormsModule, HomeRoutingModule, AdminTableComponent, AdminRowDirective],
 })
 export class HomeModule {}

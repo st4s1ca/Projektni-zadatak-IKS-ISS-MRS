@@ -1,0 +1,81 @@
+<div class="table-toolbar">
+
+  <div class="table-search">
+
+    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+
+    <input #searchInput type="text" placeholder="Pretraži..." [attr.aria-label]="'Pretraži: ' + label()" [value]="searchQuery()" (input)="onSearch(searchInput.value)" />
+
+    @if (searchQuery()) {
+      <button type="button" class="clear-search" aria-label="Obriši pretragu" (click)="clearSearch(); searchInput.focus()">×</button>
+    }
+
+  </div>
+
+  <span class="results-count" aria-live="polite">
+    @if (searchQuery().trim()) {
+      Pronađeno: {{ filteredRows().length }} od {{ rows().length }}
+    } @else {
+      Ukupno: {{ rows().length }}
+    }
+  </span>
+
+</div>
+
+@if (filteredRows().length > 0) {
+
+  <div class="table-scroll" #container tabindex="0" role="region" [attr.aria-label]="label()">
+
+    <table [attr.aria-label]="label()">
+      <thead>
+        <tr>
+          @for (column of columns(); track column.label; let index = $index) {
+            <th scope="col" [attr.aria-sort]="sort().index !== index ? null : sort().descending ? 'descending' : 'ascending'">
+              <button type="button" (click)="sortBy(index)">
+                {{ column.label }}
+                <span aria-hidden="true">{{ sort().index !== index ? '↕' : sort().descending ? '↓' : '↑' }}</span>
+              </button>
+            </th>
+          }
+
+          <th scope="col">Akcije</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of visibleRows(); track row.id) {
+          <tr>
+            <ng-container [ngTemplateOutlet]="cells()" [ngTemplateOutletContext]="{ $implicit: row }" />
+          </tr>
+        }
+      </tbody>
+    </table>
+
+  </div>
+
+  @if (totalPages() > 1) {
+    <nav class="pagination" [attr.aria-label]="label()">
+      <button type="button" (click)="goToPage(page() - 1, container)" [disabled]="page() === 0">Prethodna</button>
+
+      <span aria-live="polite">Strana {{ page() + 1 }} od {{ totalPages() }}</span>
+
+      <button type="button" (click)="goToPage(page() + 1, container)" [disabled]="page() + 1 >= totalPages()">Sledeća</button>
+    </nav>
+  }
+
+} @else {
+
+  <div class="table-empty" role="status">
+    @if (rows().length === 0) {
+      <p>{{ emptyMessage() }}</p>
+    } @else {
+      <p>Nema rezultata za unetu pretragu.</p>
+
+      <button type="button" class="reset-search" (click)="clearSearch(); searchInput.focus()">Obriši pretragu</button>
+    }
+  </div>
+
+}

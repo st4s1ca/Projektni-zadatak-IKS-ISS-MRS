@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { Observable, shareReplay, take } from 'rxjs';
-
+import { AdminColumn } from '../admin-table/admin-table.component';
 import { IngredientCategoryService } from '../../../../../core/services/ingredient-category.service';
 import { IngredientCategory } from '../../../../../shared/models/ingredient-category.model';
 
@@ -12,6 +12,10 @@ import { IngredientCategory } from '../../../../../shared/models/ingredient-cate
   templateUrl: './ingredient-categories.component.html',
 })
 export class IngredientCategories {
+
+  readonly columns: AdminColumn<IngredientCategory>[] = [
+  { label: 'Naziv', value: row => row.name },
+  ];
   categories$: Observable<IngredientCategory[]>;
   categoryName = '';
   editingId: number | null = null;

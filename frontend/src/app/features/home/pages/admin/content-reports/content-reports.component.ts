@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ContentReportService } from '../../../../../core/services/content-report.service';
 import { ContentReport, ReportStatus } from '../../../../../shared/models/content-report.model';
+import { AdminColumn } from '../admin-table/admin-table.component';
 
 @Component({
   selector: 'app-content-reports',
@@ -9,6 +10,14 @@ import { ContentReport, ReportStatus } from '../../../../../shared/models/conten
   templateUrl: './content-reports.component.html',
 })
 export class ContentReports implements OnInit {
+
+  readonly columns: AdminColumn<ContentReport>[] = [
+  { label: 'Prijava', value: row => row.naslov },
+  { label: 'Prijavio', value: row => row.podnosilac },
+  { label: 'Datum', value: row => Date.parse(row.datumPodnosenja), descending: true },
+  { label: 'Status', value: row => this.statusLabels[row.status] },
+  ];
+
   reports: ContentReport[] = [];
   loading = true;
   savingId: number | null = null;

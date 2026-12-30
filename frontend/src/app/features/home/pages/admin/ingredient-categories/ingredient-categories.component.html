@@ -1,131 +1,72 @@
-
 <main class="admin-page">
   <div class="admin-container">
 
     <section class="admin-intro">
       <p class="admin-eyebrow">Administration · Ingredients</p>
       <h1>Kategorije namirnica</h1>
-      <p class="admin-description">
-        Organizacija namirnica u kategorije radi lakšeg unosa,
-        pregleda i pretraživanja.
-      </p>
+      <p class="admin-description">Organizacija namirnica u kategorije radi lakšeg unosa, pregleda i pretraživanja.</p>
     </section>
 
-    <!-- Dodavanje kategorije -->
     <section class="admin-panel">
       <h2>Dodavanje kategorije</h2>
 
-      <p class="admin-panel__description">
-        Unesite naziv nove kategorije namirnica.
-      </p>
+      <p class="admin-panel__description">Unesite naziv nove kategorije namirnica.</p>
 
-      <form class="category-form" (ngSubmit)="addCategory()">
-        <div class="category-form__field">
-          <label for="categoryName">Naziv kategorije</label>
+      <form class="admin-form" (ngSubmit)="addCategory()">
+        <label for="categoryName">Naziv kategorije</label>
 
-          <input
-            id="categoryName"
-            type="text"
-            name="categoryName"
-            [(ngModel)]="categoryName"
-            placeholder="Naziv nove kategorije"
-            maxlength="100"
-            required
-          />
-        </div>
+        <input id="categoryName" type="text" name="categoryName" [(ngModel)]="categoryName" placeholder="Naziv nove kategorije" maxlength="100" required />
 
-        <p class="category-form__error" *ngIf="errorMessage">
-          {{ errorMessage }}
-        </p>
+        <p class="admin-form-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
 
-        <div class="category-form__actions">
-          <button type="submit" class="admin-button">
-            Dodaj kategoriju
-          </button>
+        <div class="admin-actions">
+          <button type="submit" class="admin-crud-button">Dodaj kategoriju</button>
         </div>
       </form>
     </section>
 
-    <!-- Postojeće kategorije -->
     <section class="admin-panel category-list-panel">
       <h2>Postojeće kategorije</h2>
 
-      <p class="admin-panel__description">
-        Pregled kategorija koje su trenutno dostupne na platformi.
-      </p>
+      <p class="admin-panel__description">Pregled kategorija koje su trenutno dostupne na platformi.</p>
 
-      <div class="category-list" *ngIf="categories$ | async as categories">
+      @if (categories$ | async; as categories) {
+        <app-admin-table [rows]="categories" [columns]="columns" label="Kategorije namirnica" emptyMessage="Trenutno nema definisanih kategorija.">
 
-        <div class="category-list__empty" *ngIf="categories.length === 0">
-          Trenutno nema definisanih kategorija.
-        </div>
+          <ng-template [adminRow]="categories" let-category>
+            <td>
+              <strong>{{ category.name }}</strong>
+            </td>
 
-        <div class="category-item" *ngFor="let category of categories">
+            <td>
+              <div class="admin-actions">
+                <button type="button" class="admin-crud-button admin-crud-button--secondary" (click)="editCategory(category, editCategoryDialog)">Izmeni</button>
 
-          <div class="category-item__info">
-            <span class="admin-list__name">{{ category.name }}</span>
-            <span class="admin-tag">Aktivno</span>
-          </div>
+                <button type="button" class="admin-crud-button admin-crud-button--delete" (click)="deleteCategory(category)">Obriši</button>
+              </div>
+            </td>
+          </ng-template>
 
-          <div class="category-item__actions">
-            <button
-              type="button"
-              class="admin-button admin-button--edit"
-              (click)="editCategory(category, editCategoryDialog)"
-            >
-              Izmeni
-            </button>
-
-            <button
-              type="button"
-              class="admin-button admin-button--delete"
-              (click)="deleteCategory(category)"
-            >
-              Obriši
-            </button>
-          </div>
-
-        </div>
-      </div>
+        </app-admin-table>
+      }
     </section>
-    <dialog
-  #editCategoryDialog
-  class="admin-panel category-edit-dialog"
-  aria-labelledby="editCategoryTitle"
-  (close)="cancelEdit()"
->
-  <h2 id="editCategoryTitle">Izmena kategorije</h2>
 
-  <form class="category-edit-form" (ngSubmit)="saveEdit(editCategoryDialog)">
-    <label for="editingCategoryName">Naziv kategorije</label>
-    <input
-      id="editingCategoryName"
-      name="editingCategoryName"
-      type="text"
-      [(ngModel)]="editingCategoryName"
-      maxlength="100"
-      required
-      autofocus
-    />
+    <dialog #editCategoryDialog class="admin-panel admin-edit-dialog" aria-labelledby="editCategoryTitle" (close)="cancelEdit()">      <h2 id="editCategoryTitle">Izmena kategorije</h2>
 
-    <p *ngIf="editErrorMessage" class="category-edit-error" role="alert">
-      {{ editErrorMessage }}
-    </p>
+      <form class="admin-form" (ngSubmit)="saveEdit(editCategoryDialog)">
+        <label for="editingCategoryName">Naziv kategorije</label>
 
-    <div class="category-edit-actions">
-      <button
-        type="button"
-        class="category-edit-button category-edit-button--secondary"
-        (click)="editCategoryDialog.close()"
-      >
-        Otkaži
-      </button>
+        <input id="editingCategoryName" name="editingCategoryName" type="text" [(ngModel)]="editingCategoryName" maxlength="100" required autofocus />
 
-      <button type="submit" class="category-edit-button">
-        Sačuvaj izmene
-      </button>
-    </div>
-  </form>
-</dialog>
+        <p *ngIf="editErrorMessage" class="admin-form-error" role="alert">{{ editErrorMessage }}</p>
+
+        <div class="admin-actions">
+          <button type="button" class="admin-crud-button admin-crud-button--secondary" (click)="editCategoryDialog.close()">Otkaži</button>
+
+          <button type="submit" class="admin-crud-button">Sačuvaj izmene</button>
+        </div>
+      </form>
+    </dialog>
+
   </div>
 </main>

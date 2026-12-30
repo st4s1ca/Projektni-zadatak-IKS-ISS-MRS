@@ -1,6 +1,6 @@
 import { Component, ChangeDetectorRef } from '@angular/core';import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, finalize, Observable, of } from 'rxjs';
-
+import { AdminColumn } from '../admin-table/admin-table.component';
 import { CategorySuggestionService } from '../../../../../core/services/category-suggestion.service';
 import { IngredientCategoryService } from '../../../../../core/services/ingredient-category.service';
 
@@ -20,6 +20,13 @@ import {
   templateUrl: './category-suggestions.component.html',
 })
 export class CategorySuggestions {
+
+  readonly columns: AdminColumn<CategorySuggestion>[] = [
+  { label: 'Predlog', value: row => row.proposedName },
+  { label: 'Predložio', value: row => row.submittedBy },
+  { label: 'Datum', value: row => Date.parse(row.submittedAt), descending: true },
+  { label: 'Status', value: row => this.statusLabels[row.status] },
+  ];
 
   suggestions$: Observable<CategorySuggestion[]>;
   categories$: Observable<IngredientCategory[]>;
