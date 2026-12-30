@@ -2,9 +2,11 @@ package com.cuisinecruise.backend.service;
 
 import com.cuisinecruise.backend.dto.PredlogKategorijeDTO;
 import com.cuisinecruise.backend.model.KategorijaNamirnice;
+import com.cuisinecruise.backend.model.Namirnica;
 import com.cuisinecruise.backend.model.PredlogKategorije;
 import com.cuisinecruise.backend.model.PredlogKategorije.StatusPredloga;
 import com.cuisinecruise.backend.repository.KategorijaNamirniceRepository;
+import com.cuisinecruise.backend.repository.NamirnicaRepository;
 import com.cuisinecruise.backend.repository.PredlogKategorijeRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +30,8 @@ public class PredlogKategorijeService {
     @Autowired
     private NotifikacijaService notifikacijaService;
 
+    @Autowired
+    private NamirnicaRepository ingredientRepository;
 
     public List<PredlogKategorijeDTO> getAll() {
         return predlogRepository.findAll(Sort.by("predlogId"))
@@ -37,27 +41,56 @@ public class PredlogKategorijeService {
     }
 
     @Transactional
+    public PredlogKategorijeDTO submitSuggestion(Long ingredientId, String proposedName, String explanation, String username) {
+
+        String name = proveriNaziv(proposedName);
+
+        Namirnica ingredient = findIngredient(ingredientId);
+
+        if (kategorijaRepository.countMatchingNames(name) > 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A category with this name already exists.");
+        }
+
+        String details = explanation == null || explanation.isBlank() ? null : explanation.strip();
+
+        PredlogKategorije suggestion = new PredlogKategorije(ingredient.getNaziv(), name, details, username);
+
+        suggestion.setNamirnicaId(ingredient.getId());
+
+        suggestion = predlogRepository.saveAndFlush(suggestion);
+
+        String message = username + " suggested the category “" + name + "” for " + ingredient.getNaziv() + ".";
+
+        notifikacijaService.kreirajNotifikaciju(username, "admin", "New ingredient category suggestion", message);
+
+        return toDTO(suggestion);
+    }
+
+    @Transactional
     public PredlogKategorijeDTO prihvatiPredlog(long id, String administrator) {
 
         PredlogKategorije predlog = pronadjiNoviPredlog(id);
 
         String naziv = proveriNaziv(predlog.getPredlozeniNaziv());
 
-        KategorijaNamirnice kategorija = kategorijaRepository
-                .findAll()
+        KategorijaNamirnice kategorija = kategorijaRepository.findAll()
                 .stream()
-                .filter(k -> k.getNazivKategorije()
-                        .strip().equalsIgnoreCase(naziv))
+                .filter(k -> k.getNazivKategorije().strip().equalsIgnoreCase(naziv))
                 .findFirst()
-                .orElseGet(() -> kategorijaRepository.saveAndFlush(
-                        new KategorijaNamirnice(naziv)
-                ));
+                .orElseGet(() -> kategorijaRepository.saveAndFlush(new KategorijaNamirnice(naziv)));
+
+        if (predlog.getNamirnicaId() != null) {
+            Namirnica ingredient = findIngredient(predlog.getNamirnicaId());
+            ingredient.setKategorija(kategorija);
+        }
 
         predlog.setStatus(StatusPredloga.PRIHVACEN);
         predlog.setReseniNaziv(kategorija.getNazivKategorije());
 
+        String message = "Your suggestion for the category “" + predlog.getPredlozeniNaziv() + "” has been accepted.";
 
-        notifikacijaService.kreirajNotifikaciju( administrator,predlog.getPodnosilac(), "Prihvacen predlog kategorije", "vas predlog za novu kategoriju „" + predlog.getPredlozeniNaziv() + "“ je prihvacen!");
+        notifikacijaService.kreirajNotifikaciju(administrator, predlog.getPodnosilac(), "Category suggestion accepted", message);
+
         return toDTO(predlogRepository.save(predlog));
     }
 
@@ -68,7 +101,10 @@ public class PredlogKategorijeService {
 
         predlog.setStatus(StatusPredloga.ODBIJEN);
         predlog.setReseniNaziv(null);
-        notifikacijaService.kreirajNotifikaciju( administrator,predlog.getPodnosilac(), "Odbijen predlog kategorije", "vas predlog za novu kategoriju „" + predlog.getPredlozeniNaziv() + "“ je odbijen.");
+
+        String message = "Your suggestion for the category “" + predlog.getPredlozeniNaziv() + "” has been rejected.";
+
+        notifikacijaService.kreirajNotifikaciju(administrator, predlog.getPodnosilac(), "Category suggestion rejected", message);
 
         return toDTO(predlogRepository.save(predlog));
     }
@@ -78,36 +114,36 @@ public class PredlogKategorijeService {
 
         PredlogKategorije predlog = pronadjiNoviPredlog(id);
 
-        KategorijaNamirnice kategorija = kategorijaRepository
-                .findById(kategorijaId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Izabrana kategorija ne postoji."
-                ));
+        KategorijaNamirnice kategorija = kategorijaRepository.findById(kategorijaId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "The selected category does not exist."));
 
         predlog.setStatus(StatusPredloga.REGULISAN);
         predlog.setReseniNaziv(kategorija.getNazivKategorije());
 
+        String message = "Instead of “" + predlog.getPredlozeniNaziv() + "”, the administrator suggested the category “" + kategorija.getNazivKategorije() + "”.";
 
-        notifikacijaService.kreirajNotifikaciju( administrator,predlog.getPodnosilac(), "Alternativni predlog kategorije", "Umesto vaseg predloga za kategoriju „" + predlog.getPredlozeniNaziv() + "“ , administrator je predlozio: „" + kategorija.getNazivKategorije() + "“.");
+        notifikacijaService.kreirajNotifikaciju(administrator, predlog.getPodnosilac(), "Alternative category suggestion", message);
 
         return toDTO(predlogRepository.save(predlog));
     }
 
+    private Namirnica findIngredient(Long id) {
+
+        if (id == null || id <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select an ingredient.");
+        }
+
+        return ingredientRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ingredient not found."));
+    }
+
     private PredlogKategorije pronadjiNoviPredlog(long id) {
 
-        PredlogKategorije predlog = predlogRepository
-                .findByIdForUpdate(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Predlog kategorije nije pronađen."
-                ));
+        PredlogKategorije predlog = predlogRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category suggestion not found."));
 
         if (predlog.getStatus() != StatusPredloga.NOV) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Ovaj predlog je već obrađen."
-            );
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This suggestion has already been processed.");
         }
 
         return predlog;
@@ -116,19 +152,13 @@ public class PredlogKategorijeService {
     private String proveriNaziv(String naziv) {
 
         if (naziv == null || naziv.isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Naziv kategorije je obavezan."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Category name is required.");
         }
 
         naziv = naziv.strip();
 
         if (naziv.codePointCount(0, naziv.length()) > 100) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Naziv kategorije ne sme imati više od 100 znakova."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Category name cannot exceed 100 characters.");
         }
 
         return naziv;

@@ -29,40 +29,58 @@ public class PrijavaSadrzajaService {
     private final KomentarReceptaRepository komentari;
     private final FotografijaKomentaraRepository fotografije;
     private final KorisnikRepository korisnici;
+    private final NotifikacijaService notifikacijaService;
+
 
     public PrijavaSadrzajaService(PrijavaSadrzajaRepository prijave,
                                  ReceptRepository recepti,
                                  KomentarReceptaRepository komentari,
                                  FotografijaKomentaraRepository fotografije,
-                                 KorisnikRepository korisnici) {
+                                 KorisnikRepository korisnici, NotifikacijaService notifikacijaService) {
         this.prijave = prijave;
         this.recepti = recepti;
         this.komentari = komentari;
         this.fotografije = fotografije;
         this.korisnici = korisnici;
+        this.notifikacijaService = notifikacijaService;
     }
 
     @Transactional
     public PrijavaSadrzajaDTO podnesi(NovaPrijavaSadrzajaDTO zahtev, Principal principal) {
+
         if (principal == null || principal.getName() == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Prijava je dostupna samo prijavljenim korisnicima.");
         }
-        if (zahtev == null || zahtev.tipSadrzaja() == null ||
-                zahtev.sadrzajId() == null || zahtev.sadrzajId() <= 0) {
+
+        if (zahtev == null || zahtev.tipSadrzaja() == null || zahtev.sadrzajId() == null || zahtev.sadrzajId() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Izaberi tip i ID sadrzaja.");
         }
+
         String razlog = zahtev.razlog() == null ? "" : zahtev.razlog().strip();
+
         if (razlog.length() < 5 || razlog.length() > 1000) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Razlog prijave mora imati od 5 do 1000 karaktera.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Razlog prijave mora imati od 5 do 1000 karaktera.");
         }
 
         Korisnik podnosilac = prijavljeniKorisnik(principal);
+
         proveriPostojanjeSadrzaja(zahtev);
 
-        PrijavaSadrzaja prijava = new PrijavaSadrzaja(
-                zahtev.tipSadrzaja(), zahtev.sadrzajId(), razlog, podnosilac.getId());
-        return PrijavaSadrzajaDTO.from(prijave.save(prijava));
+        PrijavaSadrzaja prijava = new PrijavaSadrzaja(zahtev.tipSadrzaja(), zahtev.sadrzajId(), razlog, podnosilac.getId());
+
+        PrijavaSadrzaja sacuvanaPrijava = prijave.save(prijava);
+
+        String tip = switch (zahtev.tipSadrzaja()) {
+            case RECEPT -> "recipe";
+            case KOMENTAR -> "comment";
+            case FOTOGRAFIJA -> "photo";
+        };
+
+        String poruka = "Report #" + sacuvanaPrijava.getId() + " for " + tip + " #" + zahtev.sadrzajId() + " is awaiting review.\nReason: " + razlog;
+
+        notifikacijaService.kreirajNotifikaciju(podnosilac.getKorisnickoIme(), "admin", "New content report", poruka);
+
+        return PrijavaSadrzajaDTO.from(sacuvanaPrijava);
     }
 
     @Transactional(readOnly = true)

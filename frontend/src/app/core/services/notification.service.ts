@@ -29,11 +29,11 @@ export class NotificationService {
     return this.http.get<number>(`${this.apiUrl}/unread-count`);
   }
 
-  markAsRead(id: number): Observable<Notification> {
-    return this.http.patch<Notification>(`${this.apiUrl}/${id}/read`, {}).pipe(
-      tap(() => this.refreshUnreadStatus())
-    );
-  }
+  setReadStatus(id: number, read: boolean): Observable<Notification> {
+  return this.http.patch<Notification>(`${this.apiUrl}/${id}/read`, {}, { params: { read } }).pipe(
+    tap(() => this.refreshUnreadStatus())
+  );
+}
 
   refreshUnreadStatus(): void {
     this.refreshState.update(value => value + 1);

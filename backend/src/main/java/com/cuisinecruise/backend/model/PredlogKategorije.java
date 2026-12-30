@@ -22,6 +22,9 @@ public class PredlogKategorije {
     @Column(name = "element", nullable = false)
     private String element;
 
+    @Column(name = "namirnica_id")
+    private Long namirnicaId;
+
     @Column(name = "predlozeni_naziv", nullable = false, length = 100)
     private String predlozeniNaziv;
 
@@ -120,5 +123,13 @@ public class PredlogKategorije {
 
     public void setReseniNaziv(String reseniNaziv) {
         this.reseniNaziv = reseniNaziv;
+    }
+
+    public Long getNamirnicaId() {
+        return namirnicaId;
+    }
+
+    public void setNamirnicaId(Long namirnicaId) {
+        this.namirnicaId = namirnicaId;
     }
 }

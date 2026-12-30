@@ -29,7 +29,7 @@ export class Notifications implements OnInit {
 
   readonly loading = signal(false);
   readonly errorMessage = signal('');
-  readonly readError = signal('');
+  readonly readErrorId = signal<number | null>(null);
 
   private readonly pendingReads = new Set<number>();
 
@@ -52,7 +52,7 @@ export class Notifications implements OnInit {
 
     this.loading.set(true);
     this.errorMessage.set('');
-    this.readError.set('');
+    this.readErrorId.set(null);
     this.notifications.set([]);
 
     const request = this.activeTab() === 'received' ? this.notificationService.getReceived() : this.notificationService.getSent();
@@ -74,9 +74,7 @@ export class Notifications implements OnInit {
   }
 
   toggleNotification(notification: Notification): void {
-    this.readError.set('');
-
-    if (this.selectedNotificationId() === notification.id) {
+    if (this.isSelected(notification.id)) {
       this.selectedNotificationId.set(null);
       return;
     }
@@ -84,27 +82,44 @@ export class Notifications implements OnInit {
     this.selectedNotificationId.set(notification.id);
 
     if (this.activeTab() === 'received' && !notification.procitana) {
-      this.markAsRead(notification.id);
+      this.changeReadStatus(notification, true);
     }
   }
 
-  markAsRead(id: number): void {
-    if (this.pendingReads.has(id)) {
+  isPending(id: number): boolean {
+    return this.pendingReads.has(id);
+  }
+
+  changeReadStatus(notification: Notification, read: boolean): void {
+    const id = notification.id;
+
+    if (this.activeTab() !== 'received' || this.isPending(id)) {
       return;
     }
 
     this.pendingReads.add(id);
+    this.readErrorId.set(null);
 
-    this.notificationService.markAsRead(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: updatedNotification => {
+    this.notificationService.setReadStatus(id, read).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: updated => {
         this.pendingReads.delete(id);
-        this.notifications.update(list => list.map(notification => notification.id === id ? updatedNotification : notification));
+
+        if (this.activeTab() !== 'received') {
+          return;
+        }
+
+        if (this.loading()) {
+          this.loadNotifications();
+          return;
+        }
+
+        this.notifications.update(list => list.map(item => item.id === id ? updated : item));
       },
       error: () => {
         this.pendingReads.delete(id);
 
-        if (this.activeTab() === 'received' && this.selectedNotificationId() === id) {
-          this.readError.set('Unable to mark this notification as read.');
+        if (this.activeTab() === 'received') {
+          this.readErrorId.set(id);
         }
       }
     });
