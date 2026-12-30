@@ -19,6 +19,7 @@ public class ModeracijaPrijaveService {
     private final FotografijaKomentaraRepository fotografije;
     private final ObavestenjePrijaveRepository obavestenja;
     private final KomentarFotoStorage fotoStorage;
+    private final NotifikacijaRepository notifikacije;
 
     public ModeracijaPrijaveService(PrijavaSadrzajaRepository prijave,
                                    KorisnikRepository korisnici,
@@ -26,7 +27,7 @@ public class ModeracijaPrijaveService {
                                    KomentarReceptaRepository komentari,
                                    FotografijaKomentaraRepository fotografije,
                                    ObavestenjePrijaveRepository obavestenja,
-                                   KomentarFotoStorage fotoStorage) {
+                                   KomentarFotoStorage fotoStorage, NotifikacijaRepository notifikacije) {
         this.prijave = prijave;
         this.korisnici = korisnici;
         this.recepti = recepti;
@@ -34,6 +35,7 @@ public class ModeracijaPrijaveService {
         this.fotografije = fotografije;
         this.obavestenja = obavestenja;
         this.fotoStorage = fotoStorage;
+        this.notifikacije = notifikacije;
     }
 
     @Transactional(readOnly = true)
@@ -44,28 +46,31 @@ public class ModeracijaPrijaveService {
 
     @Transactional
     public AdministratorskaPrijavaDTO prihvati(Long id) {
+
         PrijavaSadrzaja prijava = novaZakljucana(id);
         prijava.prihvati();
-        obavestenja.save(new ObavestenjePrijave(prijava.getId(),
-                prijava.getPodnosilacId(), StatusPrijave.PRIHVACENA,
-                "Tvoja prijava #" + id + " je prihvaćena."));
+        notifikacije.save(Notifikacija.sistemska(prijava.getPodnosilacId(), "Report accepted", "Your report #" + id + " has been accepted."));
+        obavestenja.save(new ObavestenjePrijave(prijava.getId(), prijava.getPodnosilacId(), StatusPrijave.PRIHVACENA, "Tvoja prijava #" + id + " je prihvaćena."));
         return toDTO(prijava);
     }
 
+
     @Transactional
     public AdministratorskaPrijavaDTO odbij(Long id, OdbijanjePrijaveDTO zahtev) {
+
         String razlog = zahtev == null || zahtev.razlog() == null ? "" : zahtev.razlog().strip();
+
         if (razlog.length() < 5 || razlog.length() > 1000) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Razlog odbijanja mora imati 5-1000 karaktera.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Razlog odbijanja mora imati 5-1000 karaktera.");
         }
+
         PrijavaSadrzaja prijava = novaZakljucana(id);
         prijava.odbij(razlog);
-        obavestenja.save(new ObavestenjePrijave(prijava.getId(),
-                prijava.getPodnosilacId(), StatusPrijave.ODBIJENA,
-                "Tvoja prijava #" + id + " je odbijena. Razlog: " + razlog));
+        notifikacije.save(Notifikacija.sistemska(prijava.getPodnosilacId(), "Report rejected", "Your report #" + id + " has been rejected. Reason: " + razlog));
+        obavestenja.save(new ObavestenjePrijave(prijava.getId(), prijava.getPodnosilacId(), StatusPrijave.ODBIJENA, "Tvoja prijava #" + id + " je odbijena. Razlog: " + razlog));
         return toDTO(prijava);
     }
+
 
     @Transactional
     public AdministratorskaPrijavaDTO ukloni(Long id) {
