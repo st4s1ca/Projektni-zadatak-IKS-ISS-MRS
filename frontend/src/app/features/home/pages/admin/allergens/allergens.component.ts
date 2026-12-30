@@ -4,6 +4,7 @@ import { Observable, shareReplay, take } from 'rxjs';
 import { AdminColumn } from '../admin-table/admin-table.component';
 import { AllergenService } from '../../../../../core/services/allergen.service';
 import { Allergen } from '../../../../../shared/models/allergen.model';
+import { englishUiError } from '../../../../../shared/models/utils/ui-messages';
 
 @Component({
   selector: 'app-allergens',
@@ -14,7 +15,7 @@ import { Allergen } from '../../../../../shared/models/allergen.model';
 export class Allergens {
 
   readonly columns: AdminColumn<Allergen>[] = [
-  { label: 'Naziv', value: row => row.name },
+  { label: 'Name', value: row => row.name },
   ];
 
   allergens$: Observable<Allergen[]>;
@@ -39,7 +40,7 @@ export class Allergens {
     this.errorMessage = '';
 
     if (!name) {
-      this.errorMessage = 'Naziv alergena je obavezan.';
+      this.errorMessage = 'Allergen name is required.';
       return;
     }
 
@@ -50,7 +51,7 @@ export class Allergens {
         );
 
         if (exists) {
-          this.errorMessage = 'Alergen sa ovim nazivom već postoji.';
+          this.errorMessage = 'An allergen with this name already exists.';
           this.changeDetector.markForCheck();
           return;
         }
@@ -62,14 +63,14 @@ export class Allergens {
           },
           error: (error: HttpErrorResponse) => {
             this.errorMessage = this.getErrorMessage(
-              error, 'Dodavanje alergena nije uspelo.'
+              error, 'Unable to add the allergen.'
             );
             this.changeDetector.markForCheck();
           }
         });
       },
       error: () => {
-        this.errorMessage = 'Učitavanje alergena nije uspelo.';
+        this.errorMessage = 'Unable to load allergens.';
         this.changeDetector.markForCheck();
       }
     });
@@ -92,7 +93,7 @@ export class Allergens {
     }
 
     if (!name) {
-      this.editErrorMessage = 'Naziv alergena je obavezan.';
+      this.editErrorMessage = 'Allergen name is required.';
       return;
     }
 
@@ -105,7 +106,7 @@ export class Allergens {
         );
 
         if (exists) {
-          this.editErrorMessage = 'Alergen sa ovim nazivom već postoji.';
+          this.editErrorMessage = 'An allergen with this name already exists.';
           this.changeDetector.markForCheck();
           return;
         }
@@ -117,14 +118,14 @@ export class Allergens {
           },
           error: (error: HttpErrorResponse) => {
             this.editErrorMessage = this.getErrorMessage(
-              error, 'Izmena alergena nije uspela.'
+              error, 'Unable to update the allergen.'
             );
             this.changeDetector.markForCheck();
           }
         });
       },
       error: () => {
-        this.editErrorMessage = 'Učitavanje alergena nije uspelo.';
+        this.editErrorMessage = 'Unable to load allergens.';
         this.changeDetector.markForCheck();
       }
     });
@@ -132,7 +133,7 @@ export class Allergens {
 
   deleteAllergen(allergen: Allergen): void {
     const confirmed = window.confirm(
-      `Da li ste sigurni da želite da obrišete alergen "${allergen.name}"?`
+      `Are you sure you want to delete the allergen "${allergen.name}"?`
     );
 
     if (!confirmed) {
@@ -145,7 +146,7 @@ export class Allergens {
       next: () => this.refreshAllergens(),
       error: (error: HttpErrorResponse) => {
         this.listErrorMessage = this.getErrorMessage(
-          error, 'Brisanje alergena nije uspelo.'
+          error, 'Unable to delete the allergen.'
         );
         this.changeDetector.markForCheck();
       }
@@ -172,6 +173,6 @@ export class Allergens {
 
   private getErrorMessage(error: HttpErrorResponse, fallback: string): string {
     const message = error.error?.error;
-    return typeof message === 'string' ? message : fallback;
+    return englishUiError(message, fallback);
   }
 }

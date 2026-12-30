@@ -14,32 +14,32 @@ export class AdminHome {
 
   adminSections = [
     {
-      title: 'Tipovi recepata',
-      description: 'Upravljanje tipovima i kategorijama recepata',
+      title: 'Recipe types',
+      description: 'Manage recipe types and categories',
       icon: '🍰',
       route: '/admin/recipe-management'
     },
     {
-      title: 'Kategorije namirnica',
-      description: 'Upravljanje kategorijama namirnica',
+      title: 'Ingredient categories',
+      description: 'Manage ingredient categories',
       icon: '🥕',
       route: '/admin/ingredient-categories'
     },
     {
-      title: 'Alergeni',
-      description: 'Upravljanje alergenima koji se mogu javiti u hrani',
+      title: 'Allergens',
+      description: 'Manage food allergens',
       icon: '⚠️',
       route: '/admin/allergens'
     },
     {
-      title: 'Predlozi novih kategorija',
-      description: 'Upravljanje predlozima korisnika za nove kategorije namirnica',
+      title: 'Category suggestions',
+      description: 'Review suggestions for new ingredient categories',
       icon: '💡',
       route: '/admin/category-suggestions'
     },
     {
-      title: 'Prijava sadrzaja',
-      description: 'Upravljanje prijavama neprikladnog sadrzaja od strane korisnika',
+      title: 'Content reports',
+      description: 'Review and moderate reported content',
       icon: '📋',
       route: '/admin/content-reports'
     }

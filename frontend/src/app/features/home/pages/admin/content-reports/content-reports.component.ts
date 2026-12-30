@@ -12,9 +12,9 @@ import { AdminColumn } from '../admin-table/admin-table.component';
 export class ContentReports implements OnInit {
 
   readonly columns: AdminColumn<ContentReport>[] = [
-  { label: 'Prijava', value: row => row.naslov },
-  { label: 'Prijavio', value: row => row.podnosilac },
-  { label: 'Datum', value: row => Date.parse(row.datumPodnosenja), descending: true },
+  { label: 'Report', value: row => row.naslov },
+  { label: 'Reported by', value: row => row.podnosilac },
+  { label: 'Date', value: row => Date.parse(row.datumPodnosenja), descending: true },
   { label: 'Status', value: row => this.statusLabels[row.status] },
   ];
 
@@ -27,9 +27,19 @@ export class ContentReports implements OnInit {
   successMessage = '';
 
   readonly statusLabels: Record<ReportStatus, string> = {
-    NOVA: 'Nova', PRIHVACENA: 'Prihvaćena',
-    ODBIJENA: 'Odbijena', POVUCENA: 'Povučena'
+    NOVA: 'New', PRIHVACENA: 'Accepted',
+    ODBIJENA: 'Rejected', POVUCENA: 'Withdrawn'
   };
+
+  readonly reportTypes: Record<string, string> = {
+    RECEPT: 'Recipe', KOMENTAR: 'Comment', FOTOGRAFIJA: 'Photo'
+  };
+
+  displayTitle(title: string): string {
+    return title.replace(/^Recept (#\d+)$/, 'Recipe $1')
+      .replace(/^Komentar (#\d+)$/, 'Comment $1')
+      .replace(/^Fotografija (#\d+)$/, 'Photo $1');
+  }
 
   constructor(private readonly api: ContentReportService,
               private readonly cdr: ChangeDetectorRef) {}
@@ -44,8 +54,8 @@ export class ContentReports implements OnInit {
       error: error => {
         this.loading = false;
         this.errorMessage = error.status === 403
-          ? 'Nemaš pravo pristupa administratorskim prijavama.'
-          : 'Učitavanje prijava nije uspelo.';
+          ? 'You do not have permission to view content reports.'
+          : 'Unable to load content reports.';
         this.cdr.markForCheck();
       }
     });
@@ -56,7 +66,7 @@ export class ContentReports implements OnInit {
     this.savingId = id;
     this.errorMessage = '';
     this.api.accept(id).subscribe({
-      next: updated => { this.updated(updated, 'Prijava je prihvaćena.'); this.loadLatest(); },
+      next: updated => { this.updated(updated, 'Report accepted.'); this.loadLatest(); },
       error: error => this.failed(error)
     });
   }
@@ -70,13 +80,13 @@ export class ContentReports implements OnInit {
     if (this.savingId !== null) return;
     const reason = this.rejectionReason.trim();
     if (reason.length < 5 || reason.length > 1000) {
-      this.errorMessage = 'Unesi razlog odbijanja (5–1000 karaktera).';
+      this.errorMessage = 'Enter a rejection reason (5–1,000 characters).';
       return;
     }
     this.savingId = id;
     this.errorMessage = '';
     this.api.reject(id, reason).subscribe({
-      next: updated => { this.updated(updated, 'Prijava je odbijena.'); this.cancelRejection(); this.loadLatest(); },
+      next: updated => { this.updated(updated, 'Report rejected.'); this.cancelRejection(); this.loadLatest(); },
       error: error => this.failed(error)
     });
   }
@@ -88,11 +98,11 @@ export class ContentReports implements OnInit {
 
   removeContent(report: ContentReport): void {
     if (this.savingId !== null || report.status !== 'PRIHVACENA' || report.sadrzajUklonjen) return;
-    if (!window.confirm(`Ukloniti prijavljeni sadržaj „${report.naslov}“?`)) return;
+    if (!window.confirm(`Remove the reported content "${report.naslov}"?`)) return;
     this.savingId = report.id;
     this.errorMessage = '';
     this.api.removeContent(report.id).subscribe({
-      next: updated => { this.updated(updated, 'Prijavljeni sadržaj je uklonjen.'); this.loadLatest(); },
+      next: updated => { this.updated(updated, 'Reported content removed.'); this.loadLatest(); },
       error: error => this.failed(error)
     });
   }
@@ -108,8 +118,8 @@ export class ContentReports implements OnInit {
   private failed(error: { status?: number }): void {
     this.savingId = null;
     this.errorMessage = error.status === 409
-      ? 'Prijava je već obrađena ili je sadržaj uklonjen. Osveži spisak.'
-      : 'Akcija nije uspela. Pokušaj ponovo.';
+      ? 'This report has already been reviewed or the content was removed. Refresh the list.'
+      : 'The action could not be completed. Please try again.';
     this.loadLatest();
     this.cdr.markForCheck();
   }

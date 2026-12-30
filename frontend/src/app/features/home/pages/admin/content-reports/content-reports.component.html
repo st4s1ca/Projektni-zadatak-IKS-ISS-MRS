@@ -3,8 +3,8 @@
 
     <section class="admin-intro">
       <p class="admin-eyebrow">Administration · Moderation</p>
-      <h1>Prijave sadržaja</h1>
-      <p class="admin-description">Pregled i obrada prijava neprikladnog sadržaja.</p>
+      <h1>Content reports</h1>
+      <p class="admin-description">Review and moderate content reported by users.</p>
     </section>
 
     @if (successMessage) {
@@ -16,45 +16,45 @@
     }
 
     @if (loading) {
-      <p>Učitavanje prijava...</p>
+      <p>Loading reports...</p>
     } @else {
 
       <section class="admin-panel">
-        <app-admin-table [rows]="reports" [columns]="columns" label="Prijave sadržaja" emptyMessage="Trenutno nema prijava sadržaja.">
+        <app-admin-table [rows]="reports" [columns]="columns" label="Content reports" emptyMessage="No content reports have been submitted yet.">
 
           <ng-template [adminRow]="reports" let-report>
             <td>
-              <strong>#{{ report.id }} — {{ report.naslov }}</strong>
+              <strong>#{{ report.id }} — {{ displayTitle(report.naslov) }}</strong>
 
-              <p>{{ report.tipSadrzaja }} #{{ report.sadrzajId }}</p>
+              <p>{{ reportTypes[report.tipSadrzaja] }} #{{ report.sadrzajId }}</p>
 
-              <p><strong>Razlog prijave:</strong> {{ report.razlog }}</p>
+              <p><strong>Report reason:</strong> {{ report.razlog }}</p>
 
               @if (report.razlogOdbijanja) {
-                <p><strong>Razlog odbijanja:</strong> {{ report.razlogOdbijanja }}</p>
+                <p><strong>Rejection reason:</strong> {{ report.razlogOdbijanja }}</p>
               }
 
               @if (report.datumObrade) {
-                <p class="admin-record__meta">Obrađeno: {{ report.datumObrade | date:'dd.MM.yyyy. HH:mm' }}</p>
+                <p class="admin-record__meta">Reviewed: {{ report.datumObrade | date:'dd.MM.yyyy. HH:mm' }}</p>
               }
 
               @if (report.sadrzajUklonjen) {
-                <p>Prijavljeni sadržaj je uklonjen ili više nije dostupan.</p>
+                <p>The reported content has been removed or is no longer available.</p>
               } @else {
 
                 <details class="admin-preview">
-                  <summary>Prikaži prijavljeni sadržaj</summary>
+                  <summary>View reported content</summary>
 
                   @if (report.pregled) {
                     <p class="preview-text">{{ report.pregled }}</p>
                   }
 
                   @if (report.fotografijaUrl) {
-                    <img [src]="report.fotografijaUrl" alt="Prijavljena fotografija" loading="lazy" />
+                    <img [src]="report.fotografijaUrl" alt="Reported photo" loading="lazy" />
                   }
 
                   @if (report.receptId) {
-                    <p><a [routerLink]="['/recipes', report.receptId]">Otvori povezani recept</a></p>
+                    <p><a [routerLink]="['/recipes', report.receptId]">Open related recipe</a></p>
                   }
                 </details>
 
@@ -75,9 +75,9 @@
               @if (report.status === 'NOVA') {
 
                 <div class="admin-actions admin-actions--record">
-                  <button type="button" class="admin-crud-button" [disabled]="savingId !== null" (click)="accept(report.id)">Prihvati prijavu</button>
+                  <button type="button" class="admin-crud-button" [disabled]="savingId !== null" (click)="accept(report.id)">Accept report</button>
 
-                  <button type="button" class="admin-crud-button admin-crud-button--secondary" [disabled]="savingId !== null" (click)="openRejection(report.id)">Odbij prijavu</button>
+                  <button type="button" class="admin-crud-button admin-crud-button--secondary" [disabled]="savingId !== null" (click)="openRejection(report.id)">Reject report</button>
                 </div>
 
                 @if (rejectingId === report.id) {
@@ -88,9 +88,9 @@
                     <textarea [id]="'rejection-' + report.id" name="rejectionReason" [(ngModel)]="rejectionReason" minlength="5" maxlength="1000" required rows="3"></textarea>
 
                     <div class="admin-actions">
-                      <button type="submit" class="admin-crud-button admin-crud-button--delete" [disabled]="savingId !== null || rejectionReason.trim().length < 5">Potvrdi odbijanje</button>
+                      <button type="submit" class="admin-crud-button admin-crud-button--delete" [disabled]="savingId !== null || rejectionReason.trim().length < 5">Confirm rejection</button>
 
-                      <button type="button" class="admin-crud-button admin-crud-button--secondary" (click)="cancelRejection()">Otkaži</button>
+                      <button type="button" class="admin-crud-button admin-crud-button--secondary" (click)="cancelRejection()">Cancel</button>
                     </div>
                   </form>
 
@@ -99,7 +99,7 @@
 
               @if (report.status === 'PRIHVACENA' && !report.sadrzajUklonjen) {
                 <div class="admin-actions admin-actions--record">
-                  <button type="button" class="admin-crud-button admin-crud-button--delete" [disabled]="savingId !== null" (click)="removeContent(report)">Ukloni sadržaj</button>
+                  <button type="button" class="admin-crud-button admin-crud-button--delete" [disabled]="savingId !== null" (click)="removeContent(report)">Remove content</button>
                 </div>
               }
 

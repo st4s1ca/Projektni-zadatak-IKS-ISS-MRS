@@ -1,3 +1,4 @@
+import { englishUiError } from '../../../../shared/models/utils/ui-messages';
 
 import { Component, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { NgForm } from '@angular/forms';
@@ -488,11 +489,8 @@ export class RecipeCreate implements OnInit, OnDestroy {
           this.errorMessage.set('Choose files under 80 MB in total, with videos up to 50 MB.');
         } else if (error.status === 400) {
           this.errorMessage.set(
-            typeof error.error?.detail === 'string'
-              ? error.error.detail
-              : typeof error.error?.message === 'string'
-                ? error.error.message
-                : 'Please check the entered recipe information.'
+            englishUiError(error.error?.detail || error.error?.message,
+              'Please check the entered recipe information.')
           );
         } else if (error.status === 0) {
           this.errorMessage.set(
