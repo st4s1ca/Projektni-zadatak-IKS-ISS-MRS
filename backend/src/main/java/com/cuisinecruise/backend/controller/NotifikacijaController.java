@@ -37,9 +37,9 @@ public class NotifikacijaController {
     }
 
     @PatchMapping("/{id}/read")
-    public ResponseEntity<NotifikacijaDTO> oznaciKaoProcitanu(@PathVariable Long id, Principal principal) {
+    public ResponseEntity<NotifikacijaDTO> promeniStatusCitanja(@PathVariable Long id, @RequestParam(name = "read", defaultValue = "true") boolean procitana, Principal principal) {
 
-        return ResponseEntity.ok(notifikacijaService.oznaciKaoProcitanu(id, principal.getName()));
+        return ResponseEntity.ok(notifikacijaService.promeniStatusCitanja(id, principal.getName(), procitana));
     }
 
     @ExceptionHandler(ResponseStatusException.class)

@@ -56,22 +56,18 @@ public class NotifikacijaService {
     }
 
     @Transactional
-    public NotifikacijaDTO oznaciKaoProcitanu(
-            Long id, String korisnickoIme) {
+    public NotifikacijaDTO promeniStatusCitanja(Long id, String korisnickoIme, boolean procitana) {
 
         Korisnik korisnik = pronadjiKorisnika(korisnickoIme);
 
-        Notifikacija notifikacija = notifikacijaRepository
-                .findByIdAndPrimalacId(id, korisnik.getId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Notifikacija nije pronađena."
-                ));
+        Notifikacija notifikacija = notifikacijaRepository.findByIdAndPrimalacId(id, korisnik.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Notification not found."));
 
-        notifikacija.setProcitana(true);
+        notifikacija.setProcitana(procitana);
 
         return toDTO(notifikacijaRepository.save(notifikacija));
     }
+
 
     @Transactional
     public NotifikacijaDTO kreirajNotifikaciju(

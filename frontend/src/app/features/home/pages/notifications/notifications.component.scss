@@ -126,7 +126,7 @@
 
   text-align: left;
   font-family: inherit;
-  cursor: pointer;
+  cursor: default;
 }
 
 .notification-icon {
@@ -330,4 +330,37 @@ button:focus-visible {
     color: #345c49;
     font-weight: 600;
   }
+}
+
+.notification-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+
+.notification-icon {
+  border: none;
+  padding: 0;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:hover:not(:disabled) {
+    box-shadow: 0 0 0 3px #a9bba0;
+  }
+}
+
+.notification-card > .error-message {
+  margin: 0 24px 16px;
 }
