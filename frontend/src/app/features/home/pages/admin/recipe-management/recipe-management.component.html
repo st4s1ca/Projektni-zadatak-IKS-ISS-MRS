@@ -35,15 +35,30 @@
               <p class="admin-form-error" role="alert" *ngIf="forms[group.key].error">{{ forms[group.key].error }}</p>
 
               <div class="admin-actions">
-                <button type="submit" class="admin-crud-button">
-                  {{ forms[group.key].editingId === null ? 'Dodaj tip' : 'Sačuvaj izmene' }}
-                </button>
-
-                <button *ngIf="forms[group.key].editingId !== null" type="button" class="admin-crud-button admin-crud-button--secondary" (click)="cancelEdit(group.key)">Otkaži</button>
+                <button type="submit" class="admin-crud-button" [disabled]="saving">Dodaj tip</button>
               </div>
             </form>
 
+            <dialog #editDialog class="admin-panel admin-edit-dialog" aria-labelledby="editTypeTitle" (cancel)="saving && $event.preventDefault()">
+              <h2 id="editTypeTitle">Izmena tipa</h2>
+
+              <form class="admin-form" (ngSubmit)="save(group.key, group.types, editDialog)">
+                <label for="editingTypeName">Naziv tipa</label>
+
+                <input id="editingTypeName" name="editingTypeName" type="text" [(ngModel)]="editForm.name" [disabled]="saving" maxlength="100" required autofocus />
+
+                <p class="admin-form-error" role="alert" *ngIf="editForm.error">{{ editForm.error }}</p>
+
+                <div class="admin-actions">
+                  <button type="button" class="admin-crud-button admin-crud-button--secondary" [disabled]="saving" (click)="editDialog.close()">Otkaži</button>
+
+                  <button type="submit" class="admin-crud-button" [disabled]="saving">Sačuvaj izmene</button>
+                </div>
+              </form>
+            </dialog>
+
             <app-admin-table [rows]="group.types" [columns]="columns" [label]="group.title" emptyMessage="Trenutno nema tipova u ovoj grupi.">
+
               <ng-template [adminRow]="group.types" let-type>
                 <td>
                   <strong>{{ type.name }}</strong>
@@ -51,15 +66,17 @@
 
                 <td>
                   <div class="admin-actions">
-                    <button type="button" class="admin-crud-button admin-crud-button--secondary" [attr.aria-label]="'Izmeni tip ' + type.name" (click)="edit(type)">Izmeni</button>
+                    <button type="button" class="admin-crud-button admin-crud-button--secondary" [attr.aria-label]="'Izmeni tip ' + type.name" [disabled]="saving" (click)="edit(type, editDialog)">Izmeni</button>
 
                     <button type="button" class="admin-crud-button admin-crud-button--delete" [attr.aria-label]="'Obriši tip ' + type.name" (click)="delete(type)">Obriši</button>
                   </div>
                 </td>
               </ng-template>
+
             </app-admin-table>
 
           </section>
+
         }
       }
     }

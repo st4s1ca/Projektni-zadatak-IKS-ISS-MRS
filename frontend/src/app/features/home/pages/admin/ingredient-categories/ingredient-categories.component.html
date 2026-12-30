@@ -51,8 +51,7 @@
       }
     </section>
 
-    <dialog #editCategoryDialog class="admin-panel category-edit-dialog" aria-labelledby="editCategoryTitle" (close)="cancelEdit()">
-      <h2 id="editCategoryTitle">Izmena kategorije</h2>
+    <dialog #editCategoryDialog class="admin-panel admin-edit-dialog" aria-labelledby="editCategoryTitle" (close)="cancelEdit()">      <h2 id="editCategoryTitle">Izmena kategorije</h2>
 
       <form class="admin-form" (ngSubmit)="saveEdit(editCategoryDialog)">
         <label for="editingCategoryName">Naziv kategorije</label>

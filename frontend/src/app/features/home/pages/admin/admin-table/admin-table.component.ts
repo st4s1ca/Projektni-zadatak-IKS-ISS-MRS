@@ -1,10 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Directive, Component, TemplateRef, computed, contentChild, input, linkedSignal } from '@angular/core';
+import { Directive, Component, TemplateRef, computed, contentChild, input, linkedSignal, signal } from '@angular/core';
 
 export interface AdminColumn<T> {
   label: string;
   value: (row: T) => string | number;
   descending?: boolean;
+  searchValue?: (row: T) => string;
 }
 
 @Component({
@@ -23,7 +24,8 @@ export class AdminTableComponent<T extends { id: string | number }> {
   readonly cells = contentChild.required<TemplateRef<{ $implicit: T }>>(TemplateRef);
 
   //broj redova u tabeli!! broj stavki
-  readonly pageSize = 5;
+  readonly pageSize = 10;
+  readonly searchQuery = signal('');
 
   private readonly collator = new Intl.Collator('sr-Latn', {
     numeric: true,
@@ -39,7 +41,25 @@ export class AdminTableComponent<T extends { id: string | number }> {
     };
   });
 
-  readonly totalPages = computed(() => Math.ceil(this.rows().length / this.pageSize));
+
+  //redosled stavki je po pretrazi, filteru pa onda paginaciji
+  readonly filteredRows = computed(() => {
+    const query = this.normalizeText(this.searchQuery());
+
+    if (!query) {
+      return this.rows();
+    }
+
+    return this.rows().filter(row => {
+      return this.columns().some(column => {
+        const value = column.searchValue ? column.searchValue(row) : column.value(row);
+
+        return this.normalizeText(String(value ?? '')).includes(query);
+      });
+    });
+  });
+
+  readonly totalPages = computed(() => Math.ceil(this.filteredRows().length / this.pageSize));
 
   readonly page = linkedSignal<number, number>({
     source: this.totalPages,
@@ -50,7 +70,7 @@ export class AdminTableComponent<T extends { id: string | number }> {
     const { index, descending } = this.sort();
     const column = this.columns()[index];
 
-    return [...this.rows()].sort((left, right) => {
+    return [...this.filteredRows()].sort((left, right) => {
       const a = column.value(left);
       const b = column.value(right);
 
@@ -62,8 +82,19 @@ export class AdminTableComponent<T extends { id: string | number }> {
 
   readonly visibleRows = computed(() => {
     const start = this.page() * this.pageSize;
+
     return this.sortedRows().slice(start, start + this.pageSize);
   });
+
+  onSearch(value: string): void {
+    this.searchQuery.set(value);
+    this.page.set(0);
+  }
+
+  clearSearch(): void {
+    this.searchQuery.set('');
+    this.page.set(0);
+  }
 
   sortBy(index: number): void {
     const current = this.sort();
@@ -83,6 +114,10 @@ export class AdminTableComponent<T extends { id: string | number }> {
 
     this.page.set(index);
     container.scrollIntoView({ block: 'start' });
+  }
+
+  private normalizeText(value: string): string {
+    return value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'dj');
   }
 }
 
